@@ -1,0 +1,37 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Database
+*.db
+*.sqlite3
+
+# IDEs
+.idea/
+.vscode/
+
+# Ignore test scratch files
+test_gemini_pure.py
+test_roleplay.py
+models.txt
+
+# User uploads and local debug audio
+api/static/uploads/
+api/debug_raw_shadowing.raw
+api/debug_converted_shadowing.wav
+
+
+~$*
+api/static/uploads/
+api/debug_raw_shadowing.raw
+api/debug_converted_shadowing.wav
