@@ -6,7 +6,14 @@ Standalone snapshot of the Flutter learning app and FastAPI backend.
 
 - `flutter_application_1/` — Flutter client.
 - `api/` — FastAPI backend and database code.
-- `docs/` — project assignment workbook.
+- `docs/` — project assignment workbook, project map, and run guide.
+
+## Team contribution
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — branch, commit, ownership, and pull request rules.
+- [Project map](docs/PROJECT_MAP.md) — current Flutter → API → database wiring and known gaps.
+- [Run guide](docs/RUN_GUIDE.md) — local API and Flutter startup instructions.
+- [Assignment workbook](docs/PhanCong_NihongoShadowing.xlsx) — task IDs, owners, dependencies, and test checklist.
 
 ## Run Flutter Web
 
