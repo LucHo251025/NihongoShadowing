@@ -68,30 +68,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 120),
-                child: Column(
-                  children: [
-                    _ProfileHeader(
-                      user: user,
-                      targetLevel: data.targetLevel,
-                      streakDays: data.stats.streakDays,
-                      isLoading: isLoading,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 960),
+                    child: Column(
+                      children: [
+                        _ProfileHeader(
+                          user: user,
+                          targetLevel: data.targetLevel,
+                          streakDays: data.stats.streakDays,
+                          isLoading: isLoading,
+                        ),
+                        const SizedBox(height: 22),
+                        _ExperienceCard(stats: data.stats),
+                        const SizedBox(height: 14),
+                        _StatsGrid(stats: data.stats),
+                        const SizedBox(height: 18),
+                        _ActivityHistoryCard(stats: data.stats),
+                        const SizedBox(height: 18),
+                        _AccountActions(
+                          user: user,
+                          onEditProfile: () => _showEditProfileSheet(
+                            user: user,
+                          ),
+                          onDeleteAccount: _confirmDeleteAccount,
+                          onSignOut: () => _confirmSignOut(context),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 22),
-                    _ExperienceCard(stats: data.stats),
-                    const SizedBox(height: 14),
-                    _StatsGrid(stats: data.stats),
-                    const SizedBox(height: 18),
-                    _ActivityHistoryCard(stats: data.stats),
-                    const SizedBox(height: 18),
-                    _AccountActions(
-                      user: user,
-                      onEditProfile: () => _showEditProfileSheet(
-                        user: user,
-                      ),
-                      onDeleteAccount: _confirmDeleteAccount,
-                      onSignOut: () => _confirmSignOut(context),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             );
