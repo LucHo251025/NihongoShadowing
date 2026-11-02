@@ -1,6 +1,5 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/auth/services/auth_service.dart';
 import 'package:flutter_application_1/features/auth/presentation/screens/register_screen.dart';
 
@@ -24,17 +23,20 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final result = await _authService.signInWithGoogle();
       if (result != null && mounted) {
-
         Navigator.of(context).popUntil((route) => route.isFirst);
       } else if (mounted) {
         setState(() => _isLoading = false);
       }
     } on FirebaseAuthException catch (e) {
-      if (mounted)
-        setState(() => _errorMessage = AuthService.getVietnameseError(e));
+      if (mounted) {
+        {
+          setState(() => _errorMessage = AuthService.getVietnameseError(e));
+        }
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() => _errorMessage = 'Lỗi Google: ${e.toString()}');
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -42,13 +44,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenSize = MediaQuery.sizeOf(context);
+    final screenHeight = screenSize.height;
+    final isWideLayout = screenSize.width >= 900;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F6F6),
       body: Stack(
         children: [
-
           Positioned(
             top: 0,
             left: 0,
@@ -56,8 +59,6 @@ class _LoginScreenState extends State<LoginScreen> {
             height: screenHeight * 0.55,
             child: Image.asset('assets/images/fuji_bg.png', fit: BoxFit.cover),
           ),
-
-
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -77,13 +78,15 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-
-
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
-              width: double.infinity,
-              height: screenHeight * 0.6,
+              width: screenSize.width >= 900
+                  ? 720
+                  : screenSize.width >= 700
+                      ? screenSize.width - 48
+                      : double.infinity,
+              height: screenHeight * (isWideLayout ? 0.64 : 0.6),
               decoration: const BoxDecoration(
                 color: Color(0xFFF6F6F6),
                 borderRadius: BorderRadius.only(
@@ -95,7 +98,6 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   const Text(
                     'Master Japanese',
                     style: TextStyle(
@@ -106,8 +108,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-
-
                   const Text(
                     'Begin your journey to fluency with\nthe modern Sensei.',
                     style: TextStyle(
@@ -116,10 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       height: 1.5,
                     ),
                   ),
-
                   const SizedBox(height: 40),
-
-
                   if (_errorMessage != null) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -153,8 +150,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 20),
                   ],
-
-
                   SizedBox(
                     width: double.infinity,
                     height: 56,
@@ -190,10 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-
                   const Spacer(),
-
-
                   Center(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

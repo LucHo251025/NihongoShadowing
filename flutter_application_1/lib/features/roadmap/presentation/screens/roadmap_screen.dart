@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
-import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
+import 'package:flutter_application_1/core/network/app_http_client.dart'
+    as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/features/roadmap/models/roadmap_model.dart';
 import 'package:flutter_application_1/features/roadmap/presentation/components/chapter_section.dart';
@@ -32,7 +33,6 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   }
 
   Future<void> _initRoadmap() async {
-
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null) {
       final level = await UserPrefsService().getLevel(uid);
@@ -49,13 +49,11 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     }
   }
 
-
   String? _nextLevel(String current) {
     final idx = _levelOrder.indexOf(current);
     if (idx == -1 || idx == _levelOrder.length - 1) return null;
     return _levelOrder[idx + 1];
   }
-
 
   Future<void> _showLevelUpDialog(String currentLevel, String nextLevel) async {
     if (!mounted || _levelUpShown) return;
@@ -152,20 +150,18 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
   Future<RoadmapModel> _fetchRoadmap() async {
     try {
-
       final uid = FirebaseAuth.instance.currentUser?.uid ?? 'mock_user_id';
       final headers = <String, String>{
         'Content-Type': 'application/json',
         'X-Firebase-UID': uid,
       };
 
-
       final results = await Future.wait([
         http.get(Uri.parse('$_base/lessons/?limit=200'), headers: headers),
         http.get(Uri.parse('$_base/progress/'), headers: headers),
       ]);
 
-      final lessonsResp  = results[0];
+      final lessonsResp = results[0];
       final progressResp = results[1];
 
       if (lessonsResp.statusCode != 200) {
@@ -174,7 +170,6 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
       final List<dynamic> lessonsData =
           json.decode(utf8.decode(lessonsResp.bodyBytes));
-
 
       Map<int, Map<String, dynamic>> progressMap = {};
       if (progressResp.statusCode == 200) {
@@ -185,10 +180,8 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         }
       }
 
-
       const levelOrder = ['N5', 'N4', 'N3', 'N2', 'N1'];
       Map<String, List<LessonModel>> grouped = {};
-
 
       final sortedLessons = [...lessonsData];
       sortedLessons.sort((a, b) {
@@ -204,46 +197,41 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
       for (int i = 0; i < sortedLessons.length; i++) {
         final raw = sortedLessons[i] as Map<String, dynamic>;
-        final lessonId    = raw['id'] as int;
-        final level       = raw['level']?.toString() ?? 'Khác';
+        final lessonId = raw['id'] as int;
+        final level = raw['level']?.toString() ?? 'Khác';
         final chapterName = raw['chapter_name']?.toString() ?? 'Bài ${i + 1}';
-        final orderIndex  = raw['order_index'] as int? ?? i;
-
+        final orderIndex = raw['order_index'] as int? ?? i;
 
         final topics = raw['shadowing_topics'] as List<dynamic>? ?? [];
-        final topicId = topics.isNotEmpty
-            ? (topics.first['id'] as int? ?? 0)
-            : 0;
-
+        final topicId =
+            topics.isNotEmpty ? (topics.first['id'] as int? ?? 0) : 0;
 
         final prog = progressMap[lessonId];
         LessonStatus status;
         double? progress;
         bool flashcardDone = false;
-        bool testPassed    = false;
+        bool testPassed = false;
 
         if (prog == null) {
-
           final lessonsInLevel = grouped[level]?.length ?? 0;
-          status = lessonsInLevel == 0 ? LessonStatus.inProgress : LessonStatus.locked;
+          status = lessonsInLevel == 0
+              ? LessonStatus.inProgress
+              : LessonStatus.locked;
         } else if (prog['lesson_completed'] == true) {
           status = LessonStatus.completed;
           progress = 1.0;
           flashcardDone = true;
-          testPassed    = true;
+          testPassed = true;
         } else {
-
           status = LessonStatus.inProgress;
           flashcardDone = prog['flashcard_done'] == true;
-          testPassed    = prog['test_passed'] == true;
+          testPassed = prog['test_passed'] == true;
           int steps = 0;
           if (flashcardDone) steps++;
           if (testPassed) steps++;
           if (prog['shadowing_passed'] == true) steps++;
           progress = steps / 3.0;
         }
-
-
 
         if (status == LessonStatus.locked) {
           final prevLessons = grouped[level] ?? [];
@@ -254,32 +242,28 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         }
 
         grouped.putIfAbsent(level, () => []).add(LessonModel(
-          id: lessonId.toString(),
-          lessonId: lessonId,
-          topicId: topicId,
-          title: chapterName,
-          subtitle: 'BÀI $orderIndex',
-          icon: _iconForIndex(i),
-          status: status,
-          progress: progress,
-          flashcardDone: flashcardDone,
-          testPassed: testPassed,
-        ));
-
+              id: lessonId.toString(),
+              lessonId: lessonId,
+              topicId: topicId,
+              title: chapterName,
+              subtitle: 'BÀI $orderIndex',
+              icon: _iconForIndex(i),
+              status: status,
+              progress: progress,
+              flashcardDone: flashcardDone,
+              testPassed: testPassed,
+            ));
       }
 
-
       List<ChapterModel> chapters = [];
-
 
       final selectedLevel = _userLevel;
       final filteredLevels = selectedLevel != null
           ? [selectedLevel]
           : levelOrder.where((l) => grouped.containsKey(l)).toList();
 
-      final sortedLevels = filteredLevels
-          .where((l) => grouped.containsKey(l))
-          .toList();
+      final sortedLevels =
+          filteredLevels.where((l) => grouped.containsKey(l)).toList();
 
       for (final level in sortedLevels) {
         final lessons = grouped[level]!;
@@ -294,12 +278,11 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         ));
       }
 
-      final totalLessons    = chapters.expand((c) => c.lessons).length;
+      final totalLessons = chapters.expand((c) => c.lessons).length;
       final completedLessons = chapters
           .expand((c) => c.lessons)
           .where((l) => l.status == LessonStatus.completed)
           .length;
-
 
       if (_userLevel != null && chapters.isNotEmpty && !_levelUpShown) {
         final currentChapter = chapters.first;
@@ -308,7 +291,6 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 .every((l) => l.status == LessonStatus.completed);
         final next = _nextLevel(_userLevel!);
         if (allCompleted && next != null) {
-
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _showLevelUpDialog(_userLevel!, next);
           });
@@ -417,8 +399,14 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                           horizontal: 20, vertical: 8),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate(
-                          (context, index) => ChapterSection(
-                              chapter: roadmap.chapters[index]),
+                          (context, index) => Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1180),
+                              child: ChapterSection(
+                                chapter: roadmap.chapters[index],
+                              ),
+                            ),
+                          ),
                           childCount: roadmap.chapters.length,
                         ),
                       ),
@@ -489,8 +477,7 @@ class _ErrorView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(error,
                 textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 13, color: Color(0xFF94A3B8))),
+                style: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8))),
           ],
         ),
       ),

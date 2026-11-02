@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
@@ -76,12 +76,14 @@ class _DictionaryScreenState extends State<DictionaryScreen>
     await prefs.setStringList('dict_recent_searches', _recentSearches);
   }
 
-
-
   void _onSearchChanged(String value) {
     _debounce?.cancel();
     if (value.trim().isEmpty) {
-      setState(() { _entries = []; _error = null; _lastQuery = ''; });
+      setState(() {
+        _entries = [];
+        _error = null;
+        _lastQuery = '';
+      });
       _animCtrl.reset();
       return;
     }
@@ -94,13 +96,19 @@ class _DictionaryScreenState extends State<DictionaryScreen>
   Future<void> _doSearch(String query) async {
     if (query == _lastQuery && _entries.isNotEmpty) return;
     _lastQuery = query;
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     _animCtrl.reset();
 
     try {
       final result = await DictionaryService.search(query);
       if (!mounted) return;
-      setState(() { _entries = result.entries; _isLoading = false; });
+      setState(() {
+        _entries = result.entries;
+        _isLoading = false;
+      });
       _saveRecentSearch(query);
       _animCtrl.forward();
     } catch (e) {
@@ -118,15 +126,12 @@ class _DictionaryScreenState extends State<DictionaryScreen>
     _doSearch(word);
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-
           Positioned.fill(
             child: Container(
               decoration: const BoxDecoration(
@@ -140,21 +145,27 @@ class _DictionaryScreenState extends State<DictionaryScreen>
             ),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(),
-                _buildSearchBar(),
-                const SizedBox(height: 4),
-                Expanded(child: _buildBody()),
-              ],
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    children: [
+                      _buildHeader(),
+                      _buildSearchBar(),
+                      const SizedBox(height: 4),
+                      Expanded(child: _buildBody()),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
   }
-
-
 
   Widget _buildHeader() {
     return Padding(
@@ -219,8 +230,6 @@ class _DictionaryScreenState extends State<DictionaryScreen>
     );
   }
 
-
-
   Widget _buildSearchBar() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -240,16 +249,16 @@ class _DictionaryScreenState extends State<DictionaryScreen>
           controller: _searchCtrl,
           focusNode: _focusNode,
           onChanged: _onSearchChanged,
-          onSubmitted: (v) { if (v.trim().isNotEmpty) _doSearch(v.trim()); },
+          onSubmitted: (v) {
+            if (v.trim().isNotEmpty) _doSearch(v.trim());
+          },
           style: const TextStyle(fontSize: 17, color: AppColors.slate800),
           decoration: InputDecoration(
             hintText: 'Nhập tiếng Nhật, romaji, tiếng Việt...',
-            hintStyle:
-                const TextStyle(color: AppColors.slate400, fontSize: 14),
+            hintStyle: const TextStyle(color: AppColors.slate400, fontSize: 14),
             prefixIcon: const Padding(
               padding: EdgeInsets.only(left: 16, right: 10),
-              child: Icon(Icons.search_rounded,
-                  color: _kPrimary, size: 24),
+              child: Icon(Icons.search_rounded, color: _kPrimary, size: 24),
             ),
             prefixIconConstraints:
                 const BoxConstraints(minWidth: 52, minHeight: 52),
@@ -277,16 +286,12 @@ class _DictionaryScreenState extends State<DictionaryScreen>
     );
   }
 
-
-
   Widget _buildBody() {
     if (_isLoading) return _buildLoading();
     if (_error != null) return _buildError();
     if (_entries.isNotEmpty) return _buildResults();
     return _buildEmpty();
   }
-
-
 
   Widget _buildLoading() {
     return Center(
@@ -311,8 +316,6 @@ class _DictionaryScreenState extends State<DictionaryScreen>
       ),
     );
   }
-
-
 
   Widget _buildError() {
     return Center(
@@ -354,8 +357,6 @@ class _DictionaryScreenState extends State<DictionaryScreen>
       ),
     );
   }
-
-
 
   Widget _buildEmpty() {
     return SingleChildScrollView(
@@ -402,14 +403,11 @@ class _DictionaryScreenState extends State<DictionaryScreen>
         decoration: BoxDecoration(
           color: _kPrimaryLight,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: _kPrimary.withValues(alpha: 0.25)),
+          border: Border.all(color: _kPrimary.withValues(alpha: 0.25)),
         ),
         child: Text(label,
             style: const TextStyle(
-                color: _kPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 14)),
+                color: _kPrimary, fontWeight: FontWeight.w600, fontSize: 14)),
       ),
     );
   }
@@ -423,15 +421,13 @@ class _DictionaryScreenState extends State<DictionaryScreen>
           _kPrimary.withValues(alpha: 0.04),
         ]),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-            color: _kPrimary.withValues(alpha: 0.15)),
+        border: Border.all(color: _kPrimary.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: const [
-            Icon(Icons.tips_and_updates_rounded,
-                size: 18, color: _kPrimary),
+            Icon(Icons.tips_and_updates_rounded, size: 18, color: _kPrimary),
             SizedBox(width: 8),
             Text('Mẹo tìm kiếm',
                 style: TextStyle(
@@ -450,16 +446,12 @@ class _DictionaryScreenState extends State<DictionaryScreen>
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(t,
                     style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.slate600,
-                        height: 1.4)),
+                        fontSize: 13, color: AppColors.slate600, height: 1.4)),
               )),
         ],
       ),
     );
   }
-
-
 
   Widget _buildResults() {
     return FadeTransition(
@@ -473,10 +465,6 @@ class _DictionaryScreenState extends State<DictionaryScreen>
     );
   }
 }
-
-
-
-
 
 class _EntryCard extends StatefulWidget {
   final DictionaryEntry entry;
@@ -497,8 +485,7 @@ class _EntryCardState extends State<_EntryCard>
     super.initState();
     _ctrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 250));
-    _expandAnim =
-        CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+    _expandAnim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
   }
 
   @override
@@ -514,8 +501,8 @@ class _EntryCardState extends State<_EntryCard>
 
   @override
   Widget build(BuildContext context) {
-    final entry      = widget.entry;
-    final jlptLabel  = entry.jlptLabel;
+    final entry = widget.entry;
+    final jlptLabel = entry.jlptLabel;
     final firstSense = entry.senses.isNotEmpty ? entry.senses.first : null;
 
     return GestureDetector(
@@ -534,8 +521,7 @@ class _EntryCardState extends State<_EntryCard>
           ),
           boxShadow: [
             BoxShadow(
-              color: _kPrimary
-                  .withValues(alpha: _expanded ? 0.13 : 0.06),
+              color: _kPrimary.withValues(alpha: _expanded ? 0.13 : 0.06),
               blurRadius: _expanded ? 18 : 10,
               offset: const Offset(0, 4),
             ),
@@ -546,7 +532,6 @@ class _EntryCardState extends State<_EntryCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -599,13 +584,8 @@ class _EntryCardState extends State<_EntryCard>
                   ),
                 ],
               ),
-
               const SizedBox(height: 12),
-
-
               if (firstSense != null) _buildSenseTile(firstSense, index: 1),
-
-
               SizeTransition(
                 sizeFactor: _expandAnim,
                 child: Column(
@@ -614,7 +594,6 @@ class _EntryCardState extends State<_EntryCard>
                       const Divider(height: 18, thickness: 0.5),
                       _buildSenseTile(entry.senses[i], index: i + 1),
                     ],
-
                     if (entry.japanese.length > 1) ...[
                       const Divider(height: 18, thickness: 0.5),
                       _buildVariantsRow(entry.japanese),
@@ -622,8 +601,6 @@ class _EntryCardState extends State<_EntryCard>
                   ],
                 ),
               ),
-
-
               if (entry.senses.length > 1) ...[
                 const SizedBox(height: 6),
                 Center(
@@ -656,15 +633,14 @@ class _EntryCardState extends State<_EntryCard>
   }
 
   Widget _buildSenseTile(DictionarySense sense, {required int index}) {
-    final posList   = sense.displayPos;
-    final viDefs    = sense.viDefinitions;
-    final enDefs    = sense.englishDefinitions;
-    final hasVi     = viDefs.isNotEmpty;
+    final posList = sense.displayPos;
+    final viDefs = sense.viDefinitions;
+    final enDefs = sense.englishDefinitions;
+    final hasVi = viDefs.isNotEmpty;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Container(
           width: 22,
           height: 22,
@@ -686,7 +662,6 @@ class _EntryCardState extends State<_EntryCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               if (posList.isNotEmpty)
                 Text(
                   posList.join(' · '),
@@ -698,8 +673,6 @@ class _EntryCardState extends State<_EntryCard>
                   ),
                 ),
               if (posList.isNotEmpty) const SizedBox(height: 4),
-
-
               if (hasVi)
                 Text(
                   viDefs.join(', '),
@@ -710,8 +683,6 @@ class _EntryCardState extends State<_EntryCard>
                     height: 1.4,
                   ),
                 ),
-
-
               if (enDefs.isNotEmpty) ...[
                 const SizedBox(height: 3),
                 Text(
@@ -723,14 +694,12 @@ class _EntryCardState extends State<_EntryCard>
                   ),
                 ),
               ],
-
-
               if (sense.info.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   '📝 ${sense.info.join(', ')}',
-                  style: const TextStyle(
-                      fontSize: 11, color: AppColors.slate400),
+                  style:
+                      const TextStyle(fontSize: 11, color: AppColors.slate400),
                 ),
               ],
             ],
@@ -754,11 +723,10 @@ class _EntryCardState extends State<_EntryCard>
           spacing: 8,
           runSpacing: 6,
           children: japanese.map((j) {
-            final w = j['word']    as String? ?? '';
+            final w = j['word'] as String? ?? '';
             final r = j['reading'] as String? ?? '';
             return Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: _kPrimaryLight,
                 borderRadius: BorderRadius.circular(10),
@@ -777,8 +745,7 @@ class _EntryCardState extends State<_EntryCard>
     );
   }
 
-  Widget _buildBadge(String label, Color textColor,
-      {Color? bgColor}) {
+  Widget _buildBadge(String label, Color textColor, {Color? bgColor}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -787,20 +754,24 @@ class _EntryCardState extends State<_EntryCard>
       ),
       child: Text(label,
           style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: textColor)),
+              fontSize: 11, fontWeight: FontWeight.w800, color: textColor)),
     );
   }
 
   Color _jlptColor(String label) {
     switch (label) {
-      case 'N1': return const Color(0xFFDC2626);
-      case 'N2': return const Color(0xFFEA580C);
-      case 'N3': return const Color(0xFFCA8A04);
-      case 'N4': return const Color(0xFF16A34A);
-      case 'N5': return const Color(0xFF2563EB);
-      default:   return AppColors.slate500;
+      case 'N1':
+        return const Color(0xFFDC2626);
+      case 'N2':
+        return const Color(0xFFEA580C);
+      case 'N3':
+        return const Color(0xFFCA8A04);
+      case 'N4':
+        return const Color(0xFF16A34A);
+      case 'N5':
+        return const Color(0xFF2563EB);
+      default:
+        return AppColors.slate500;
     }
   }
 }
