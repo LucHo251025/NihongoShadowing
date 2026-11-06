@@ -28,6 +28,7 @@ from routers import category as router_category
 from routers import segments as router_segments
 from routers import segment_topic as router_segment_topic
 from routers import user_profile as router_profile
+from routers import curriculum as router_curriculum
 
 app = FastAPI(
     title="Japanese Learning Backend API",
@@ -67,6 +68,7 @@ app.include_router(router_category.router)
 app.include_router(router_segments.router)
 app.include_router(router_segment_topic.router)
 app.include_router(router_profile.router)
+app.include_router(router_curriculum.router)
 
 @app.get("/")
 def read_root():

@@ -8,6 +8,8 @@ Standalone snapshot of the Flutter learning app and FastAPI backend.
 - `api/` — FastAPI backend and database code.
 - `docs/` — project assignment workbook, project map, and run guide.
 
+Unit N5 pilot: [data import, grading, progression and review API](api/CURRICULUM.vi.md).
+
 ## Team contribution
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branch, commit, ownership, and pull request rules.

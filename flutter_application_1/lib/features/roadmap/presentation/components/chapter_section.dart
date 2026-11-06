@@ -1,418 +1,222 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/theme/app_colors.dart';
-import 'package:flutter_application_1/features/roadmap/models/roadmap_model.dart';
-import 'package:flutter_application_1/features/roadmap/presentation/components/lesson_node.dart';
-import 'package:flutter_application_1/features/roadmap/presentation/screens/flashcard_screen.dart';
-import 'package:flutter_application_1/features/roadmap/presentation/screens/vocabulary_test_screen.dart';
-import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_screen.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/study_theme.dart';
+import '../../models/roadmap_model.dart';
+import '../screens/flashcard_screen.dart';
+import '../screens/vocabulary_test_screen.dart';
+import '../../../shadowing/presentation/screens/shadowing_screen.dart';
+import 'learning_map.dart';
 
-class ChapterSection extends StatefulWidget {
+class ChapterSection extends StatelessWidget {
   final ChapterModel chapter;
+  final ValueChanged<String> onOpenUnit;
+  final VoidCallback onReturn;
 
-  const ChapterSection({super.key, required this.chapter});
-
-  @override
-  State<ChapterSection> createState() => _ChapterSectionState();
-}
-
-class _ChapterSectionState extends State<ChapterSection>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _headerAnimController;
-  late Animation<double> _fadeAnim;
-  bool _expanded = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _headerAnimController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-      value: 1.0,
-    );
-    _fadeAnim = CurvedAnimation(
-      parent: _headerAnimController,
-      curve: Curves.easeInOut,
-    );
-  }
-
-  @override
-  void dispose() {
-    _headerAnimController.dispose();
-    super.dispose();
-  }
-
-  void _toggleExpanded() {
-    setState(() {
-      _expanded = !_expanded;
-      if (_expanded) {
-        _headerAnimController.forward();
-      } else {
-        _headerAnimController.reverse();
-      }
-    });
-  }
+  const ChapterSection({
+    super.key,
+    required this.chapter,
+    required this.onOpenUnit,
+    required this.onReturn,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (chapter.lessons.isEmpty) return _buildEmptyChapter();
-
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final topics = chapter.lessons
+        .where((lesson) => lesson.curriculumUnitId == null)
+        .toList();
+    final units =
+        chapter.lessons.where((lesson) => lesson.curriculumUnitId != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildChapterBanner(),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeInOut,
-          child: _expanded
-              ? FadeTransition(
-                  opacity: _fadeAnim,
-                  child: _buildLessonsPath(),
-                )
-              : const SizedBox.shrink(),
+        Padding(
+          padding: const EdgeInsets.only(top: 28, bottom: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(chapter.title,
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+              ),
+              if (chapter.statusBadge != null)
+                Text(chapter.statusBadge!,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: colors.onSurfaceVariant)),
+            ],
+          ),
         ),
+        if (chapter.lessons.isEmpty)
+          const Text('Chưa có bài học trong chặng này.'),
+        for (final unit in units) _unitMap(context, unit),
+        if (topics.isNotEmpty) ...[
+          if (units.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 26, bottom: 12),
+              child:
+                  Text('Bài theo chủ đề', style: theme.textTheme.titleMedium),
+            ),
+          LearningMap(stops: [
+            for (final lesson in topics)
+              MapStop(
+                title: lesson.title,
+                icon: lesson.icon,
+                status: lesson.status,
+                onTap: lesson.status == LessonStatus.locked
+                    ? null
+                    : () => _openLesson(context, lesson),
+              ),
+          ]),
+        ],
       ],
     );
   }
 
-  ChapterModel get chapter => widget.chapter;
-
-  Widget _buildChapterBanner() {
-    final color =
-        chapter.isLocked ? const Color(0xFF94A3B8) : AppColors.toriiRed;
-    final bgColor = chapter.isLocked
-        ? const Color(0xFFF1F5F9)
-        : Colors.white;
-
-    return GestureDetector(
-      onTap: _toggleExpanded,
-      child: Container(
-        margin: const EdgeInsets.only(top: 24, bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: chapter.isLocked
-                ? const Color(0xFFE2E8F0)
-                : AppColors.toriiRed.withValues(alpha: 0.2),
+  Widget _unitMap(BuildContext context, LessonModel unit) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    const icons = {
+      'flashcards': Icons.style_outlined,
+      'vocab_test': Icons.spellcheck_rounded,
+      'grammar_lesson': Icons.menu_book_outlined,
+      'grammar_test': Icons.rule_rounded,
+      'integration': Icons.edit_note_rounded,
+      'shadowing_handoff': Icons.headphones_rounded,
+    };
+    void open() => onOpenUnit(unit.curriculumUnitId!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: colors.outlineVariant),
           ),
-        ),
-        child: Row(
-          children: [
-
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: chapter.isLocked
-                    ? const Color(0xFFE2E8F0)
-                    : AppColors.toriiRed,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                chapter.isLocked
-                    ? Icons.lock_rounded
-                    : Icons.landscape_rounded,
-                color: chapter.isLocked
-                    ? const Color(0xFF94A3B8)
-                    : Colors.white,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
+          child: Wrap(
+            spacing: 20,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(unit.subtitle,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.primary,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w700,
+                      )),
+                  const SizedBox(height: 4),
+                  Text(unit.title,
+                      style: theme.textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
                   Text(
-                    chapter.title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: color,
-                    ),
-                  ),
-                  if (chapter.statusBadge != null) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      chapter.statusBadge!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: color.withValues(alpha: 0.7),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                      '${unit.completedStages.length}/${studyStages.length} điểm đã qua',
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: colors.onSurfaceVariant)),
                 ],
               ),
-            ),
-            AnimatedRotation(
-              turns: _expanded ? 0 : 0.5,
-              duration: const Duration(milliseconds: 300),
-              child: Icon(Icons.keyboard_arrow_up_rounded,
-                  color: color, size: 24),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLessonsPath() {
-    return CustomPaint(
-      painter: _ZigzagPathPainter(
-        lessonCount: chapter.lessons.length,
-        tealColor: AppColors.toriiRed,
-        dotted: true,
-      ),
-      child: Column(
-        children: chapter.lessons.asMap().entries.map((entry) {
-          final index = entry.key;
-          final lesson = entry.value;
-          return LessonNode(
-            lesson: lesson,
-            index: index,
-            onTap: () => _navigateToLesson(lesson),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-
-  void _navigateToLesson(LessonModel lesson) {
-    if (lesson.status == LessonStatus.locked || lesson.id == 'err_msg') return;
-
-
-    if (lesson.status == LessonStatus.completed) {
-      _showReplayDialog(lesson);
-      return;
-    }
-
-
-    if (lesson.testPassed) {
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ShadowingScreen(
-            topicId: lesson.topicId,
-            lessonId: lesson.lessonId,
-            testErrors: 0,
-          ),
-        ),
-      );
-    } else if (lesson.flashcardDone) {
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => VocabularyTestScreen(
-            topicId: lesson.topicId,
-            lessonId: lesson.lessonId,
-            isReview: false,
-          ),
-        ),
-      );
-    } else {
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => FlashcardScreen(
-            topicId: lesson.topicId,
-            lessonId: lesson.lessonId,
-          ),
-        ),
-      );
-    }
-  }
-
-
-  void _showReplayDialog(LessonModel lesson) {
-    showDialog(
-      context: context,
-      builder: (_) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 48),
-              const SizedBox(height: 12),
-              Text(lesson.title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
-              const SizedBox(height: 6),
-              const Text('Bài này bạn đã hoàn thành rồi! Ôn lại phần nào?',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-              const SizedBox(height: 20),
-              _replayBtn(
-                icon: Icons.style_rounded,
-                label: 'Từ vựng (Flashcard)',
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => FlashcardScreen(
-                      topicId: lesson.topicId, lessonId: lesson.lessonId),
-                  ));
-                },
-              ),
-              const SizedBox(height: 10),
-              _replayBtn(
-                icon: Icons.quiz_rounded,
-                label: 'Kiểm tra từ vựng (Test)',
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => VocabularyTestScreen(
-                      topicId: lesson.topicId, lessonId: lesson.lessonId, isReview: false),
-                  ));
-                },
-              ),
-              const SizedBox(height: 10),
-              _replayBtn(
-                icon: Icons.mic_rounded,
-                label: 'Luyện phát âm (Shadowing)',
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => ShadowingScreen(
-                      topicId: lesson.topicId, lessonId: lesson.lessonId, testErrors: 0),
-                  ));
-                },
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Hủy', style: TextStyle(color: Color(0xFF94A3B8))),
+              FilledButton.icon(
+                onPressed: open,
+                icon: Icon(unit.reviewDue
+                    ? Icons.event_repeat_outlined
+                    : Icons.arrow_forward_rounded),
+                label: Text(unit.reviewDue
+                    ? 'Ôn tập đến hạn'
+                    : unit.status == LessonStatus.completed
+                        ? 'Xem kết quả'
+                        : 'Vào bài'),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _replayBtn({required IconData icon, required String label, required VoidCallback onTap}) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, size: 18),
-        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.toriiRed,
-          side: BorderSide(color: AppColors.toriiRed.withValues(alpha: 0.5), width: 1.5),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-      ),
-    );
-  }
-
-
-  Widget _buildEmptyChapter() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildChapterBanner(),
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-          height: 64,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.slate200,
+        const SizedBox(height: 12),
+        LearningMap(stops: [
+          for (final stage in studyStages.entries)
+            MapStop(
+              title: stage.value,
+              icon: icons[stage.key]!,
+              status: unit.completedStages.contains(stage.key)
+                  ? LessonStatus.completed
+                  : unit.currentStage == stage.key
+                      ? LessonStatus.inProgress
+                      : LessonStatus.locked,
+              onTap: unit.currentStage == stage.key ? open : null,
             ),
-          ),
-          child: Center(
-            child: Text(
-              'Â·Â·Â·',
-              style: TextStyle(
-                  color: AppColors.slate400,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 4),
-            ),
-          ),
+        ]),
+        const SizedBox(height: 12),
+        const Wrap(
+          spacing: 18,
+          runSpacing: 8,
+          children: [
+            _MapLegend(Icons.check_circle_outline, 'Đã qua'),
+            _MapLegend(Icons.adjust_rounded, 'Đang học'),
+            _MapLegend(Icons.lock_outline_rounded, 'Chưa mở'),
+          ],
         ),
       ],
     );
   }
+
+  Future<void> _openLesson(BuildContext context, LessonModel lesson) async {
+    if (lesson.status == LessonStatus.locked || lesson.id == 'err_msg') return;
+    if (lesson.curriculumUnitId case final unitId?) {
+      onOpenUnit(unitId);
+      return;
+    }
+
+    var stage = lesson.testPassed
+        ? 2
+        : lesson.flashcardDone
+            ? 1
+            : 0;
+    if (lesson.status == LessonStatus.completed) {
+      final selected = await showDialog<int>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text('Ôn lại · ${lesson.title}'),
+          children: [
+            for (final (index, label)
+                in ['Thẻ từ', 'Kiểm tra từ', 'Shadowing'].indexed)
+              SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, index),
+                  child: Text(label)),
+          ],
+        ),
+      );
+      if (selected == null || !context.mounted) return;
+      stage = selected;
+    }
+    final screen = switch (stage) {
+      2 => ShadowingScreen(
+          topicId: lesson.topicId, lessonId: lesson.lessonId, testErrors: 0),
+      1 => VocabularyTestScreen(
+          topicId: lesson.topicId, lessonId: lesson.lessonId, isReview: false),
+      _ => FlashcardScreen(topicId: lesson.topicId, lessonId: lesson.lessonId),
+    };
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (context.mounted) onReturn();
+  }
 }
 
+class _MapLegend extends StatelessWidget {
+  const _MapLegend(this.icon, this.label);
 
-class _ZigzagPathPainter extends CustomPainter {
-  final int lessonCount;
-  final Color tealColor;
-  final bool dotted;
-
-  _ZigzagPathPainter({
-    required this.lessonCount,
-    required this.tealColor,
-    this.dotted = true,
-  });
+  final IconData icon;
+  final String label;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (lessonCount < 2) return;
-
-    final paint = Paint()
-      ..color = tealColor.withValues(alpha: 0.35)
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final double nodeHeight = 140.0;
-
-
-    final positions = List.generate(lessonCount, (i) {
-      final mod = i % 4;
-      if (mod == 0) return size.width * 0.15;
-      if (mod == 1) return size.width * 0.5;
-      if (mod == 2) return size.width * 0.85;
-      return size.width * 0.5;
-    });
-
-    final path = Path();
-    for (int i = 0; i < lessonCount; i++) {
-      final y = nodeHeight * i + nodeHeight / 2;
-      final x = positions[i];
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        final prevY = nodeHeight * (i - 1) + nodeHeight / 2;
-        final prevX = positions[i - 1];
-        final midY = (y + prevY) / 2;
-        path.cubicTo(prevX, midY, x, midY, x, y);
-      }
-    }
-
-
-    _drawDashedPath(canvas, path, paint);
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, color: colors.primary, size: 16),
+      const SizedBox(width: 5),
+      Text(label,
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+    ]);
   }
-
-  void _drawDashedPath(Canvas canvas, Path path, Paint paint) {
-    const dashLength = 8.0;
-    const gapLength = 5.0;
-    final metrics = path.computeMetrics();
-    for (final metric in metrics) {
-      double distance = 0;
-      bool drawing = true;
-      while (distance < metric.length) {
-        if (drawing) {
-          final end = (distance + dashLength).clamp(0.0, metric.length);
-          canvas.drawPath(metric.extractPath(distance, end), paint);
-        }
-        distance += drawing ? dashLength : gapLength;
-        drawing = !drawing;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

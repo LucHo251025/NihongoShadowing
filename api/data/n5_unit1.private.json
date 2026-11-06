@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "unit": {
+    "unit_id": "n5-u001",
+    "level": "N5",
+    "title_vi": "Giới thiệu bản thân",
+    "objective_vi": "Nói và hiểu câu giới thiệu danh tính/nghề nghiệp; đặt câu hỏi đơn giản.",
+    "prerequisite_unit_ids": [
+      "intro-kana"
+    ],
+    "vocab_ids": [
+      "vocab:d5c2e69813",
+      "vocab:452102ad0a",
+      "vocab:814bdc2cec",
+      "vocab:a812b1ac7f",
+      "vocab:d91ee7a9ed",
+      "vocab:72c525f37a"
+    ],
+    "grammar_ids": [
+      "grammar:desu",
+      "grammar:wa",
+      "grammar:ka-question"
+    ],
+    "kanji_ids": [],
+    "status": "authored_pilot_requires_teacher_review",
+    "estimated_minutes": 30,
+    "stage_order": [
+      "flashcards",
+      "vocab_test",
+      "grammar_lesson",
+      "grammar_test",
+      "integration",
+      "shadowing_handoff"
+    ],
+    "notes_vi": "Bản ghi 私 của nguồn đọc là わたくし; cần dạy thêm biến thể わたし trước khi dùng trong hội thoại. Không tự coi hai cách đọc là một đáp án duy nhất.",
+    "shadowing": {
+      "status": "text_only_no_audio",
+      "script": [
+        {
+          "speaker": "A",
+          "ja": "私は学生です。",
+          "vi": "Tôi là sinh viên.",
+          "reading": "わたしはがくせいです。"
+        },
+        {
+          "speaker": "B",
+          "ja": "先生ですか。",
+          "vi": "Bạn là giáo viên phải không?",
+          "reading": "せんせいですか。"
+        },
+        {
+          "speaker": "A",
+          "ja": "私は学生です。",
+          "vi": "Tôi là sinh viên.",
+          "reading": "わたしはがくせいです。"
+        }
+      ],
+      "audio_path": null,
+      "native_speed_verified": false
+    }
+  },
+  "items": [
+    {
+      "item_id": "vocab:452102ad0a",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "452102ad0a",
+        "word": "学生",
+        "reading": "がくせい",
+        "romaji": "gakusei",
+        "meanings": [
+          "student"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1206900,
+        "examples": [
+          {
+            "ja": "学生の半数が休んでいた。",
+            "furigana": "{学生|がくせい}の{半数|はんすう}が{休|やす}んでいた。",
+            "en": "Half the students were absent.",
+            "tatoeba_id": 184267
+          },
+          {
+            "ja": "ルシーはアメリカからきた学生だ。",
+            "furigana": "ルシーはアメリカからきた{学生|がくせい}だ。",
+            "en": "Lucy is a student from America.",
+            "tatoeba_id": 192389
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "học sinh; sinh viên",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:814bdc2cec",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "814bdc2cec",
+        "word": "先生",
+        "reading": "せんせい",
+        "romaji": "sensei",
+        "meanings": [
+          "teacher",
+          "doctor"
+        ],
+        "level": "N5",
+        "pos": [
+          "n",
+          "n-suf"
+        ],
+        "jmdict_id": 1387990,
+        "examples": [
+          {
+            "ja": "校長が先生の後ろから入ってきた。",
+            "furigana": "{校長|こうちょう}が{先生|せんせい}の{後|うし}ろから{入|はい}ってきた。",
+            "en": "The principal came in after the teacher.",
+            "tatoeba_id": 173570
+          },
+          {
+            "ja": "あの先生の話にはうんざりするよ。",
+            "furigana": "あの{先生|せんせい}の{話|はなし}にはうんざりするよ。",
+            "en": "That Prof.'s talk is driving me up the wall.",
+            "tatoeba_id": 230655
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "giáo viên; thầy/cô",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:72c525f37a",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "72c525f37a",
+        "word": "友達",
+        "reading": "ともだち",
+        "romaji": "tomodachi",
+        "meanings": [
+          "friend"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1540170,
+        "examples": [
+          {
+            "ja": "よい友達がたくさんいてうれしい。",
+            "furigana": "よい{友達|ともだち}がたくさんいてうれしい。",
+            "en": "I am happy to have so many good friends.",
+            "tatoeba_id": 192885
+          },
+          {
+            "ja": "友達がここにいないのでがっかりだ。",
+            "furigana": "{友達|ともだち}がここにいないのでがっかりだ。",
+            "en": "I am disappointed that my friend is not here.",
+            "tatoeba_id": 79333
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "bạn bè",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:a812b1ac7f",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "a812b1ac7f",
+        "word": "名前",
+        "reading": "なまえ",
+        "romaji": "namae",
+        "meanings": [
+          "name"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1531710,
+        "examples": [
+          {
+            "ja": "あなたの名前はリストからはずされた。",
+            "furigana": "あなたの{名前|なまえ}はリストからはずされた。",
+            "en": "Your name was dropped from the list.",
+            "tatoeba_id": 232988
+          },
+          {
+            "ja": "ここにあなたの名前を書きなさい。",
+            "furigana": "ここにあなたの{名前|なまえ}を{書|か}きなさい。",
+            "en": "Write down your name here.",
+            "tatoeba_id": 224507
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "tên",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:d91ee7a9ed",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "d91ee7a9ed",
+        "word": "人",
+        "reading": "ひと",
+        "romaji": "hito",
+        "meanings": [
+          "person"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1580640,
+        "examples": [
+          {
+            "ja": "どんな人でもいないよりはましだ。",
+            "furigana": "どんな{人|ひと}でもいないよりはましだ。",
+            "en": "Anybody would be better than nobody.",
+            "tatoeba_id": 199395
+          },
+          {
+            "ja": "お前はすぐ人のせいにするからな。",
+            "furigana": "お{前|まえ}はすぐ{人|ひと}のせいにするからな。",
+            "en": "You always try to blame somebody else.",
+            "tatoeba_id": 226941
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "người",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:d5c2e69813",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "d5c2e69813",
+        "word": "私",
+        "reading": "わたくし",
+        "romaji": "watakushi",
+        "meanings": [
+          "(humble) I",
+          "myself"
+        ],
+        "level": "N5",
+        "pos": [
+          "pn"
+        ],
+        "jmdict_id": 2842390,
+        "examples": [
+          {
+            "ja": "私は泳げません。",
+            "furigana": "{私|わたくし}は{泳|およ}げません。",
+            "en": "I don't know how to swim.",
+            "tatoeba_id": 159334
+          },
+          {
+            "ja": "彼女は私の子供の世話をしてくれる。",
+            "en": "She takes care of my children.",
+            "tatoeba_id": 89373
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "tôi (cách đọc nguồn: watakushi)",
+      "translation_status": "authored_requires_review",
+      "reading_note_vi": "私 có cách đọc trang trọng わたくし (nguồn) và cách đọc thông dụng わたし dùng trong hội thoại của unit. Bài kiểm tra từ yêu cầu cách đọc trang trọng trên thẻ."
+    },
+    {
+      "item_id": "grammar:wa",
+      "kind": "grammar",
+      "level": "N5",
+      "source_file": "data/json/grammar/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "wa",
+        "pattern": "〜は",
+        "romaji": "wa",
+        "level": "N5",
+        "meaning": "as for; marks the topic of the sentence",
+        "formation": "Noun + は",
+        "examples": [
+          {
+            "ja": "私は学生です。",
+            "furigana": "{私|わたし}は{学生|がくせい}です。",
+            "en": "I am a student."
+          },
+          {
+            "ja": "今日は天気がいいです。",
+            "furigana": "{今日|きょう}は{天気|てんき}がいいです。",
+            "en": "The weather is nice today."
+          },
+          {
+            "ja": "この本はおもしろいです。",
+            "furigana": "この{本|ほん}はおもしろいです。",
+            "en": "This book is interesting."
+          }
+        ],
+        "tags": [
+          "particle",
+          "topic"
+        ],
+        "notes": "Written は but pronounced 'wa'. It sets up what the sentence is about; the key information comes after it."
+      },
+      "meaning_language": "en",
+      "translation_vi": null,
+      "explanation_vi": "は nêu chủ đề của câu và được đọc là wa khi dùng làm trợ từ.",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "grammar:ka-question",
+      "kind": "grammar",
+      "level": "N5",
+      "source_file": "data/json/grammar/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "ka-question",
+        "pattern": "〜か（question）",
+        "romaji": "ka (question)",
+        "level": "N5",
+        "meaning": "(question marker) turns a sentence into a question",
+        "formation": "Sentence + か",
+        "examples": [
+          {
+            "ja": "これはあなたのかばんですか。",
+            "en": "Is this your bag?"
+          },
+          {
+            "ja": "朝ご飯を食べましたか。",
+            "furigana": "{朝|あさ}ご{飯|はん}を{食|た}べましたか。",
+            "en": "Did you eat breakfast?"
+          },
+          {
+            "ja": "トイレはどこですか。",
+            "en": "Where is the restroom?"
+          }
+        ],
+        "tags": [
+          "particle",
+          "question"
+        ],
+        "notes": "Polite questions end in か and are usually written with 。. In casual speech か is normally dropped and rising intonation is used instead."
+      },
+      "meaning_language": "en",
+      "translation_vi": null,
+      "explanation_vi": "Đặt か ở cuối câu lịch sự để tạo câu hỏi; ví dụ 学生ですか。",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "grammar:desu",
+      "kind": "grammar",
+      "level": "N5",
+      "source_file": "data/json/grammar/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "desu",
+        "pattern": "〜です",
+        "romaji": "desu",
+        "level": "N5",
+        "meaning": "is; am; are (polite copula)",
+        "formation": "Noun + です / na-Adj + です / i-Adj + です",
+        "examples": [
+          {
+            "ja": "私はマリアです。",
+            "furigana": "{私|わたし}はマリアです。",
+            "en": "I'm Maria."
+          },
+          {
+            "ja": "今日は月曜日です。",
+            "furigana": "{今日|きょう}は{月曜日|げつようび}です。",
+            "en": "Today is Monday."
+          },
+          {
+            "ja": "この部屋はとても静かです。",
+            "furigana": "この{部屋|へや}はとても{静|しず}かです。",
+            "en": "This room is very quiet."
+          }
+        ],
+        "tags": [
+          "copula",
+          "politeness"
+        ],
+        "notes": "Forms: です, ではありません, でした, ではありませんでした. After an い-adjective, です only adds politeness: 高いです."
+      },
+      "meaning_language": "en",
+      "translation_vi": null,
+      "explanation_vi": "Danh từ + です dùng để giới thiệu hoặc xác nhận danh tính một cách lịch sự.",
+      "translation_status": "authored_requires_review"
+    }
+  ],
+  "exercises": [
+    {
+      "exercise_id": "n5-u001-cloze-1",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "grammar:desu"
+      ],
+      "type": "typed_cloze",
+      "prompt": "私は学生（　）。",
+      "accepted_answers": [
+        "です"
+      ],
+      "explanation_vi": "です đứng sau danh từ để kết thúc câu giới thiệu lịch sự.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "grammar_test"
+    },
+    {
+      "exercise_id": "n5-u001-cloze-2",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "grammar:wa"
+      ],
+      "type": "typed_cloze",
+      "prompt": "私（　）学生です。 Điền trợ từ nêu chủ đề.",
+      "accepted_answers": [
+        "は"
+      ],
+      "explanation_vi": "は nêu chủ đề là 私; ở đây đọc là wa.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "grammar_test"
+    },
+    {
+      "exercise_id": "n5-u001-cloze-3",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "grammar:ka-question"
+      ],
+      "type": "typed_cloze",
+      "prompt": "学生です（　）。 Điền trợ từ để hỏi có phải sinh viên không.",
+      "accepted_answers": [
+        "か"
+      ],
+      "explanation_vi": "か ở cuối câu lịch sự biểu thị câu hỏi.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "grammar_test"
+    },
+    {
+      "exercise_id": "n5-u001-integration-1",
+      "unit_id": "n5-u001",
+      "stage": "integration",
+      "target_item_ids": [
+        "vocab:d5c2e69813",
+        "vocab:452102ad0a",
+        "grammar:wa",
+        "grammar:desu"
+      ],
+      "type": "typed_sentence",
+      "prompt": "Viết ‘Tôi là sinh viên’ bằng tiếng Nhật.",
+      "accepted_answers": [
+        "私は学生です",
+        "私はがくせいです",
+        "わたしは学生です",
+        "わたしはがくせいです",
+        "わたくしは学生です",
+        "わたくしはがくせいです"
+      ],
+      "explanation_vi": "Đối chiếu cách đọc và mẫu câu đã học trong unit.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-integration-2",
+      "unit_id": "n5-u001",
+      "stage": "integration",
+      "target_item_ids": [
+        "vocab:814bdc2cec",
+        "grammar:ka-question",
+        "grammar:desu"
+      ],
+      "type": "typed_sentence",
+      "prompt": "Viết câu hỏi ‘Có phải giáo viên không?’ bằng tiếng Nhật.",
+      "accepted_answers": [
+        "先生ですか",
+        "せんせいですか"
+      ],
+      "explanation_vi": "Đối chiếu cách đọc và mẫu câu đã học trong unit.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-integration-3",
+      "unit_id": "n5-u001",
+      "stage": "integration",
+      "target_item_ids": [
+        "vocab:a812b1ac7f",
+        "vocab:d91ee7a9ed",
+        "vocab:72c525f37a"
+      ],
+      "type": "typed_sentence",
+      "prompt": "Viết cách đọc kana của 名前, 人, 友達, ngăn cách bằng dấu phẩy.",
+      "accepted_answers": [
+        "なまえ,ひと,ともだち"
+      ],
+      "explanation_vi": "Đối chiếu cách đọc và mẫu câu đã học trong unit.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "vocab:d5c2e69813:reading",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "vocab:d5c2e69813"
+      ],
+      "type": "typed_reading",
+      "prompt": "Nhập cách đọc kana trang trọng của 私 theo thẻ từ.",
+      "accepted_answers": [
+        "わたくし"
+      ],
+      "review_status": "automatic_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "vocab_test"
+    },
+    {
+      "exercise_id": "vocab:452102ad0a:reading",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "vocab:452102ad0a"
+      ],
+      "type": "typed_reading",
+      "prompt": "Nhập cách đọc kana của 学生.",
+      "accepted_answers": [
+        "がくせい"
+      ],
+      "review_status": "automatic_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "vocab_test"
+    },
+    {
+      "exercise_id": "vocab:814bdc2cec:reading",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "vocab:814bdc2cec"
+      ],
+      "type": "typed_reading",
+      "prompt": "Nhập cách đọc kana của 先生.",
+      "accepted_answers": [
+        "せんせい"
+      ],
+      "review_status": "automatic_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "vocab_test"
+    },
+    {
+      "exercise_id": "vocab:a812b1ac7f:reading",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "vocab:a812b1ac7f"
+      ],
+      "type": "typed_reading",
+      "prompt": "Nhập cách đọc kana của 名前.",
+      "accepted_answers": [
+        "なまえ"
+      ],
+      "review_status": "automatic_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "vocab_test"
+    },
+    {
+      "exercise_id": "vocab:d91ee7a9ed:reading",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "vocab:d91ee7a9ed"
+      ],
+      "type": "typed_reading",
+      "prompt": "Nhập cách đọc kana của 人.",
+      "accepted_answers": [
+        "ひと"
+      ],
+      "review_status": "automatic_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "vocab_test"
+    },
+    {
+      "exercise_id": "vocab:72c525f37a:reading",
+      "unit_id": "n5-u001",
+      "target_item_ids": [
+        "vocab:72c525f37a"
+      ],
+      "type": "typed_reading",
+      "prompt": "Nhập cách đọc kana của 友達.",
+      "accepted_answers": [
+        "ともだち"
+      ],
+      "review_status": "automatic_requires_review",
+      "answer_visibility": "server_only",
+      "stage": "vocab_test"
+    }
+  ],
+  "attribution": "OpenJLPT; JMdict/KANJIDIC2 (EDRDG); Jonathan Waller; Tatoeba",
+  "license": "CC-BY-SA-4.0"
+}
