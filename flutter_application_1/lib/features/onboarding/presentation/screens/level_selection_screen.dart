@@ -3,9 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 import 'package:flutter_application_1/features/home/presentation/screens/main_screen.dart';
 
-
 class LevelSelectionScreen extends StatefulWidget {
-
   final bool isChanging;
 
   const LevelSelectionScreen({super.key, this.isChanging = false});
@@ -24,12 +22,12 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
 
   static const _toriiRed = Color(0xFFBC2428);
 
-
   static const _levels = [
     _LevelInfo(
       code: 'N5',
       label: 'N5 — Người mới bắt đầu',
-      description: 'Hiểu và sử dụng được các cấu trúc cơ bản của tiếng Nhật trong cuộc sống hằng ngày.',
+      description:
+          'Hiểu và sử dụng được các cấu trúc cơ bản của tiếng Nhật trong cuộc sống hằng ngày.',
       keywords: ['Hiragana & Katakana', '800 từ vựng', '100 Kanji cơ bản'],
       emoji: '🌱',
       color: Color(0xFF4CAF50),
@@ -38,7 +36,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     _LevelInfo(
       code: 'N4',
       label: 'N4 — Cơ bản',
-      description: 'Có thể hiểu nội dung giao tiếp cơ bản trong các tình huống quen thuộc.',
+      description:
+          'Có thể hiểu nội dung giao tiếp cơ bản trong các tình huống quen thuộc.',
       keywords: ['1.500 từ vựng', '300 Kanji', 'Ngữ pháp cơ bản'],
       emoji: '🌸',
       color: Color(0xFF2196F3),
@@ -47,7 +46,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     _LevelInfo(
       code: 'N3',
       label: 'N3 — Trung cấp',
-      description: 'Hiểu được tiếng Nhật trong nhiều tình huống hằng ngày ở mức độ nhất định.',
+      description:
+          'Hiểu được tiếng Nhật trong nhiều tình huống hằng ngày ở mức độ nhất định.',
       keywords: ['3.750 từ vựng', '650 Kanji', 'Ngữ pháp nâng cao'],
       emoji: '🗾',
       color: Color(0xFFFF9800),
@@ -56,7 +56,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     _LevelInfo(
       code: 'N2',
       label: 'N2 — Cao cấp',
-      description: 'Hiểu tiếng Nhật trong các tình huống đa dạng, có thể đọc hiểu các bài báo, tạp chí.',
+      description:
+          'Hiểu tiếng Nhật trong các tình huống đa dạng, có thể đọc hiểu các bài báo, tạp chí.',
       keywords: ['6.000 từ vựng', '1.000 Kanji', 'Giao tiếp lưu loát'],
       emoji: '🗻',
       color: Color(0xFF9C27B0),
@@ -65,7 +66,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     _LevelInfo(
       code: 'N1',
       label: 'N1 — Chuyên sâu',
-      description: 'Hiểu tiếng Nhật trong mọi hoàn cảnh, đọc hiểu các bài viết phức tạp về mặt logic.',
+      description:
+          'Hiểu tiếng Nhật trong mọi hoàn cảnh, đọc hiểu các bài viết phức tạp về mặt logic.',
       keywords: ['10.000 từ vựng', '2.000 Kanji', 'Tiếng Nhật bản xứ'],
       emoji: '🐉',
       color: Color(0xFFE91E63),
@@ -76,10 +78,10 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
   @override
   void initState() {
     super.initState();
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+    _fadeCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 600));
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _fadeCtrl.forward();
-
 
     if (widget.isChanging) _loadCurrentLevel();
   }
@@ -108,10 +110,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     if (!mounted) return;
 
     if (widget.isChanging) {
-
       Navigator.of(context).pop(_selectedLevel);
     } else {
-
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainScreen()),
         (route) => false,
@@ -132,16 +132,22 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  child: Column(
-                    children: [
-                      ..._levels.map((lvl) => _LevelCard(
-                            info: lvl,
-                            isSelected: _selectedLevel == lvl.code,
-                            onTap: () => setState(() => _selectedLevel = lvl.code),
-                          )),
-                      const SizedBox(height: 8),
-                      _buildConfirmButton(),
-                    ],
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Column(
+                        children: [
+                          ..._levels.map((lvl) => _LevelCard(
+                                info: lvl,
+                                isSelected: _selectedLevel == lvl.code,
+                                onTap: () =>
+                                    setState(() => _selectedLevel = lvl.code),
+                              )),
+                          const SizedBox(height: 8),
+                          _buildConfirmButton(),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -151,8 +157,6 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
       ),
     );
   }
-
-
 
   Widget _buildHeader() {
     return Container(
@@ -181,7 +185,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                   color: const Color(0xFFFFEAEB),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.arrow_back_ios_new, color: _toriiRed, size: 18),
+                child: const Icon(Icons.arrow_back_ios_new,
+                    color: _toriiRed, size: 18),
               ),
             ),
           if (widget.isChanging) const SizedBox(height: 16),
@@ -194,7 +199,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                   color: const Color(0xFFFFEAEB),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Center(child: Text('🎌', style: TextStyle(fontSize: 26))),
+                child: const Center(
+                    child: Text('🎌', style: TextStyle(fontSize: 26))),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -231,8 +237,6 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     );
   }
 
-
-
   Widget _buildConfirmButton() {
     final isEnabled = _selectedLevel != null && !_isSaving;
     return AnimatedOpacity(
@@ -250,13 +254,15 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
             disabledForegroundColor: Colors.white,
             elevation: 4,
             shadowColor: _toriiRed.withValues(alpha: 0.35),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           ),
           child: _isSaving
               ? const SizedBox(
                   width: 22,
                   height: 22,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                  child: CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2.5),
                 )
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -265,7 +271,8 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                       _selectedLevel != null
                           ? 'Xác nhận — Cấp độ $_selectedLevel'
                           : 'Chọn cấp độ của bạn',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                     if (_selectedLevel != null) ...[
                       const SizedBox(width: 8),
@@ -278,8 +285,6 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
     );
   }
 }
-
-
 
 class _LevelCard extends StatelessWidget {
   final _LevelInfo info;
@@ -331,12 +336,13 @@ class _LevelCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Container(
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: isSelected ? info.color.withValues(alpha: 0.18) : Colors.white,
+                  color: isSelected
+                      ? info.color.withValues(alpha: 0.18)
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
@@ -351,19 +357,19 @@ class _LevelCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 16),
-
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: isSelected ? info.color : info.color.withValues(alpha: 0.12),
+                            color: isSelected
+                                ? info.color
+                                : info.color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -383,11 +389,12 @@ class _LevelCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
-                              color: isSelected ? info.color : const Color(0xFF1E293B),
+                              color: isSelected
+                                  ? info.color
+                                  : const Color(0xFF1E293B),
                             ),
                           ),
                         ),
-
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
                           child: isSelected
@@ -398,14 +405,17 @@ class _LevelCard extends StatelessWidget {
                                     color: info.color,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.check, color: Colors.white, size: 14),
+                                  child: const Icon(Icons.check,
+                                      color: Colors.white, size: 14),
                                 )
                               : Container(
                                   key: const ValueKey('uncheck'),
                                   width: 22,
                                   height: 22,
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: const Color(0xFFCBD5E1), width: 2),
+                                    border: Border.all(
+                                        color: const Color(0xFFCBD5E1),
+                                        width: 2),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -422,14 +432,14 @@ class _LevelCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
                       children: info.keywords
                           .map(
                             (kw) => Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? info.color.withValues(alpha: 0.12)
@@ -446,7 +456,9 @@ class _LevelCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: isSelected ? info.color : const Color(0xFF64748B),
+                                  color: isSelected
+                                      ? info.color
+                                      : const Color(0xFF64748B),
                                 ),
                               ),
                             ),
@@ -463,8 +475,6 @@ class _LevelCard extends StatelessWidget {
     );
   }
 }
-
-
 
 class _LevelInfo {
   final String code;

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/home_header.dart';
 import 'package:flutter_application_1/features/home/presentation/components/mountain_progress_widget.dart';
 import 'package:flutter_application_1/features/home/presentation/components/quick_access_grid.dart';
 import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
 import 'package:flutter_application_1/features/home/presentation/screens/main_screen.dart';
-import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
+import 'package:flutter_application_1/core/network/app_http_client.dart'
+    as http;
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,7 +25,6 @@ class _HomeScreenState extends State<HomeScreen> {
   int _totalLessons = 25;
   String _levelLabel = 'N5';
 
-
   int _flashcardDone = 0;
   int _shadowingDone = 0;
 
@@ -39,12 +37,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user != null) {
-
         _authSub?.cancel();
         _authSub = null;
         _loadProgress();
       } else {
-
         if (mounted) setState(() => _loadingProgress = false);
       }
     });
@@ -71,8 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
       } catch (_) {}
 
       final all = await ProgressService.getAllProgress();
-      final totalCompletedGlobal = all.where((p) => p['lesson_completed'] == true).length;
-
+      final totalCompletedGlobal =
+          all.where((p) => p['lesson_completed'] == true).length;
 
       String level = 'N5';
       final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -81,17 +77,15 @@ class _HomeScreenState extends State<HomeScreen> {
         if (savedLevel != null && savedLevel.isNotEmpty) {
           level = savedLevel;
         } else {
-
           if (totalCompletedGlobal >= 25) level = 'N4';
           if (totalCompletedGlobal >= 50) level = 'N3';
           if (totalCompletedGlobal >= 75) level = 'N2';
         }
       }
 
-
-      final levelLessons = allLessons.where((l) => l['level'] == level).toList();
+      final levelLessons =
+          allLessons.where((l) => l['level'] == level).toList();
       final levelTotal = levelLessons.isNotEmpty ? levelLessons.length : 12;
-
 
       final levelLessonIds = levelLessons.map((l) => l['id'] as int).toSet();
       final levelCompleted = all.where((p) {
@@ -166,15 +160,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 100),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 16),
-
-                      _loadingProgress
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final progressView = _loadingProgress
                           ? const SizedBox(
                               height: 180,
                               child: Center(
-                                child: CircularProgressIndicator(color: Color(0xFFFF4D6D)),
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFFFF4D6D),
+                                ),
                               ),
                             )
                           : MountainProgressWidget(
@@ -182,22 +176,54 @@ class _HomeScreenState extends State<HomeScreen> {
                               totalLessons: _totalLessons,
                               levelLabel: _levelLabel,
                               animate: true,
-                              onTap: () {
-                                MainScreen.switchTab(context, 1);
-                              },
-                            ),
+                              onTap: () => MainScreen.switchTab(context, 1),
+                            );
 
-                      const SizedBox(height: 24),
-                      const QuickAccessGrid(),
+                      if (constraints.maxWidth >= 1100) {
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 11,
+                                child: Column(
+                                  children: [
+                                    progressView,
+                                    const SizedBox(height: 24),
+                                    const QuickAccessGrid(),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                flex: 9,
+                                child: Column(
+                                  children: [
+                                    _buildRoadmapProgressCard(),
+                                    const SizedBox(height: 24),
+                                    _buildDailyGoalCard(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
 
-                      const SizedBox(height: 24),
-                      _buildRoadmapProgressCard(),
-
-                      const SizedBox(height: 24),
-                      _buildDailyGoalCard(),
-
-
-                    ],
+                      return Column(
+                        children: [
+                          const SizedBox(height: 16),
+                          progressView,
+                          const SizedBox(height: 24),
+                          const QuickAccessGrid(),
+                          const SizedBox(height: 24),
+                          _buildRoadmapProgressCard(),
+                          const SizedBox(height: 24),
+                          _buildDailyGoalCard(),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -221,7 +247,8 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.menu_book_rounded, color: Color(0xFFFF4D6D), size: 20),
+                  const Icon(Icons.menu_book_rounded,
+                      color: Color(0xFFFF4D6D), size: 20),
                   const SizedBox(width: 8),
                   const Text(
                     'Tiến độ lộ trình',
@@ -235,14 +262,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const Text(
                 'Tổng quan',
-                style: TextStyle(fontSize: 11, color: Colors.black45, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.black45,
+                    fontWeight: FontWeight.w600),
               ),
             ],
           ),
           const SizedBox(height: 20),
-          _buildProgressBar('Từ vựng (Flashcard)', _flashcardDone, _totalLessons),
+          _buildProgressBar(
+              'Từ vựng (Flashcard)', _flashcardDone, _totalLessons),
           const SizedBox(height: 16),
-          _buildProgressBar('Luyện đọc (Shadowing)', _shadowingDone, _totalLessons),
+          _buildProgressBar(
+              'Luyện đọc (Shadowing)', _shadowingDone, _totalLessons),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
@@ -251,22 +283,35 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(color: Color(0xFFFFEBF0), shape: BoxShape.circle),
-                child: const Text('N5', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFF4D6D))),
+                decoration: const BoxDecoration(
+                    color: Color(0xFFFFEBF0), shape: BoxShape.circle),
+                child: const Text('N5',
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFFF4D6D))),
               ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(color: Color(0xFFF1F5F9), shape: BoxShape.circle),
-                child: const Text('N4', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black38)),
+                decoration: const BoxDecoration(
+                    color: Color(0xFFF1F5F9), shape: BoxShape.circle),
+                child: const Text('N4',
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black38)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   _completedLessons > 0
-                    ? '"Bạn đã hoàn thành ${_completedLessons} bài học. Tiếp tục phát huy nhé!"'
-                    : '"Hãy bắt đầu bài học đầu tiên để chinh phục đỉnh núi!"',
-                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.black54),
+                      ? '"Bạn đã hoàn thành $_completedLessons bài học. Tiếp tục phát huy nhé!"'
+                      : '"Hãy bắt đầu bài học đầu tiên để chinh phục đỉnh núi!"',
+                  style: const TextStyle(
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.black54),
                 ),
               ),
             ],
@@ -284,13 +329,22 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF1E293B))),
+            Text(title,
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: Color(0xFF1E293B))),
             RichText(
               text: TextSpan(
                 text: '$current',
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFFFF4D6D)),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    color: Color(0xFFFF4D6D)),
                 children: [
-                  TextSpan(text: ' / $total bài', style: const TextStyle(color: Colors.black38)),
+                  TextSpan(
+                      text: ' / $total bài',
+                      style: const TextStyle(color: Colors.black38)),
                 ],
               ),
             ),
@@ -327,17 +381,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.white,
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, 2)),
+                    BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2)),
                   ],
                 ),
-                child: const Icon(Icons.check_circle_outline_rounded, color: Color(0xFFFF4D6D), size: 24),
+                child: const Icon(Icons.check_circle_outline_rounded,
+                    color: Color(0xFFFF4D6D), size: 24),
               ),
-              const Text('ĐANG HỌC', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFFF4D6D), fontSize: 12)),
+              const Text('ĐANG HỌC',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFFF4D6D),
+                      fontSize: 12)),
             ],
           ),
           const SizedBox(height: 16),
-          const Text('MỤC TIÊU NGÀY', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.black38)),
-          const Text('Hoàn thành 1 bài học', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+          const Text('MỤC TIÊU NGÀY',
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.black38)),
+          const Text('Hoàn thành 1 bài học',
+              style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E293B))),
           const SizedBox(height: 20),
           GestureDetector(
             onTap: () => MainScreen.switchTab(context, 1),
@@ -351,7 +421,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Text(
                 'HỌC NGAY',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1E293B)),
               ),
             ),
           ),
@@ -360,16 +433,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
-
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
       boxShadow: [
-        BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 16, offset: const Offset(0, 8)),
+        BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 8)),
       ],
     );
   }
 }
-

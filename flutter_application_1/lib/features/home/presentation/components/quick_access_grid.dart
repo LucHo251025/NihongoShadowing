@@ -7,58 +7,75 @@ class QuickAccessGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _buildGridItem(
-                  context: context,
-                  icon: Icons.map_rounded,
-                  title: 'Lộ trình học',
-                  onTap: () => MainScreen.switchTab(context, 1),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildGridItem(
-                  context: context,
-                  icon: Icons.menu_book_rounded,
-                  title: 'Từ điển',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const DictionaryScreen()),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildGridItem(
-                  context: context,
-                  icon: Icons.graphic_eq_rounded,
-                  title: 'Shadowing',
-                  onTap: () => MainScreen.switchTab(context, 2),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildGridItem(
-                  context: context,
-                  icon: Icons.record_voice_over_rounded,
-                  title: 'Roleplay',
-                  onTap: () => MainScreen.switchTab(context, 3),
-                ),
-              ),
-            ],
-          ),
-        ],
+    final items = [
+      _buildGridItem(
+        context: context,
+        icon: Icons.map_rounded,
+        title: 'L\u1ed9 tr\u00ecnh h\u1ecdc',
+        onTap: () => MainScreen.switchTab(context, 1),
       ),
+      _buildGridItem(
+        context: context,
+        icon: Icons.menu_book_rounded,
+        title: 'T\u1eeb \u0111i\u1ec3n',
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const DictionaryScreen()),
+        ),
+      ),
+      _buildGridItem(
+        context: context,
+        icon: Icons.graphic_eq_rounded,
+        title: 'Shadowing',
+        onTap: () => MainScreen.switchTab(context, 2),
+      ),
+      _buildGridItem(
+        context: context,
+        icon: Icons.record_voice_over_rounded,
+        title: 'Roleplay',
+        onTap: () => MainScreen.switchTab(context, 3),
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 640) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: items[i]),
+                ],
+              ],
+            ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(child: items[0]),
+                  const SizedBox(width: 16),
+                  Expanded(child: items[1]),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(child: items[2]),
+                  const SizedBox(width: 16),
+                  Expanded(child: items[3]),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

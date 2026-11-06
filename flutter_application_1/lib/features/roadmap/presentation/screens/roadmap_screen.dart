@@ -274,7 +274,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                   children: [
                     Center(
                         child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1000),
+                      constraints: const BoxConstraints(maxWidth: 1180),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

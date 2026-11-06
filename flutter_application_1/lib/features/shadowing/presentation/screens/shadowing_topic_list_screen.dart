@@ -4,16 +4,16 @@ import 'package:flutter_application_1/features/shadowing/presentation/screens/sh
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 import 'dart:convert';
-import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
+import 'package:flutter_application_1/core/network/app_http_client.dart'
+    as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 
-const _kBg      = Color(0xFFF8F9FE);
+const _kBg = Color(0xFFF8F9FE);
 const _kSurface = Colors.white;
 const _kOnSurface = Color(0xFF2D3142);
-const _kSubtext   = Color(0xFF9098A9);
-const _kPrimary   = Color(0xFFFF4D6D);
-
+const _kSubtext = Color(0xFF9098A9);
+const _kPrimary = Color(0xFFFF4D6D);
 
 class ShadowingTopicListScreen extends StatefulWidget {
   const ShadowingTopicListScreen({super.key});
@@ -27,12 +27,9 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
   bool _isLoading = true;
   String? _error;
 
-
   String _userLevel = 'N5';
 
-
   List<Map<String, dynamic>> _topics = [];
-
 
   List<String> _categoryNames = ['Tất cả'];
 
@@ -64,7 +61,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     });
 
     try {
-
       final results = await Future.wait([
         http.get(Uri.parse('$_base/segment-topics/')),
         http.get(Uri.parse('$_base/categories/')),
@@ -80,13 +76,12 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
         throw Exception('Lỗi tải categories: HTTP ${catRes.statusCode}');
       }
 
-      final List<dynamic> rawTopics = json.decode(utf8.decode(topicRes.bodyBytes));
+      final List<dynamic> rawTopics =
+          json.decode(utf8.decode(topicRes.bodyBytes));
       final List<dynamic> rawCats = json.decode(utf8.decode(catRes.bodyBytes));
 
-      final topics = rawTopics
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-
+      final topics =
+          rawTopics.map((e) => Map<String, dynamic>.from(e as Map)).toList();
 
       final catNames = rawCats
           .map((c) => (c as Map)['name']?.toString() ?? '')
@@ -110,21 +105,18 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     }
   }
 
-
   List<Map<String, dynamic>> get _filteredTopics {
-
     final byLevel = _topics.where((topic) {
       final topicLevel = (topic['level'] ?? '').toString();
 
       return topicLevel.isEmpty || topicLevel == _userLevel;
     }).toList();
 
-
     if (_selectedCategory == 'Tất cả') return byLevel;
     return byLevel.where((topic) {
       final cats = (topic['categories'] as List?) ?? [];
-      return cats.any((c) =>
-          (c as Map)['name']?.toString() == _selectedCategory);
+      return cats
+          .any((c) => (c as Map)['name']?.toString() == _selectedCategory);
     }).toList();
   }
 
@@ -135,20 +127,28 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
       body: Stack(
         children: [
           SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopBar(),
-                Expanded(
-                  child: _isLoading
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                              color: _kPrimary))
-                      : _error != null
-                          ? _buildError()
-                          : _buildScrollBody(),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1180),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTopBar(),
+                      Expanded(
+                        child: _isLoading
+                            ? const Center(
+                                child:
+                                    CircularProgressIndicator(color: _kPrimary))
+                            : _error != null
+                                ? _buildError()
+                                : _buildScrollBody(),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -156,17 +156,23 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     );
   }
 
-
-
   Widget _buildTopBar() {
-
     Color levelColor;
     switch (_userLevel) {
-      case 'N4': levelColor = const Color(0xFF2196F3); break;
-      case 'N3': levelColor = const Color(0xFFFF9800); break;
-      case 'N2': levelColor = const Color(0xFF9C27B0); break;
-      case 'N1': levelColor = const Color(0xFFE91E63); break;
-      default:   levelColor = const Color(0xFF4CAF50);
+      case 'N4':
+        levelColor = const Color(0xFF2196F3);
+        break;
+      case 'N3':
+        levelColor = const Color(0xFFFF9800);
+        break;
+      case 'N2':
+        levelColor = const Color(0xFF9C27B0);
+        break;
+      case 'N1':
+        levelColor = const Color(0xFFE91E63);
+        break;
+      default:
+        levelColor = const Color(0xFF4CAF50);
     }
 
     return Container(
@@ -212,13 +218,14 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: levelColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: levelColor.withValues(alpha: 0.3)),
+                      border:
+                          Border.all(color: levelColor.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       'Cấp độ: $_userLevel',
@@ -242,8 +249,7 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
             ),
             child: IconButton(
               padding: EdgeInsets.zero,
-              icon: const Icon(Icons.tune_rounded,
-                  color: _kPrimary, size: 20),
+              icon: const Icon(Icons.tune_rounded, color: _kPrimary, size: 20),
               onPressed: _loadLevelAndData,
               tooltip: 'Tải lại',
             ),
@@ -253,8 +259,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     );
   }
 
-
-
   Widget _buildScrollBody() {
     final filtered = _filteredTopics;
 
@@ -262,7 +266,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
       children: [
         const SizedBox(height: 20),
-
         const Text(
           'Shadowing',
           style: TextStyle(
@@ -283,8 +286,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
           ),
         ),
         const SizedBox(height: 20),
-
-
         SizedBox(
           height: 42,
           child: ListView.separated(
@@ -305,16 +306,13 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                     color: selected ? _kPrimary : _kSurface,
                     borderRadius: BorderRadius.circular(21),
                     border: Border.all(
-                      color: selected
-                          ? _kPrimary
-                          : const Color(0xFFE2E8F0),
+                      color: selected ? _kPrimary : const Color(0xFFE2E8F0),
                       width: 1.5,
                     ),
                     boxShadow: selected
                         ? [
                             BoxShadow(
-                              color:
-                                  _kPrimary.withValues(alpha: 0.25),
+                              color: _kPrimary.withValues(alpha: 0.25),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             )
@@ -325,8 +323,7 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                     cat,
                     style: TextStyle(
                       color: selected ? Colors.white : _kSubtext,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 13,
                     ),
                   ),
@@ -336,8 +333,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
           ),
         ),
         const SizedBox(height: 20),
-
-
         if (filtered.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 60),
@@ -351,8 +346,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
       ],
     );
   }
-
-
 
   Widget _buildError() {
     return Center(
@@ -386,13 +379,10 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     );
   }
 
-
-
   Widget _buildTopicCard(Map<String, dynamic> topic) {
     final title = (topic['title'] ?? '').toString().trim();
     final description = (topic['description'] ?? '').toString();
     final segmentsCount = (topic['segments'] as List?)?.length ?? 0;
-
 
     final cats = (topic['categories'] as List?) ?? [];
     final catNames =
@@ -425,34 +415,36 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               SizedBox(
                 height: 100,
                 width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (topic['image_url'] != null && topic['image_url'].toString().isNotEmpty)
+                    if (topic['image_url'] != null &&
+                        topic['image_url'].toString().isNotEmpty)
                       Image.network(
                         topic['image_url'].toString().startsWith('http')
-                          ? topic['image_url'].toString()
-                          : '${ApiConfig.baseUrl}${topic['image_url']}',
+                            ? topic['image_url'].toString()
+                            : '${ApiConfig.baseUrl}${topic['image_url']}',
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _buildGradientFallback(title, ''),
+                        errorBuilder: (_, __, ___) =>
+                            _buildGradientFallback(title, ''),
                       )
                     else
                       _buildGradientFallback(title, ''),
-
-
                     Positioned(
                       top: 12,
                       left: 14,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: _kBg.withValues(alpha: 0.85),
                           borderRadius: BorderRadius.circular(8),
-                          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black12, blurRadius: 4)
+                          ],
                         ),
                         child: Text(
                           '$segmentsCount segments',
@@ -464,7 +456,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                         ),
                       ),
                     ),
-
                     Positioned(
                       right: 14,
                       bottom: 12,
@@ -472,7 +463,9 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white,
-                          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+                          boxShadow: [
+                            BoxShadow(color: Colors.black12, blurRadius: 6)
+                          ],
                         ),
                         child: const Icon(Icons.play_circle_filled_rounded,
                             color: _kPrimary, size: 32),
@@ -481,14 +474,11 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                   ],
                 ),
               ),
-
-
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       title.isNotEmpty ? title : 'Chưa có tiêu đề',
                       style: const TextStyle(
@@ -500,7 +490,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-
                     if (description.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -514,17 +503,15 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-
                     const SizedBox(height: 10),
-
-
                     if (catNames.isNotEmpty)
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
                         children: catNames.map((name) {
                           return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: _kPrimary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
