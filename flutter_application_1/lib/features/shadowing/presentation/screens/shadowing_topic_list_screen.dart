@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_screen.dart';
-import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 import 'dart:convert';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_library.dart';
 
 const _kBg = Color(0xFFF8F9FE);
 const _kSurface = Colors.white;
@@ -34,6 +33,7 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
   List<String> _categoryNames = ['Tất cả'];
 
   String _selectedCategory = 'Tất cả';
+  bool _showYoutube = false;
 
   @override
   void initState() {
@@ -124,34 +124,13 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _kBg,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1180),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTopBar(),
-                      Expanded(
-                        child: _isLoading
-                            ? const Center(
-                                child:
-                                    CircularProgressIndicator(color: _kPrimary))
-                            : _error != null
-                                ? _buildError()
-                                : _buildScrollBody(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+      body: SafeArea(
+        // Keep the practice view in this tab so the main navigation stays visible.
+        // The width limit belongs to the topic page, which is built separately.
+        child: YoutubePracticeLibrary(
+          selected: _showYoutube,
+          homeBuilder: _buildTopicPage,
+        ),
       ),
     );
   }
@@ -259,8 +238,26 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     );
   }
 
-  Widget _buildScrollBody() {
-    final filtered = _filteredTopics;
+  Widget _buildTopicPage(Widget? youtubeContent) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1180),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTopBar(),
+              Expanded(child: _buildTopicContent(youtubeContent)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopicContent(Widget? youtubeContent) {
+    final tabs = <String?>[..._categoryNames]..insert(1, null);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
@@ -290,13 +287,25 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
           height: 42,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: _categoryNames.length,
+            itemCount: tabs.length,
             separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
-              final cat = _categoryNames[index];
-              final selected = _selectedCategory == cat;
+              final cat = tabs[index];
+              if (cat == null) {
+                return YoutubePracticeTabChip(
+                  selected: _showYoutube,
+                  accentColor: _kPrimary,
+                  surfaceColor: _kSurface,
+                  onSelected: (selected) =>
+                      setState(() => _showYoutube = selected),
+                );
+              }
+              final selected = !_showYoutube && _selectedCategory == cat;
               return GestureDetector(
-                onTap: () => setState(() => _selectedCategory = cat),
+                onTap: () => setState(() {
+                  _selectedCategory = cat;
+                  _showYoutube = false;
+                }),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeInOut,
@@ -333,18 +342,35 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        if (filtered.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 60),
-            child: Center(
-              child: Text('Không có nội dung nào',
-                  style: TextStyle(color: _kSubtext)),
-            ),
-          )
+        if (youtubeContent != null)
+          youtubeContent
         else
-          ...filtered.map((topic) => _buildTopicCard(topic)),
+          ..._buildTopicResults(),
       ],
     );
+  }
+
+  List<Widget> _buildTopicResults() {
+    if (_isLoading) {
+      return [
+        const Center(child: CircularProgressIndicator(color: _kPrimary)),
+      ];
+    }
+    if (_error != null) return [_buildError()];
+
+    final filtered = _filteredTopics;
+    if (filtered.isEmpty) {
+      return [
+        const Padding(
+          padding: EdgeInsets.only(top: 60),
+          child: Center(
+            child: Text('Không có nội dung nào',
+                style: TextStyle(color: _kSubtext)),
+          ),
+        ),
+      ];
+    }
+    return filtered.map(_buildTopicCard).toList();
   }
 
   Widget _buildError() {

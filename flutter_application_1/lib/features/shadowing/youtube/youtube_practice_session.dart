@@ -1,0 +1,329 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+
+import 'youtube_demo_lesson.dart';
+import 'youtube_practice_controller.dart';
+import 'youtube_practice_controls.dart';
+import 'youtube_practice_player.dart';
+import 'youtube_practice_range.dart';
+import 'youtube_practice_transcript.dart';
+
+class YoutubePracticeSession extends StatefulWidget {
+  const YoutubePracticeSession({
+    super.key,
+    required this.videoId,
+    required this.demo,
+    required this.initialRange,
+    required this.onRangeConfirmed,
+  });
+
+  final String videoId;
+  final YoutubeDemoLesson? demo;
+  final PracticeRange? initialRange;
+  final void Function(String videoId, String title, PracticeRange range)
+      onRangeConfirmed;
+
+  @override
+  State<YoutubePracticeSession> createState() => _YoutubePracticeSessionState();
+}
+
+class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
+  static const _twoColumnMinWidth = 800.0;
+  static const _twoColumnMinHeight = 540.0;
+  static const _panelGap = 24.0;
+  static const _playerAspectRatio = 16 / 9;
+  static const _minPlayerHeight = 200.0;
+  static const _desktopPlayerHeightRatio = 0.48;
+  static const _restDuration = Duration(seconds: 2);
+
+  late final YoutubePracticePlayer _player;
+  late final YoutubePracticeController _practice;
+  late final Widget _playerView;
+  PracticeRange? _range;
+  PracticeRange? _confirmedRange;
+  bool _editingRange = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _player = YoutubePracticePlayer()..addListener(_onPlayerChanged);
+    _practice = YoutubePracticeController(
+      seek: _player.seek,
+      readPosition: () => _player.currentTime,
+      play: _player.play,
+      pause: _player.pause,
+      restDuration: _restDuration,
+      onPlaybackError: _player.reportControlError,
+    );
+    _player.open(
+      widget.videoId,
+      onPosition: _practice.onPosition,
+      onEnded: _practice.onVideoEnded,
+    );
+    _playerView = LayoutBuilder(
+      key: GlobalKey(),
+      builder: (_, constraints) {
+        final width = math.min(
+          constraints.maxWidth,
+          constraints.maxHeight * _playerAspectRatio,
+        );
+        final height = math.max(_minPlayerHeight, width / _playerAspectRatio);
+        return Center(
+          child: SizedBox(
+            width: width,
+            child: YoutubePlayer(
+                controller: _player.controller, aspectRatio: width / height),
+          ),
+        );
+      },
+    );
+  }
+
+  void _onPlayerChanged() {
+    final duration = _player.duration;
+    if (_player.error != null && _practice.hasSelection) _practice.cancel();
+    setState(() {
+      if (duration != null) _range ??= _initialRange(duration);
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant YoutubePracticeSession oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final duration = _player.duration;
+    if (duration != null &&
+        oldWidget.demo == null &&
+        widget.demo != null &&
+        _confirmedRange == null &&
+        _range == _defaultRange(duration)) {
+      _range = _initialRange(duration);
+    }
+  }
+
+  Future<void> _runControl(Future<void> Function() command) async {
+    try {
+      await command();
+    } catch (_) {
+      _showControlError();
+    }
+  }
+
+  void _showControlError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Không điều khiển được video lúc này.')),
+    );
+  }
+
+  PracticeRange _initialRange(double duration) {
+    final preferredRange = widget.initialRange ?? widget.demo?.range;
+    if (preferredRange != null &&
+        isValidYoutubePracticeRange(preferredRange, duration)) {
+      return preferredRange;
+    }
+    return _defaultRange(duration);
+  }
+
+  PracticeRange _defaultRange(double duration) => (
+        start: 0,
+        end: math.min(duration, maxYoutubePracticeSeconds.toDouble()),
+      );
+
+  void _startRangeEdit() {
+    _editingRange = true;
+    _practice.stopPlayback(onError: _showControlError);
+  }
+
+  void _updateRange(PracticeRange range) {
+    // Accessibility actions can update the slider without starting a drag.
+    if (!_editingRange) _practice.stopPlayback(onError: _showControlError);
+    setState(() {
+      _range = range;
+      _confirmedRange = null;
+    });
+  }
+
+  void _confirmRange() {
+    final range = _range;
+    final duration = _player.duration;
+    if (range == null ||
+        duration == null ||
+        range == _confirmedRange ||
+        !isValidYoutubePracticeRange(range, duration)) {
+      return;
+    }
+    setState(() => _confirmedRange = range);
+    final title = _player.title;
+    widget.onRangeConfirmed(
+        widget.videoId, title.isEmpty ? 'Video YouTube' : title, range);
+  }
+
+  Future<void> _showCheckPreview() async {
+    final range = _confirmedRange;
+    if (range == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Kiểm tra Shadowing'),
+        content: Text('Đoạn kiểm tra ${formatPracticeRange(range)}. '
+            'Đây là bản xem trước giao diện.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _togglePlayback() {
+    if (_player.state == PlayerState.playing) {
+      unawaited(_runControl(_player.pause));
+      return;
+    }
+    final range = _confirmedRange ?? _range;
+    final duration = _player.duration;
+    if (range != null &&
+        duration != null &&
+        !_practice.hasSelection &&
+        isValidYoutubePracticeRange(range, duration)) {
+      _practice.playRange(range);
+    } else {
+      unawaited(_runControl(_player.play));
+    }
+  }
+
+  void _skip(Duration offset) {
+    final duration = _player.duration;
+    if (duration == null) return;
+    _practice.skip(offset, duration: duration, onError: _showControlError);
+  }
+
+  @override
+  void dispose() {
+    _player.removeListener(_onPlayerChanged);
+    _practice.dispose();
+    _player.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final range = _range;
+    return LayoutBuilder(builder: (context, constraints) {
+      final sideBySide = constraints.maxWidth >= _twoColumnMinWidth &&
+          constraints.maxHeight >= _twoColumnMinHeight;
+      final video = _buildVideoPane(
+        range,
+        playerHeight: sideBySide
+            ? constraints.maxHeight * _desktopPlayerHeightRatio
+            : null,
+      );
+      final ready =
+          _player.error == null && _player.state != PlayerState.unknown;
+      final transcript = YoutubePracticeTranscript(
+        range: _confirmedRange,
+        sentences: widget.demo?.sentences,
+        practice: _practice,
+        scrollable: sideBySide,
+        hasPlayerError: _player.error != null,
+        playing: _player.state == PlayerState.playing,
+        canPlay: ready && _player.state != PlayerState.buffering,
+        onTogglePlayback: _togglePlayback,
+        onSeek: ready && _player.duration != null ? _skip : null,
+      );
+      if (sideBySide) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(flex: 3, child: video),
+            const VerticalDivider(width: _panelGap),
+            Expanded(flex: 2, child: transcript),
+          ],
+        );
+      }
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [video, const SizedBox(height: _panelGap), transcript],
+        ),
+      );
+    });
+  }
+
+  Widget _buildVideoPane(
+    PracticeRange? range, {
+    required double? playerHeight,
+  }) {
+    final duration = _player.duration;
+    final playerError = _player.error;
+    final buffering = _player.state == PlayerState.buffering;
+    final controls = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (range == null || duration == null)
+          const Text(
+              'Bấm Phát để YouTube tải thời lượng và hiện thanh chọn đoạn.')
+        else
+          YoutubePracticeRangePicker(
+            duration: duration,
+            range: range,
+            onChangeStart: _startRangeEdit,
+            onChanged: _updateRange,
+            onChangeEnd: () => _editingRange = false,
+            onConfirm: _confirmRange,
+          ),
+        const SizedBox(height: 20),
+        YoutubePracticeControls(
+          practice: _practice,
+          playbackRate: _player.playbackRate,
+          availableRates: _player.availableRates,
+          onChangeRate: (rate) =>
+              _runControl(() => _player.setPlaybackRate(rate)),
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (playerError != null)
+          Card(
+              child: Padding(
+            padding: const EdgeInsets.all(16),
+            child:
+                Text('$playerError Bạn có thể mở link trực tiếp trên YouTube.'),
+          ))
+        else ...[
+          SizedBox(height: playerHeight, child: _playerView),
+          SizedBox(
+            height: 4,
+            child: buffering
+                ? const LinearProgressIndicator(
+                    semanticsLabel: 'Đang tải video')
+                : null,
+          ),
+          const SizedBox(height: 16),
+          if (playerHeight == null)
+            controls
+          else
+            Expanded(
+              child: SingleChildScrollView(primary: false, child: controls),
+            ),
+          const SizedBox(height: 16),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+              onPressed: _confirmedRange == null ? null : _showCheckPreview,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Kiểm tra'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

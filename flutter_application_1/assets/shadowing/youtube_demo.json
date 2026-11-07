@@ -1,0 +1,51 @@
+{
+  "video_id": "9FTKDAXKpKY",
+  "range": { "start_ms": 24000, "end_ms": 36000 },
+  "transcript": {
+    "id": "youtube_demo",
+    "revision": 1,
+    "source": "demo_fixture",
+    "language": "ja",
+    "review_status": "unreviewed",
+    "reference_url": "https://www.lingodew.com/japanese/videos/two-truths-and-a-lie-2-9FTKDAXKpKY/"
+  },
+  "history": [
+    {
+      "title": "Two Truths and a Lie #2",
+      "start_ms": 126000,
+      "end_ms": 606000
+    },
+    {
+      "title": "Luyện hội thoại tiếng Nhật",
+      "start_ms": 426000,
+      "end_ms": 606000,
+      "score": 75
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue_001",
+      "start_ms": 24000,
+      "end_ms": 28000,
+      "text_ja": "で、三つのうち二つは真実です。"
+    },
+    {
+      "id": "cue_002",
+      "start_ms": 28000,
+      "end_ms": 30000,
+      "text_ja": "本当のことです。"
+    },
+    {
+      "id": "cue_003",
+      "start_ms": 30000,
+      "end_ms": 34000,
+      "text_ja": "一つは嘘です。"
+    },
+    {
+      "id": "cue_004",
+      "start_ms": 34000,
+      "end_ms": 36000,
+      "text_ja": "本当のことじゃないです。"
+    }
+  ]
+}
