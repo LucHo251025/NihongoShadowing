@@ -17,7 +17,7 @@ class YoutubeDemoLesson {
 
   final String videoId;
   final PracticeRange range;
-  final List<ShadowingSentenceModel> sentences;
+  final List<YoutubePracticeSentence> sentences;
   final List<YoutubePracticeHistoryEntry> history;
 
   static Future<YoutubeDemoLesson> load() async {
@@ -30,20 +30,9 @@ class YoutubeDemoLesson {
   factory YoutubeDemoLesson.fromJson(Map<String, dynamic> data) {
     final videoId = data['video_id'] as String;
     final range = _readRange(data['range'] as Map<String, dynamic>);
-    final sentences = (data['cues'] as List<dynamic>).map((item) {
-      final cue = item as Map<String, dynamic>;
-      final time = _readRange(cue);
-      return ShadowingSentenceModel(
-        title: '',
-        kanji: cue['text_ja'] as String,
-        furiganaHtml: '',
-        romaji: '',
-        hanViet: '',
-        meaning: '',
-        startTime: time.start,
-        endTime: time.end,
-      );
-    });
+    final sentences = (data['cues'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .map(YoutubePracticeSentence.fromJson);
     final historyEntries = data['history'] as List<dynamic>? ?? const [];
     final history = historyEntries.map((item) {
       final entry = item as Map<String, dynamic>;
@@ -63,11 +52,67 @@ class YoutubeDemoLesson {
     );
   }
 
-  static PracticeRange _readRange(Map<String, dynamic> json) => (
-        start: (json['start_ms'] as int) / Duration.millisecondsPerSecond,
-        end: (json['end_ms'] as int) / Duration.millisecondsPerSecond,
-      );
+  YoutubePracticeSentence? sentenceAt(double position, PracticeRange range) {
+    for (final sentence in sentences) {
+      if (position >= sentence.startTime &&
+          position < sentence.endTime &&
+          sentence.isWithin(range)) {
+        return sentence;
+      }
+    }
+    return null;
+  }
 }
+
+class YoutubePracticeSentence extends ShadowingSentenceModel {
+  YoutubePracticeSentence._({
+    required super.kanji,
+    required super.furiganaHtml,
+    required super.meaning,
+    required super.startTime,
+    required super.endTime,
+    required this.kana,
+  }) : super(romaji: '', hanViet: '');
+
+  final String? kana;
+
+  factory YoutubePracticeSentence.fromJson(Map<String, dynamic> cue) {
+    final time = _readRange(cue);
+    final tokens = (cue['tokens'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
+    final kana = StringBuffer();
+    final furigana = StringBuffer();
+    var hasFurigana = false;
+    for (final token in tokens) {
+      final text = token['text'] as String;
+      final reading = token['reading'] as String?;
+      if (reading == null || reading.isEmpty) {
+        kana.write(text);
+        furigana.write(text);
+      } else {
+        kana.write(reading);
+        furigana.write('<ruby>$text<rt>$reading</rt></ruby>');
+        hasFurigana = true;
+      }
+    }
+    return YoutubePracticeSentence._(
+      kanji: cue['text_ja'] as String,
+      furiganaHtml: hasFurigana ? furigana.toString() : '',
+      kana: tokens.isEmpty ? null : kana.toString(),
+      meaning: cue['translation_vi'] as String? ?? '',
+      startTime: time.start,
+      endTime: time.end,
+    );
+  }
+
+  bool isWithin(PracticeRange range) =>
+      startTime >= range.start && endTime <= range.end;
+}
+
+PracticeRange _readRange(Map<String, dynamic> json) => (
+      start: (json['start_ms'] as int) / Duration.millisecondsPerSecond,
+      end: (json['end_ms'] as int) / Duration.millisecondsPerSecond,
+    );
 
 class YoutubePracticeHistoryEntry {
   const YoutubePracticeHistoryEntry(

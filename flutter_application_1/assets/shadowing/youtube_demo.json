@@ -3,7 +3,7 @@
   "range": { "start_ms": 24000, "end_ms": 36000 },
   "transcript": {
     "id": "youtube_demo",
-    "revision": 1,
+    "revision": 2,
     "source": "demo_fixture",
     "language": "ja",
     "review_status": "unreviewed",
@@ -18,8 +18,7 @@
     {
       "title": "Luyện hội thoại tiếng Nhật",
       "start_ms": 426000,
-      "end_ms": 606000,
-      "score": 75
+      "end_ms": 606000
     }
   ],
   "cues": [
@@ -27,25 +26,52 @@
       "id": "cue_001",
       "start_ms": 24000,
       "end_ms": 28000,
-      "text_ja": "で、三つのうち二つは真実です。"
+      "text_ja": "で、三つのうち二つは真実です。",
+      "tokens": [
+        { "text": "で、" },
+        { "text": "三", "reading": "みっ" },
+        { "text": "つのうち" },
+        { "text": "二", "reading": "ふた" },
+        { "text": "つは" },
+        { "text": "真実", "reading": "しんじつ" },
+        { "text": "です。" }
+      ],
+      "translation_vi": "Trong ba câu thì có hai câu đúng sự thật."
     },
     {
       "id": "cue_002",
       "start_ms": 28000,
       "end_ms": 30000,
-      "text_ja": "本当のことです。"
+      "text_ja": "本当のことです。",
+      "tokens": [
+        { "text": "本当", "reading": "ほんとう" },
+        { "text": "のことです。" }
+      ],
+      "translation_vi": "Đó là những chuyện có thật."
     },
     {
       "id": "cue_003",
       "start_ms": 30000,
       "end_ms": 34000,
-      "text_ja": "一つは嘘です。"
+      "text_ja": "一つは嘘です。",
+      "tokens": [
+        { "text": "一", "reading": "ひと" },
+        { "text": "つは" },
+        { "text": "嘘", "reading": "うそ" },
+        { "text": "です。" }
+      ],
+      "translation_vi": "Một câu là lời nói dối."
     },
     {
       "id": "cue_004",
       "start_ms": 34000,
       "end_ms": 36000,
-      "text_ja": "本当のことじゃないです。"
+      "text_ja": "本当のことじゃないです。",
+      "tokens": [
+        { "text": "本当", "reading": "ほんとう" },
+        { "text": "のことじゃないです。" }
+      ],
+      "translation_vi": "Đó là chuyện không có thật."
     }
   ]
 }

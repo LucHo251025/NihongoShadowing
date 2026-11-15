@@ -17,19 +17,18 @@ class YoutubePracticeControls extends StatelessWidget {
   final List<double> availableRates;
   final ValueChanged<double> onChangeRate;
 
-  static const _repeatLimits = <int?>[null, 3, 5, 10];
+  static const repeatLimits = <int?>[2, 3, 5, null];
+  static const _playbackRates = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5];
   static const _rests = [
     Duration(milliseconds: 500),
     Duration(seconds: 1),
+    Duration(milliseconds: 1500),
     Duration(seconds: 2),
-    Duration(seconds: 3),
   ];
   static const _groupSpacing = 12.0;
 
   @override
   Widget build(BuildContext context) {
-    final canChangeRate = availableRates.isNotEmpty;
-    final rates = canChangeRate ? availableRates : [playbackRate];
     return ListenableBuilder(
       listenable: practice,
       builder: (context, child) => Column(
@@ -37,11 +36,13 @@ class YoutubePracticeControls extends StatelessWidget {
         children: [
           _row([
             const Text('Tốc độ'),
-            for (final rate in rates)
+            for (final rate in _playbackRates)
               _choice(
                 label: '${_formatNumber(rate)}×',
                 selected: playbackRate == rate,
-                onSelect: canChangeRate ? () => onChangeRate(rate) : null,
+                onSelect: availableRates.contains(rate)
+                    ? () => onChangeRate(rate)
+                    : null,
               ),
           ]),
           const SizedBox(height: _groupSpacing),
@@ -51,7 +52,7 @@ class YoutubePracticeControls extends StatelessWidget {
               selected: practice.loop,
               onSelected: practice.setLoop,
             ),
-            for (final limit in _repeatLimits)
+            for (final limit in repeatLimits)
               _choice(
                 label: limit == null ? 'Liên tục' : '$limit lượt',
                 selected: practice.repeatLimit == limit,
@@ -62,7 +63,7 @@ class YoutubePracticeControls extends StatelessWidget {
           const SizedBox(height: _groupSpacing),
           _row([
             FilterChip(
-              label: const Text('Ngắt'),
+              label: const Text('Nghỉ giữa lượt'),
               selected: practice.restBetweenLoops,
               onSelected: practice.setRestBetweenLoops,
             ),

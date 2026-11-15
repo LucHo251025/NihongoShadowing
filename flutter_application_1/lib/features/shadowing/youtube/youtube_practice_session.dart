@@ -42,6 +42,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   late final YoutubePracticePlayer _player;
   late final YoutubePracticeController _practice;
   late final Widget _playerView;
+  final _activeSentence = ValueNotifier<YoutubePracticeSentence?>(null);
   PracticeRange? _range;
   PracticeRange? _confirmedRange;
   bool _editingRange = false;
@@ -57,10 +58,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       pause: _player.pause,
       restDuration: _restDuration,
       onPlaybackError: _player.reportControlError,
-    );
+    )..setRepeatLimit(YoutubePracticeControls.repeatLimits.first);
     _player.open(
       widget.videoId,
-      onPosition: _practice.onPosition,
+      onPosition: _onPosition,
       onEnded: _practice.onVideoEnded,
     );
     _playerView = LayoutBuilder(
@@ -84,10 +85,25 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
 
   void _onPlayerChanged() {
     final duration = _player.duration;
-    if (_player.error != null && _practice.hasSelection) _practice.cancel();
+    if (_player.error != null) {
+      if (_practice.hasSelection) _practice.cancel();
+      _activeSentence.value = null;
+    }
+    if (_player.state == PlayerState.ended) _activeSentence.value = null;
     setState(() {
       if (duration != null) _range ??= _initialRange(duration);
     });
+  }
+
+  void _onPosition(double position, {required bool playing}) {
+    _practice.onPosition(position, playing: playing);
+    final range = _confirmedRange;
+    final lesson = widget.demo;
+    if (!playing || range == null || lesson == null || _practice.resting) {
+      return;
+    }
+
+    _activeSentence.value = lesson.sentenceAt(position, range);
   }
 
   @override
@@ -140,6 +156,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   void _updateRange(PracticeRange range) {
     // Accessibility actions can update the slider without starting a drag.
     if (!_editingRange) _practice.stopPlayback(onError: _showControlError);
+    _activeSentence.value = null;
     setState(() {
       _range = range;
       _confirmedRange = null;
@@ -208,6 +225,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     _player.removeListener(_onPlayerChanged);
     _practice.dispose();
     _player.dispose();
+    _activeSentence.dispose();
     super.dispose();
   }
 
@@ -228,6 +246,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       final transcript = YoutubePracticeTranscript(
         range: _confirmedRange,
         sentences: widget.demo?.sentences,
+        activeSentence: _activeSentence,
         practice: _practice,
         scrollable: sideBySide,
         hasPlayerError: _player.error != null,
