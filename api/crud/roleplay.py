@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from models.roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession
-from schemas.roleplay import RoleplayScenarioBase, SessionCreateReq
+from ..models.roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession
+from ..schemas.roleplay import RoleplayScenarioBase, SessionCreateReq
 
 
 def get_scenarios(db: Session):

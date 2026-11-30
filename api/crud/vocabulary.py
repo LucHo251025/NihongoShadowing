@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from models.vocabulary import Vocabulary
-from schemas.vocabulary import VocabularyCreate
+from ..models.vocabulary import Vocabulary
+from ..schemas.vocabulary import VocabularyCreate
 
 
 def get_vocabularies(

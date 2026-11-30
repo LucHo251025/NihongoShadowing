@@ -3,9 +3,9 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from crud import lesson as crud
-from database import get_db
-from schemas import lesson as schemas
+from ..crud import lesson as crud
+from ..database import get_db
+from ..schemas import lesson as schemas
 
 
 router = APIRouter(prefix="/lessons", tags=["Lessons"])

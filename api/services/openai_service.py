@@ -2,7 +2,7 @@ import json
 from openai import AsyncOpenAI
 import os
 from typing import List
-from schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
+from ..schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
 
 client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 

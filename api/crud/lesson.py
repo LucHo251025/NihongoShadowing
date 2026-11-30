@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from models.lesson import Lesson
-from schemas.lesson import LessonCreate
+from ..models.lesson import Lesson
+from ..schemas.lesson import LessonCreate
 
 def get_lessons(db: Session, skip: int = 0, limit: int = 100):
     return (

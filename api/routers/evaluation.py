@@ -3,6 +3,9 @@ import re
 import struct
 import base64
 import tempfile
+import io
+import logging
+import wave
 import unicodedata
 import httpx
 import json as _json
@@ -10,6 +13,8 @@ from enum import Enum
 from dataclasses import dataclass, field
 from typing import List, Optional
 from fastapi import APIRouter, File, UploadFile, Form, HTTPException
+from starlette.concurrency import run_in_threadpool
+from ..services import flashcard_speech
 from difflib import SequenceMatcher
 
 
@@ -25,6 +30,7 @@ except Exception:
         return text
 
 router = APIRouter(prefix="/evaluate", tags=["AI Speech Evaluation"])
+logger = logging.getLogger(__name__)
 
 
 
@@ -729,7 +735,7 @@ def _fallback_word_analysis(expected_text: str, recognized_text: str) -> list:
 
 
 
-async def _google_stt(audio_bytes: bytes, audio_filename: str) -> tuple[str, int]:
+async def _google_stt(audio_bytes: bytes, audio_filename: str, *, short_sample=False) -> tuple[str, int]:
     """
     Gửi audio bytes lên Google Speech-to-Text REST API.
     Trả về (transcript, measured_pauses).
@@ -741,7 +747,7 @@ async def _google_stt(audio_bytes: bytes, audio_filename: str) -> tuple[str, int
         "alternativeLanguageCodes": [],
         "enableAutomaticPunctuation": True,
         "enableWordTimeOffsets": True,
-        "model": "latest_long",
+        "model": "latest_short" if short_sample else "latest_long",
     }
 
     filename = (audio_filename or "").lower()
@@ -795,12 +801,114 @@ async def _google_stt(audio_bytes: bytes, audio_filename: str) -> tuple[str, int
             return transcript, measured_pauses
         return "", 0
     else:
+        if short_sample:
+            resp.raise_for_status()
         print(f"[Google STT] HTTP {resp.status_code}: {resp.text[:300]}")
         return "", 0
 
 
 
 
+
+
+def _assess_flashcard_with_azure(audio: bytes, reference: str):
+    import azure.cognitiveservices.speech as speechsdk
+
+    config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
+    config.speech_recognition_language = 'ja-JP'
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as file:
+        path = file.name
+        file.write(audio)
+    try:
+        recognizer = speechsdk.SpeechRecognizer(
+            speech_config=config, audio_config=speechsdk.audio.AudioConfig(filename=path)
+        )
+        assessment = speechsdk.PronunciationAssessmentConfig(
+            reference_text=reference,
+            grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
+            granularity=speechsdk.PronunciationAssessmentGranularity.Word,
+            enable_miscue=True,
+        )
+        assessment.apply_to(recognizer)
+        result = recognizer.recognize_once()
+        if result.reason == speechsdk.ResultReason.NoMatch:
+            return None
+        if result.reason != speechsdk.ResultReason.RecognizedSpeech:
+            raise RuntimeError('Speech assessment did not complete')
+        score = speechsdk.PronunciationAssessmentResult(result).accuracy_score
+        return round(score), result.text
+    finally:
+        os.unlink(path)
+
+
+@router.get('/flashcard/capabilities')
+def flashcard_capabilities():
+    return {'server_assessment': bool(AZURE_SPEECH_KEY or GOOGLE_API_KEY or flashcard_speech.available())}
+
+
+def _flashcard_reading(text):
+    text = _kanji_to_hira(unicodedata.normalize('NFKC', text))
+    return re.sub(r'[\s。、！？!?.,・]', '', text)
+
+
+@router.post('/flashcard')
+async def evaluate_flashcard(
+    audio: UploadFile = File(...),
+    word: str = Form(..., min_length=1, max_length=100),
+    reading: str = Form('', max_length=100),
+):
+    word = word.strip()
+    if not word:
+        raise HTTPException(422, 'Thiếu từ cần luyện.')
+    reference = reading.strip()
+    if not re.fullmatch(r'[ぁ-ゖァ-ヺー]+', reference):
+        reference = word
+    raw = await audio.read(512_001)
+    if len(raw) > 512_000:
+        raise HTTPException(413, 'Bản thu quá lớn.')
+    try:
+        with wave.open(io.BytesIO(raw), 'rb') as clip:
+            if (clip.getnchannels(), clip.getsampwidth(), clip.getframerate()) != (1, 2, 16000):
+                raise ValueError('Unexpected audio format')
+            frames = clip.getnframes()
+            if len(clip.readframes(frames)) != frames * 2:
+                raise ValueError('Incomplete audio')
+    except (wave.Error, EOFError, ValueError):
+        raise HTTPException(422, 'Cần bản thu WAV mono 16 kHz.') from None
+    if not 3200 <= frames <= 160000:
+        raise HTTPException(422, 'Hãy thu một từ trong khoảng 0,2 đến 10 giây.')
+    if AZURE_SPEECH_KEY:
+        try:
+            result = await run_in_threadpool(_assess_flashcard_with_azure, raw, reference)
+            if result is None:
+                return {'status': 'no_speech'}
+            score, transcript = result
+            matched = _flashcard_reading(transcript) in {
+                _flashcard_reading(word), _flashcard_reading(reference)
+            }
+            return {'status': 'scored', 'accuracy': score, 'transcript': transcript,
+                    'matched': matched, 'source': 'azure'}
+        except Exception as exc:
+            logger.warning('Flashcard Azure assessment failed: %s', type(exc).__name__)
+
+    if flashcard_speech.available():
+        try:
+            return await run_in_threadpool(flashcard_speech.assess, raw, reference)
+        except Exception as exc:
+            logger.warning('Flashcard local assessment failed: %s', type(exc).__name__)
+
+    if GOOGLE_API_KEY:
+        try:
+            transcript, _ = await _google_stt(raw, 'flashcard.wav', short_sample=True)
+            if not transcript:
+                return {'status': 'no_speech'}
+            matched = _flashcard_reading(transcript) in {
+                _flashcard_reading(word), _flashcard_reading(reference)
+            }
+            return {'status': 'recognition', 'matched': matched, 'transcript': transcript}
+        except Exception as exc:
+            logger.warning('Flashcard recognition failed: %s', type(exc).__name__)
+    raise HTTPException(503, 'Chưa chấm được phát âm. Hãy kiểm tra mô hình AI trên máy chủ và thử lại.')
 
 
 @router.post("/")

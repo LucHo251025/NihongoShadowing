@@ -6,7 +6,7 @@ from typing import List
 from google import genai
 from google.genai import types
 
-from schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
+from ..schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
 
 
 _main_key = os.getenv("GEMINI_API_KEY", "")

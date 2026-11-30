@@ -32,7 +32,7 @@
       "integration",
       "shadowing_handoff"
     ],
-    "notes_vi": "Bản ghi 私 của nguồn đọc là わたくし; cần dạy thêm biến thể わたし trước khi dùng trong hội thoại. Không tự coi hai cách đọc là một đáp án duy nhất.",
+    "notes_vi": "Học cách đọc trên flashcard. Kiểm tra từ bằng cách chọn từ đúng trong câu; vận dụng bằng bài sắp xếp câu có ô sao.",
     "shadowing": {
       "status": "text_only_no_audio",
       "script": [
@@ -57,7 +57,27 @@
       ],
       "audio_path": null,
       "native_speed_verified": false
-    }
+    },
+    "content_revision": 2,
+    "supporting_notes_vi": [
+      "あの人 (あのひと) nghĩa là người kia.",
+      "の nối hai danh từ: 私の友達 là bạn của tôi; 友達の名前 là tên của người bạn.",
+      "花子 (はなこ) là tên riêng Hanako dùng trong ví dụ."
+    ],
+    "active_exercise_ids": [
+      "n5-u001-v2-vocab_test-1",
+      "n5-u001-v2-vocab_test-2",
+      "n5-u001-v2-vocab_test-3",
+      "n5-u001-v2-vocab_test-4",
+      "n5-u001-v2-vocab_test-5",
+      "n5-u001-v2-vocab_test-6",
+      "n5-u001-v2-grammar_test-1",
+      "n5-u001-v2-grammar_test-2",
+      "n5-u001-v2-grammar_test-3",
+      "n5-u001-v2-star-1",
+      "n5-u001-v2-star-2",
+      "n5-u001-v2-star-3"
+    ]
   },
   "items": [
     {
@@ -289,7 +309,7 @@
       "meaning_language": "en",
       "translation_vi": "tôi (cách đọc nguồn: watakushi)",
       "translation_status": "authored_requires_review",
-      "reading_note_vi": "私 có cách đọc trang trọng わたくし (nguồn) và cách đọc thông dụng わたし dùng trong hội thoại của unit. Bài kiểm tra từ yêu cầu cách đọc trang trọng trên thẻ."
+      "reading_note_vi": "私 có cách đọc trang trọng わたくし và cách đọc thông dụng わたし. Hội thoại của bài dùng わたし."
     },
     {
       "item_id": "grammar:wa",
@@ -330,7 +350,24 @@
       "meaning_language": "en",
       "translation_vi": null,
       "explanation_vi": "は nêu chủ đề của câu và được đọc là wa khi dùng làm trợ từ.",
-      "translation_status": "authored_requires_review"
+      "translation_status": "authored_requires_review",
+      "lesson": {
+        "meaning_vi": "Dùng は để nêu người hoặc điều mình đang nói đến.",
+        "formation_vi": "Chủ đề + は + thông tin về chủ đề",
+        "tip_vi": "は được viết là ha nhưng đọc là wa khi làm trợ từ chủ đề.",
+        "examples": [
+          {
+            "ja": "私は学生です。",
+            "reading": "わたしはがくせいです。",
+            "vi": "Tôi là sinh viên."
+          },
+          {
+            "ja": "あの人は先生です。",
+            "reading": "あのひとはせんせいです。",
+            "vi": "Người kia là giáo viên."
+          }
+        ]
+      }
     },
     {
       "item_id": "grammar:ka-question",
@@ -369,7 +406,24 @@
       "meaning_language": "en",
       "translation_vi": null,
       "explanation_vi": "Đặt か ở cuối câu lịch sự để tạo câu hỏi; ví dụ 学生ですか。",
-      "translation_status": "authored_requires_review"
+      "translation_status": "authored_requires_review",
+      "lesson": {
+        "meaning_vi": "Đặt か ở cuối câu lịch sự để hỏi có phải như vậy không.",
+        "formation_vi": "Chủ đề + は + danh từ + ですか",
+        "tip_vi": "先生です。 là lời khẳng định; 先生ですか。 là câu hỏi.",
+        "examples": [
+          {
+            "ja": "あの人は先生ですか。",
+            "reading": "あのひとはせんせいですか。",
+            "vi": "Người kia có phải là giáo viên không?"
+          },
+          {
+            "ja": "学生ですか。",
+            "reading": "がくせいですか。",
+            "vi": "Có phải là sinh viên không?"
+          }
+        ]
+      }
     },
     {
       "item_id": "grammar:desu",
@@ -410,60 +464,353 @@
       "meaning_language": "en",
       "translation_vi": null,
       "explanation_vi": "Danh từ + です dùng để giới thiệu hoặc xác nhận danh tính một cách lịch sự.",
-      "translation_status": "authored_requires_review"
+      "translation_status": "authored_requires_review",
+      "lesson": {
+        "meaning_vi": "です kết thúc câu danh từ một cách lịch sự, dùng để giới thiệu danh tính hoặc nghề nghiệp.",
+        "formation_vi": "Chủ đề + は + danh từ + です",
+        "tip_vi": "Trong mẫu này, đặt です ngay sau danh từ. Không dùng ます thay cho です sau 学生.",
+        "examples": [
+          {
+            "ja": "私は学生です。",
+            "reading": "わたしはがくせいです。",
+            "vi": "Tôi là sinh viên."
+          },
+          {
+            "ja": "私の友達の名前は花子です。",
+            "reading": "わたしのともだちのなまえははなこです。",
+            "vi": "Tên bạn của tôi là Hanako."
+          }
+        ]
+      }
     }
   ],
   "exercises": [
     {
-      "exercise_id": "n5-u001-cloze-1",
+      "exercise_id": "n5-u001-v2-vocab_test-1",
       "unit_id": "n5-u001",
+      "stage": "vocab_test",
       "target_item_ids": [
-        "grammar:desu"
+        "vocab:d5c2e69813"
       ],
-      "type": "typed_cloze",
-      "prompt": "私は学生（　）。",
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "（　）は学生です。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "私"
+        },
+        {
+          "id": "b",
+          "text": "名前"
+        },
+        {
+          "id": "c",
+          "text": "人"
+        },
+        {
+          "id": "d",
+          "text": "友達"
+        }
+      ],
       "accepted_answers": [
-        "です"
+        "a"
       ],
-      "explanation_vi": "です đứng sau danh từ để kết thúc câu giới thiệu lịch sự.",
+      "explanation_vi": "私 nghĩa là tôi, làm chủ đề của câu: 私は学生です。",
       "review_status": "authored_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "grammar_test"
+      "answer_visibility": "server_only"
     },
     {
-      "exercise_id": "n5-u001-cloze-2",
+      "exercise_id": "n5-u001-v2-vocab_test-2",
       "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:452102ad0a"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "私は（　）です。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "先生"
+        },
+        {
+          "id": "b",
+          "text": "学生"
+        },
+        {
+          "id": "c",
+          "text": "名前"
+        },
+        {
+          "id": "d",
+          "text": "人"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "学生 nghĩa là học sinh hoặc sinh viên. Câu hoàn chỉnh là 私は学生です。",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-3",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:814bdc2cec"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "あの人は（　）です。",
+      "translation_vi": "Người kia là giáo viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "名前"
+        },
+        {
+          "id": "b",
+          "text": "友達"
+        },
+        {
+          "id": "c",
+          "text": "先生"
+        },
+        {
+          "id": "d",
+          "text": "学生"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "先生 nghĩa là giáo viên hoặc thầy/cô. あの人 là người kia.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-4",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:a812b1ac7f"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "私の（　）は花子です。",
+      "translation_vi": "Tên của tôi là Hanako.",
+      "options": [
+        {
+          "id": "a",
+          "text": "人"
+        },
+        {
+          "id": "b",
+          "text": "学生"
+        },
+        {
+          "id": "c",
+          "text": "友達"
+        },
+        {
+          "id": "d",
+          "text": "名前"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "名前 nghĩa là tên. 私の名前 là tên của tôi.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-5",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:d91ee7a9ed"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "あの（　）は先生です。",
+      "translation_vi": "Người kia là giáo viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "人"
+        },
+        {
+          "id": "b",
+          "text": "名前"
+        },
+        {
+          "id": "c",
+          "text": "先生"
+        },
+        {
+          "id": "d",
+          "text": "学生"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "人 nghĩa là người. あの人 nghĩa là người kia.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-6",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:72c525f37a"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "あの人は私の（　）です。",
+      "translation_vi": "Người kia là bạn của tôi.",
+      "options": [
+        {
+          "id": "a",
+          "text": "名前"
+        },
+        {
+          "id": "b",
+          "text": "友達"
+        },
+        {
+          "id": "c",
+          "text": "私"
+        },
+        {
+          "id": "d",
+          "text": "学生"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "友達 nghĩa là bạn bè. 私の友達 nghĩa là bạn của tôi.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-grammar_test-1",
+      "unit_id": "n5-u001",
+      "stage": "grammar_test",
       "target_item_ids": [
         "grammar:wa"
       ],
-      "type": "typed_cloze",
-      "prompt": "私（　）学生です。 Điền trợ từ nêu chủ đề.",
-      "accepted_answers": [
-        "は"
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn trợ từ nêu chủ đề của câu.",
+      "sentence_ja": "私（　）学生です。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "が"
+        },
+        {
+          "id": "b",
+          "text": "の"
+        },
+        {
+          "id": "c",
+          "text": "は"
+        },
+        {
+          "id": "d",
+          "text": "を"
+        }
       ],
-      "explanation_vi": "は nêu chủ đề là 私; ở đây đọc là wa.",
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "は nêu chủ đề 私; trợ từ này đọc là wa.",
       "review_status": "authored_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "grammar_test"
+      "answer_visibility": "server_only"
     },
     {
-      "exercise_id": "n5-u001-cloze-3",
+      "exercise_id": "n5-u001-v2-grammar_test-2",
       "unit_id": "n5-u001",
+      "stage": "grammar_test",
+      "target_item_ids": [
+        "grammar:desu"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn thành phần ngữ pháp thích hợp điền vào câu.",
+      "sentence_ja": "私は学生（　）。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "です"
+        },
+        {
+          "id": "b",
+          "text": "ます"
+        },
+        {
+          "id": "c",
+          "text": "は"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "Danh từ 学生 được theo sau bởi です để kết thúc câu giới thiệu lịch sự.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-grammar_test-3",
+      "unit_id": "n5-u001",
+      "stage": "grammar_test",
       "target_item_ids": [
         "grammar:ka-question"
       ],
-      "type": "typed_cloze",
-      "prompt": "学生です（　）。 Điền trợ từ để hỏi có phải sinh viên không.",
-      "accepted_answers": [
-        "か"
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn thành phần ngữ pháp thích hợp điền vào câu.",
+      "sentence_ja": "あの人は先生です（　）。",
+      "translation_vi": "Người kia có phải là giáo viên không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "の"
+        },
+        {
+          "id": "b",
+          "text": "は"
+        },
+        {
+          "id": "c",
+          "text": "です"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
       ],
-      "explanation_vi": "か ở cuối câu lịch sự biểu thị câu hỏi.",
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "か đặt ở cuối câu lịch sự để tạo câu hỏi.",
       "review_status": "authored_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "grammar_test"
+      "answer_visibility": "server_only"
     },
     {
-      "exercise_id": "n5-u001-integration-1",
+      "exercise_id": "n5-u001-v2-star-1",
       "unit_id": "n5-u001",
       "stage": "integration",
       "target_item_ids": [
@@ -472,146 +819,120 @@
         "grammar:wa",
         "grammar:desu"
       ],
-      "type": "typed_sentence",
-      "prompt": "Viết ‘Tôi là sinh viên’ bằng tiếng Nhật.",
-      "accepted_answers": [
-        "私は学生です",
-        "私はがくせいです",
-        "わたしは学生です",
-        "わたしはがくせいです",
-        "わたくしは学生です",
-        "わたくしはがくせいです"
+      "type": "star_order",
+      "prompt": "Sắp xếp bốn mảnh để tạo câu đúng. Chú ý mảnh ở ô ★. Bắt đầu bằng 私.",
+      "prefix": "",
+      "suffix": "。",
+      "translation_vi": "Tôi là sinh viên.",
+      "star_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "です"
+        },
+        {
+          "id": "b",
+          "text": "学生"
+        },
+        {
+          "id": "c",
+          "text": "私"
+        },
+        {
+          "id": "d",
+          "text": "は"
+        }
       ],
-      "explanation_vi": "Đối chiếu cách đọc và mẫu câu đã học trong unit.",
+      "accepted_answers": [
+        "[\"c\",\"d\",\"b\",\"a\"]"
+      ],
+      "explanation_vi": "私は学生です。 Ô ★ là 学生. Thứ tự là chủ đề 私, trợ từ は, danh từ 学生, rồi です.",
       "review_status": "authored_requires_review",
       "answer_visibility": "server_only"
     },
     {
-      "exercise_id": "n5-u001-integration-2",
+      "exercise_id": "n5-u001-v2-star-2",
       "unit_id": "n5-u001",
       "stage": "integration",
       "target_item_ids": [
         "vocab:814bdc2cec",
-        "grammar:ka-question",
-        "grammar:desu"
+        "vocab:d91ee7a9ed",
+        "grammar:wa",
+        "grammar:desu",
+        "grammar:ka-question"
       ],
-      "type": "typed_sentence",
-      "prompt": "Viết câu hỏi ‘Có phải giáo viên không?’ bằng tiếng Nhật.",
+      "type": "star_order",
+      "prompt": "Sắp xếp bốn mảnh để tạo câu đúng. Chú ý mảnh ở ô ★. Bắt đầu bằng あの人.",
+      "prefix": "",
+      "suffix": "ですか。",
+      "translation_vi": "Người kia có phải là giáo viên không?",
+      "star_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "は"
+        },
+        {
+          "id": "b",
+          "text": "先生"
+        },
+        {
+          "id": "c",
+          "text": "あの"
+        },
+        {
+          "id": "d",
+          "text": "人"
+        }
+      ],
       "accepted_answers": [
-        "先生ですか",
-        "せんせいですか"
+        "[\"c\",\"d\",\"a\",\"b\"]"
       ],
-      "explanation_vi": "Đối chiếu cách đọc và mẫu câu đã học trong unit.",
+      "explanation_vi": "あの人は先生ですか。 Ô ★ là は, đứng sau chủ đề あの人.",
       "review_status": "authored_requires_review",
       "answer_visibility": "server_only"
     },
     {
-      "exercise_id": "n5-u001-integration-3",
+      "exercise_id": "n5-u001-v2-star-3",
       "unit_id": "n5-u001",
       "stage": "integration",
       "target_item_ids": [
+        "vocab:d5c2e69813",
         "vocab:a812b1ac7f",
-        "vocab:d91ee7a9ed",
-        "vocab:72c525f37a"
+        "vocab:72c525f37a",
+        "grammar:wa",
+        "grammar:desu"
       ],
-      "type": "typed_sentence",
-      "prompt": "Viết cách đọc kana của 名前, 人, 友達, ngăn cách bằng dấu phẩy.",
+      "type": "star_order",
+      "prompt": "Sắp xếp bốn mảnh để tạo câu đúng. Chú ý mảnh ở ô ★.",
+      "prefix": "",
+      "suffix": "は花子です。",
+      "translation_vi": "Tên bạn của tôi là Hanako.",
+      "star_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "名前"
+        },
+        {
+          "id": "b",
+          "text": "の"
+        },
+        {
+          "id": "c",
+          "text": "私の"
+        },
+        {
+          "id": "d",
+          "text": "友達"
+        }
+      ],
       "accepted_answers": [
-        "なまえ,ひと,ともだち"
+        "[\"c\",\"d\",\"b\",\"a\"]"
       ],
-      "explanation_vi": "Đối chiếu cách đọc và mẫu câu đã học trong unit.",
+      "explanation_vi": "私の友達の名前は花子です。 Ô ★ là の, nối 友達 với 名前.",
       "review_status": "authored_requires_review",
       "answer_visibility": "server_only"
-    },
-    {
-      "exercise_id": "vocab:d5c2e69813:reading",
-      "unit_id": "n5-u001",
-      "target_item_ids": [
-        "vocab:d5c2e69813"
-      ],
-      "type": "typed_reading",
-      "prompt": "Nhập cách đọc kana trang trọng của 私 theo thẻ từ.",
-      "accepted_answers": [
-        "わたくし"
-      ],
-      "review_status": "automatic_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "vocab_test"
-    },
-    {
-      "exercise_id": "vocab:452102ad0a:reading",
-      "unit_id": "n5-u001",
-      "target_item_ids": [
-        "vocab:452102ad0a"
-      ],
-      "type": "typed_reading",
-      "prompt": "Nhập cách đọc kana của 学生.",
-      "accepted_answers": [
-        "がくせい"
-      ],
-      "review_status": "automatic_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "vocab_test"
-    },
-    {
-      "exercise_id": "vocab:814bdc2cec:reading",
-      "unit_id": "n5-u001",
-      "target_item_ids": [
-        "vocab:814bdc2cec"
-      ],
-      "type": "typed_reading",
-      "prompt": "Nhập cách đọc kana của 先生.",
-      "accepted_answers": [
-        "せんせい"
-      ],
-      "review_status": "automatic_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "vocab_test"
-    },
-    {
-      "exercise_id": "vocab:a812b1ac7f:reading",
-      "unit_id": "n5-u001",
-      "target_item_ids": [
-        "vocab:a812b1ac7f"
-      ],
-      "type": "typed_reading",
-      "prompt": "Nhập cách đọc kana của 名前.",
-      "accepted_answers": [
-        "なまえ"
-      ],
-      "review_status": "automatic_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "vocab_test"
-    },
-    {
-      "exercise_id": "vocab:d91ee7a9ed:reading",
-      "unit_id": "n5-u001",
-      "target_item_ids": [
-        "vocab:d91ee7a9ed"
-      ],
-      "type": "typed_reading",
-      "prompt": "Nhập cách đọc kana của 人.",
-      "accepted_answers": [
-        "ひと"
-      ],
-      "review_status": "automatic_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "vocab_test"
-    },
-    {
-      "exercise_id": "vocab:72c525f37a:reading",
-      "unit_id": "n5-u001",
-      "target_item_ids": [
-        "vocab:72c525f37a"
-      ],
-      "type": "typed_reading",
-      "prompt": "Nhập cách đọc kana của 友達.",
-      "accepted_answers": [
-        "ともだち"
-      ],
-      "review_status": "automatic_requires_review",
-      "answer_visibility": "server_only",
-      "stage": "vocab_test"
     }
   ],
   "attribution": "OpenJLPT; JMdict/KANJIDIC2 (EDRDG); Jonathan Waller; Tatoeba",

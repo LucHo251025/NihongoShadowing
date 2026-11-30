@@ -3,9 +3,9 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from crud import vocabulary as crud
-from database import get_db
-from schemas import vocabulary as schemas
+from ..crud import vocabulary as crud
+from ..database import get_db
+from ..schemas import vocabulary as schemas
 
 
 router = APIRouter(prefix="/vocabularies", tags=["Vocabularies"])

@@ -1,7 +1,7 @@
 import enum
 from sqlalchemy import Column, Integer, String, Text, Table, ForeignKey, Enum
 from sqlalchemy.orm import relationship
-from database import Base
+from ..database import Base
 
 
 segment_topic_category_table = Table(

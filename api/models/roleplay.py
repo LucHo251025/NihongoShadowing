@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Text, ForeignKey, JSON, DateTime, Enum
 from sqlalchemy.orm import relationship
 import datetime
-from database import Base
+from ..database import Base
 import enum
 
 class RoleplayMode(str, enum.Enum):

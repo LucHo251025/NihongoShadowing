@@ -1,6 +1,6 @@
 """Pilot curriculum is separate from the legacy client-written lesson scores."""
 from sqlalchemy import Column, String, Integer, Boolean, DateTime, JSON, ForeignKey, UniqueConstraint
-from database import Base
+from ..database import Base
 
 
 class CurriculumUnit(Base):
@@ -21,6 +21,12 @@ class CurriculumExercise(Base):
     id = Column(String(150), primary_key=True)
     unit_id = Column(String(64), ForeignKey("curriculum_units.id"), nullable=False)
     stage = Column(String(32), nullable=False)
+    content = Column(JSON, nullable=False)
+
+
+class CurriculumGenerationRun(Base):
+    __tablename__ = 'curriculum_generation_runs'
+    id = Column(String(64), primary_key=True)
     content = Column(JSON, nullable=False)
 
 

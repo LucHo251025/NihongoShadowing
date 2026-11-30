@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import List
 
-from database import get_db
-from schemas import shadowing_result as schemas
-from crud import shadowing_result as crud
+from ..database import get_db
+from ..schemas import shadowing_result as schemas
+from ..crud import shadowing_result as crud
 
 router = APIRouter(
     prefix="/shadowing/results",

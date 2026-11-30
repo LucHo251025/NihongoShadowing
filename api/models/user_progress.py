@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, Float, TIMESTAMP, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from database import Base
+from ..database import Base
 
 
 class UserProgress(Base):

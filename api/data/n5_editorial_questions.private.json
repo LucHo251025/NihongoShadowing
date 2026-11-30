@@ -1,0 +1,2743 @@
+{
+  "schema_version": 1,
+  "source_generation_run_id": "gen-f3195686f20df2648243c36de65d683095ae094d",
+  "review_source": "assistant_editorial_review",
+  "official_exam": false,
+  "unit_ids": [
+    "n5-u001",
+    "n5-25-u002",
+    "n5-25-u003",
+    "n5-25-u004",
+    "n5-25-u005",
+    "n5-25-u006",
+    "n5-25-u007",
+    "n5-25-u008",
+    "n5-25-u009",
+    "n5-25-u010",
+    "n5-25-u011",
+    "n5-25-u012",
+    "n5-25-u013",
+    "n5-25-u014",
+    "n5-25-u015",
+    "n5-25-u016",
+    "n5-25-u017",
+    "n5-25-u018",
+    "n5-25-u019",
+    "n5-25-u020",
+    "n5-25-u021",
+    "n5-25-u022",
+    "n5-25-u023",
+    "n5-25-u024",
+    "n5-25-u025"
+  ],
+  "entries": [
+    {
+      "unit_id": "n5-u001",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:d5c2e69813"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn đại từ ngôi thứ nhất (tôi) của người trả lời.",
+        "sentence_ja": "「あなたは学生ですか。」「はい、（　）は学生です。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "私"
+          },
+          {
+            "id": "b",
+            "text": "あなた"
+          },
+          {
+            "id": "c",
+            "text": "彼"
+          },
+          {
+            "id": "d",
+            "text": "彼女"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "Người trả lời dùng 私 (tôi) để nói về bản thân."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "31b3201173a21bf702ffd0872396912f5220ef259908e48e32cb5893cf791159"
+    },
+    {
+      "unit_id": "n5-u001",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:wa"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「お名前は何ですか。」「私（　）田中です。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "を"
+          },
+          {
+            "id": "b",
+            "text": "に"
+          },
+          {
+            "id": "c",
+            "text": "で"
+          },
+          {
+            "id": "d",
+            "text": "は"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "は nêu chủ đề: về phần tôi, tôi là Tanaka."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "227b90357885ec839121039b4dd798d988e4b8d5a7b33582d05192a37bfe0744"
+    },
+    {
+      "unit_id": "n5-u001",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:wa"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi là sinh viên.",
+        "prefix": "",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "学生"
+          },
+          {
+            "id": "b",
+            "text": "です"
+          },
+          {
+            "id": "c",
+            "text": "私"
+          },
+          {
+            "id": "d",
+            "text": "は"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私は学生です。 Nghĩa: Tôi là sinh viên."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u002",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:0e8f798dbf"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "図書館で（　）を借りて、家で読みます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "靴"
+          },
+          {
+            "id": "b",
+            "text": "傘"
+          },
+          {
+            "id": "c",
+            "text": "かばん"
+          },
+          {
+            "id": "d",
+            "text": "本"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "本 là sách: mượn sách ở thư viện rồi đọc ở nhà."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "6fc134b4a6c4068781e6f3359cc7e3ede36615750f14cf42ba98e402c74267c3"
+    },
+    {
+      "unit_id": "n5-25-u002",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:no"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "これは私（　）かばんです。",
+        "options": [
+          {
+            "id": "a",
+            "text": "で"
+          },
+          {
+            "id": "b",
+            "text": "に"
+          },
+          {
+            "id": "c",
+            "text": "の"
+          },
+          {
+            "id": "d",
+            "text": "を"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "Danh từ + の + danh từ diễn đạt sở hữu: cặp của tôi."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "644947b9c2d9e6d77224b2a0c95386ccbff73db7118bd30e961394d02a587b2a"
+    },
+    {
+      "unit_id": "n5-25-u002",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:no"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Đây là sách của anh Tanaka.",
+        "prefix": "これは",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "です"
+          },
+          {
+            "id": "b",
+            "text": "田中さん"
+          },
+          {
+            "id": "c",
+            "text": "の"
+          },
+          {
+            "id": "d",
+            "text": "本"
+          }
+        ],
+        "correct_order": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: これは田中さんの本です。 Nghĩa: Đây là sách của anh Tanaka."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u003",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:1c0b0f77b6"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "母は（　）で晩ご飯を作っています。",
+        "options": [
+          {
+            "id": "a",
+            "text": "廊下"
+          },
+          {
+            "id": "b",
+            "text": "トイレ"
+          },
+          {
+            "id": "c",
+            "text": "台所"
+          },
+          {
+            "id": "d",
+            "text": "玄関"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "台所 là nhà bếp, nơi mẹ đang nấu bữa tối."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "d098a3cc3e337fc1df9848b2bbe5b91fa52fae64d712af41ec1b4e5a0ace823f"
+    },
+    {
+      "unit_id": "n5-25-u003",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ni-location"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "机の上（　）本があります。",
+        "options": [
+          {
+            "id": "a",
+            "text": "と"
+          },
+          {
+            "id": "b",
+            "text": "に"
+          },
+          {
+            "id": "c",
+            "text": "で"
+          },
+          {
+            "id": "d",
+            "text": "を"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "に đánh dấu vị trí tồn tại, đi với あります."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "0587ef7ee690a0a2f30f58eb2fa1065898d3c6d798616eb33f21d2faeb9afe62"
+    },
+    {
+      "unit_id": "n5-25-u003",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ni-location"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Con mèo ở dưới ghế.",
+        "prefix": "猫は",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "いす"
+          },
+          {
+            "id": "b",
+            "text": "の下"
+          },
+          {
+            "id": "c",
+            "text": "に"
+          },
+          {
+            "id": "d",
+            "text": "います"
+          }
+        ],
+        "correct_order": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 猫はいすの下にいます。 Nghĩa: Con mèo ở dưới ghế."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "e8afd1af31cfcd2daddc8a8262fece8b72eef8101f7b0f0869e369fec6fb9311"
+    },
+    {
+      "unit_id": "n5-25-u004",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:1a0aec6793"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ có nghĩa ban đêm.",
+        "sentence_ja": "空が暗くなりました。もう（　）です。寝ましょう。",
+        "options": [
+          {
+            "id": "a",
+            "text": "正午"
+          },
+          {
+            "id": "b",
+            "text": "夜"
+          },
+          {
+            "id": "c",
+            "text": "朝"
+          },
+          {
+            "id": "d",
+            "text": "昼"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "夜 là ban đêm; trời đã tối và người nói rủ đi ngủ."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "03859dda86be3113f43359986bcb5477bac3e8142493d5e2c7d5db249a039505"
+    },
+    {
+      "unit_id": "n5-25-u004",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ni-time"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "毎朝７時（　）起きます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "に"
+          },
+          {
+            "id": "b",
+            "text": "で"
+          },
+          {
+            "id": "c",
+            "text": "を"
+          },
+          {
+            "id": "d",
+            "text": "が"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "に đứng sau thời điểm cụ thể: lúc 7 giờ."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "e2936d75b6fc8682aa6071b67e498196045ee45c5b1bf97ed63b858bfea22bb7"
+    },
+    {
+      "unit_id": "n5-25-u004",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ni-time"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Giờ học bắt đầu lúc 9 giờ sáng.",
+        "prefix": "授業は",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "９時"
+          },
+          {
+            "id": "b",
+            "text": "に"
+          },
+          {
+            "id": "c",
+            "text": "始まります"
+          },
+          {
+            "id": "d",
+            "text": "午前"
+          }
+        ],
+        "correct_order": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 授業は午前９時に始まります。 Nghĩa: Giờ học bắt đầu lúc 9 giờ sáng."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "113f3975a745c3671eac2e4cedfd6a24a879dfeab1bb99ce2d77bce85c9fad3c"
+    },
+    {
+      "unit_id": "n5-25-u005",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:0a38c65004"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "太陽は（　）から出ます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "東"
+          },
+          {
+            "id": "b",
+            "text": "西"
+          },
+          {
+            "id": "c",
+            "text": "南"
+          },
+          {
+            "id": "d",
+            "text": "北"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "Mặt trời mọc ở phía Đông: 東 (ひがし)."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "9b8f6ffbb49ea164530bb6c2c160e2181e242275ff8cc6947cb2bdd335028304"
+    },
+    {
+      "unit_id": "n5-25-u005",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ni-destination"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "明日、学校（　）行きます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "を"
+          },
+          {
+            "id": "b",
+            "text": "で"
+          },
+          {
+            "id": "c",
+            "text": "が"
+          },
+          {
+            "id": "d",
+            "text": "に"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "に chỉ đích đến khi đi với 行きます."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "e2a2699793ade50a557c60a9da20a86b0ceb0c28c87eb3138c9af3a3712e7924"
+    },
+    {
+      "unit_id": "n5-25-u005",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ni-destination"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Chủ nhật tôi đến nhà bạn.",
+        "prefix": "日曜日は",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "に"
+          },
+          {
+            "id": "b",
+            "text": "行きます"
+          },
+          {
+            "id": "c",
+            "text": "友だち"
+          },
+          {
+            "id": "d",
+            "text": "の家"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 日曜日は友だちの家に行きます。 Nghĩa: Chủ nhật tôi đến nhà bạn."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "bcff1c8a1d506387c6adac2234cdd797098bde28cedc7a2d3fdea5a35a71d217"
+    },
+    {
+      "unit_id": "n5-25-u006",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:5bae559507"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "日本語の（　）は９時に始まります。先生が教室で待っています。",
+        "options": [
+          {
+            "id": "a",
+            "text": "旅行"
+          },
+          {
+            "id": "b",
+            "text": "買い物"
+          },
+          {
+            "id": "c",
+            "text": "散歩"
+          },
+          {
+            "id": "d",
+            "text": "授業"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "授業 là giờ học; giáo viên đang chờ ở lớp."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "41710b76e1741d4264fce13eb3524e4647e6fdfde97a576fb0006c32137bb754"
+    },
+    {
+      "unit_id": "n5-25-u006",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:masu"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn đuôi lịch sự khẳng định ở hiện tại.",
+        "sentence_ja": "私は毎日、日本語を勉強し（　）。",
+        "options": [
+          {
+            "id": "a",
+            "text": "ません"
+          },
+          {
+            "id": "b",
+            "text": "ませんでした"
+          },
+          {
+            "id": "c",
+            "text": "ます"
+          },
+          {
+            "id": "d",
+            "text": "ました"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "ます là đuôi lịch sự khẳng định ở hiện tại/thói quen."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "5015e841e2900cddd30e2a07ab2d68a675be6af04cfac796767897b47fa0acef"
+    },
+    {
+      "unit_id": "n5-25-u006",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:masu"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi đọc sách tiếng Nhật.",
+        "prefix": "私は",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "読みます"
+          },
+          {
+            "id": "b",
+            "text": "日本語"
+          },
+          {
+            "id": "c",
+            "text": "の"
+          },
+          {
+            "id": "d",
+            "text": "本を"
+          }
+        ],
+        "correct_order": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私は日本語の本を読みます。 Nghĩa: Tôi đọc sách tiếng Nhật."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u007",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:38a8411ec3"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ có nghĩa nhỏ.",
+        "sentence_ja": "これは（　）かばんです。",
+        "options": [
+          {
+            "id": "a",
+            "text": "赤い"
+          },
+          {
+            "id": "b",
+            "text": "新しい"
+          },
+          {
+            "id": "c",
+            "text": "小さな"
+          },
+          {
+            "id": "d",
+            "text": "大きな"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "小さな mang nghĩa nhỏ và đứng ngay trước danh từ かばん."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "491b1f480a7190589c1440f9957512081d0f531398294db6874fa54913b29ed7"
+    },
+    {
+      "unit_id": "n5-25-u007",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:masen"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「コーヒーを飲みますか。」「いいえ、飲み（　）。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "ましょう"
+          },
+          {
+            "id": "b",
+            "text": "ません"
+          },
+          {
+            "id": "c",
+            "text": "ます"
+          },
+          {
+            "id": "d",
+            "text": "ました"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "いいえ cho biết phủ định; 飲みません là không uống."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "d0bd1d2c9a2972c5b58529126d7cdb03a4af8d932052a0b2e0e4df98eb721f61"
+    },
+    {
+      "unit_id": "n5-25-u007",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:masen"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi không uống rượu.",
+        "prefix": "私は",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "お酒"
+          },
+          {
+            "id": "b",
+            "text": "を"
+          },
+          {
+            "id": "c",
+            "text": "飲み"
+          },
+          {
+            "id": "d",
+            "text": "ません"
+          }
+        ],
+        "correct_order": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私はお酒を飲みません。 Nghĩa: Tôi không uống rượu."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "1950b31e941aace84d9b5d26a79416268f8a8943a2c3aa342610bc5f48c9bfb3"
+    },
+    {
+      "unit_id": "n5-25-u008",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:b75778f0ce"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "今年は２０２６年です。２０２４年は（　）です。",
+        "options": [
+          {
+            "id": "a",
+            "text": "再来年"
+          },
+          {
+            "id": "b",
+            "text": "一昨年"
+          },
+          {
+            "id": "c",
+            "text": "去年"
+          },
+          {
+            "id": "d",
+            "text": "来年"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "一昨年 là năm kia, tức hai năm trước mốc năm 2026 trong câu."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "16d21a7f45eb8747b544c8a24ad0019013c0277610de3ce8480cbd7e5469451c"
+    },
+    {
+      "unit_id": "n5-25-u008",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:mashita"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn đuôi lịch sự khẳng định ở quá khứ.",
+        "sentence_ja": "きのう、図書館で本を読み（　）。",
+        "options": [
+          {
+            "id": "a",
+            "text": "ました"
+          },
+          {
+            "id": "b",
+            "text": "ます"
+          },
+          {
+            "id": "c",
+            "text": "ましょう"
+          },
+          {
+            "id": "d",
+            "text": "ませんか"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "きのう chỉ hôm qua; khẳng định quá khứ lịch sự dùng ました."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "5b4777af5e8743498977bdf8612fd7cb515602bbae9e300a7c5d06d52c55e458"
+    },
+    {
+      "unit_id": "n5-25-u008",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:mashita"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Hôm qua tôi đã đọc sách tiếng Nhật.",
+        "prefix": "きのう、",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "の本"
+          },
+          {
+            "id": "b",
+            "text": "を"
+          },
+          {
+            "id": "c",
+            "text": "読みました"
+          },
+          {
+            "id": "d",
+            "text": "日本語"
+          }
+        ],
+        "correct_order": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: きのう、日本語の本を読みました。 Nghĩa: Hôm qua tôi đã đọc sách tiếng Nhật."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u009",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:178469ba7a"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "この図書館はとても（　）です。みんな小さい声で話しています。",
+        "options": [
+          {
+            "id": "a",
+            "text": "静か"
+          },
+          {
+            "id": "b",
+            "text": "にぎやか"
+          },
+          {
+            "id": "c",
+            "text": "うるさい"
+          },
+          {
+            "id": "d",
+            "text": "元気"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "Mọi người nói nhỏ trong thư viện yên tĩnh: 静か."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "51aab9041c3d9b26943591950778ddb957829dc56299c0e42e1bcb94bb5deaae"
+    },
+    {
+      "unit_id": "n5-25-u009",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:na-na-adjective"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "この町は静か（　）町です。",
+        "options": [
+          {
+            "id": "a",
+            "text": "に"
+          },
+          {
+            "id": "b",
+            "text": "で"
+          },
+          {
+            "id": "c",
+            "text": "を"
+          },
+          {
+            "id": "d",
+            "text": "な"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "Tính từ đuôi な nối trực tiếp với danh từ bằng な: 静かな町."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u009",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:na-na-adjective"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Đây là một thị trấn rất yên tĩnh.",
+        "prefix": "ここは",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "町"
+          },
+          {
+            "id": "b",
+            "text": "です"
+          },
+          {
+            "id": "c",
+            "text": "とても"
+          },
+          {
+            "id": "d",
+            "text": "静かな"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: ここはとても静かな町です。 Nghĩa: Đây là một thị trấn rất yên tĩnh."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "446ae0c1d5b4628d9e48a18aa5df2409ec236f970e73db205affedb9fb862992"
+    },
+    {
+      "unit_id": "n5-25-u010",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:0144505953"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "服も靴も食べ物も売っている大きな店です。母と（　）で買い物をしました。",
+        "options": [
+          {
+            "id": "a",
+            "text": "銀行"
+          },
+          {
+            "id": "b",
+            "text": "郵便局"
+          },
+          {
+            "id": "c",
+            "text": "病院"
+          },
+          {
+            "id": "d",
+            "text": "デパート"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "デパート là cửa hàng bách hóa, bán nhiều loại hàng."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "4dba02612faa018a0ffdb584ce7eafd87de454ac281f2cf8778e64ac07fa5005"
+    },
+    {
+      "unit_id": "n5-25-u010",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:o-kudasai"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "店員さん、りんご（　）ください。",
+        "options": [
+          {
+            "id": "a",
+            "text": "に"
+          },
+          {
+            "id": "b",
+            "text": "で"
+          },
+          {
+            "id": "c",
+            "text": "を"
+          },
+          {
+            "id": "d",
+            "text": "が"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "Danh từ + をください dùng để xin hoặc gọi một món đồ."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "293ea0b569d58067f2c51529dd1b05b4a74249b71bcbe90cdba37955d54efd60"
+    },
+    {
+      "unit_id": "n5-25-u010",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:o-kudasai"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Xin cho tôi quả táo này.",
+        "prefix": "すみません、",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "ください"
+          },
+          {
+            "id": "b",
+            "text": "この"
+          },
+          {
+            "id": "c",
+            "text": "りんご"
+          },
+          {
+            "id": "d",
+            "text": "を"
+          }
+        ],
+        "correct_order": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: すみません、このりんごをください。 Nghĩa: Xin cho tôi quả táo này."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "d930503fbc47f8f45c3b5306e441dd505755f72d39e4e4d8ea7794b82e221f59"
+    },
+    {
+      "unit_id": "n5-25-u011",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:12047d019b"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "私より年が下の女のきょうだいは（　）です。",
+        "options": [
+          {
+            "id": "a",
+            "text": "兄"
+          },
+          {
+            "id": "b",
+            "text": "弟"
+          },
+          {
+            "id": "c",
+            "text": "妹"
+          },
+          {
+            "id": "d",
+            "text": "姉"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "Em gái của mình là 妹 (いもうと)."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "b344756eba40cc273fa25aedbff52f1ff60d20b50ea811f66809bb2a7fa28335"
+    },
+    {
+      "unit_id": "n5-25-u011",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:to-and"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "私は母（　）父と三人で住んでいます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "に"
+          },
+          {
+            "id": "b",
+            "text": "と"
+          },
+          {
+            "id": "c",
+            "text": "を"
+          },
+          {
+            "id": "d",
+            "text": "が"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "と nối các danh từ: mẹ và bố; cả ba người sống cùng nhau."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "2a3116e98e8ca9c92a8b18233e98b4b07ea2bd80b076c7c47f3c01f2a9ad6419"
+    },
+    {
+      "unit_id": "n5-25-u011",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:to-and"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi sống với mẹ, hai người cùng sống.",
+        "prefix": "私は母",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "と"
+          },
+          {
+            "id": "b",
+            "text": "二人"
+          },
+          {
+            "id": "c",
+            "text": "で"
+          },
+          {
+            "id": "d",
+            "text": "住んでいます"
+          }
+        ],
+        "correct_order": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私は母と二人で住んでいます。 Nghĩa: Tôi sống với mẹ, hai người cùng sống."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "0f99cf9d0a5d2e9a00ff1beab4a3fa5ed711375769355fbb66c81cc62e770ea3"
+    },
+    {
+      "unit_id": "n5-25-u012",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:036f4180a2"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "この（　）をカラオケで歌いましょう。",
+        "options": [
+          {
+            "id": "a",
+            "text": "手紙"
+          },
+          {
+            "id": "b",
+            "text": "歌"
+          },
+          {
+            "id": "c",
+            "text": "映画"
+          },
+          {
+            "id": "d",
+            "text": "写真"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "歌 là bài hát, đi với động từ 歌う (hát)."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "2afd722afe6cc0c4b1da4521f40af252231eb4d63472dd303d56d66f0b01d440"
+    },
+    {
+      "unit_id": "n5-25-u012",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ga-suki-ga-kirai"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "私は日本語の歌（　）好きです。",
+        "options": [
+          {
+            "id": "a",
+            "text": "が"
+          },
+          {
+            "id": "b",
+            "text": "を"
+          },
+          {
+            "id": "c",
+            "text": "に"
+          },
+          {
+            "id": "d",
+            "text": "で"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "Đối tượng được yêu thích dùng が với 好きです."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "a8d23ff071e3b4f3b23ba69af0f9457223a6d36526481d1bfc734c872f79784c"
+    },
+    {
+      "unit_id": "n5-25-u012",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ga-suki-ga-kirai"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi thích các bài hát tiếng Nhật.",
+        "prefix": "私は",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "の歌"
+          },
+          {
+            "id": "b",
+            "text": "が"
+          },
+          {
+            "id": "c",
+            "text": "好きです"
+          },
+          {
+            "id": "d",
+            "text": "日本語"
+          }
+        ],
+        "correct_order": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私は日本語の歌が好きです。 Nghĩa: Tôi thích các bài hát tiếng Nhật."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u013",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:7a4ef637be"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "今週の次の週は（　）です。",
+        "options": [
+          {
+            "id": "a",
+            "text": "来週"
+          },
+          {
+            "id": "b",
+            "text": "先週"
+          },
+          {
+            "id": "c",
+            "text": "今週"
+          },
+          {
+            "id": "d",
+            "text": "先月"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "Tuần ngay sau tuần này là 来週 (tuần sau)."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "9a1b8f4792f481046f1a1b0f4e8782b6c5b0ef3996745e3668c26441175d8fa8"
+    },
+    {
+      "unit_id": "n5-25-u013",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:mashou"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「いっしょに昼ご飯を食べませんか。」「いいですね。食べ（　）。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "ませんでした"
+          },
+          {
+            "id": "b",
+            "text": "ましたね"
+          },
+          {
+            "id": "c",
+            "text": "ないでください"
+          },
+          {
+            "id": "d",
+            "text": "ましょう"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "ましょう dùng để rủ cùng làm: chúng ta cùng ăn nhé."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "c3c30658ba502c23c9bce999b76db3211c6529dceb1eed73dfa0bd747874cd4a"
+    },
+    {
+      "unit_id": "n5-25-u013",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:mashou"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Chúng ta hãy cùng hát bài hát tiếng Nhật.",
+        "prefix": "いっしょに",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "歌を"
+          },
+          {
+            "id": "b",
+            "text": "歌いましょう"
+          },
+          {
+            "id": "c",
+            "text": "日本語"
+          },
+          {
+            "id": "d",
+            "text": "の"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: いっしょに日本語の歌を歌いましょう。 Nghĩa: Chúng ta hãy cùng hát bài hát tiếng Nhật."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u014",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:4df6eda2a2"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "店員「お茶にしますか。」客「はい、お茶を（　）。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "おはようございます"
+          },
+          {
+            "id": "b",
+            "text": "ただいま"
+          },
+          {
+            "id": "c",
+            "text": "いただきます"
+          },
+          {
+            "id": "d",
+            "text": "お願いします"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "お願いします dùng để nhờ hoặc gọi món một cách lịch sự."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "43bcf94b559126ca5a0e12fffc614dff7afc7b5c3bba22b4a43a1dc378dcaa22"
+    },
+    {
+      "unit_id": "n5-25-u014",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:te-kudasai"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "この紙に名前を書い（　）。",
+        "options": [
+          {
+            "id": "a",
+            "text": "ないください"
+          },
+          {
+            "id": "b",
+            "text": "ますください"
+          },
+          {
+            "id": "c",
+            "text": "てください"
+          },
+          {
+            "id": "d",
+            "text": "たください"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "書く đổi sang thể て là 書いて; 書いてください nghĩa là hãy viết."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "95a20f83ed9b26181143e1e2f330ec57997ba6d1256011e195844a740c80f88d"
+    },
+    {
+      "unit_id": "n5-25-u014",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:te-kudasai"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Hãy viết tên của bạn vào đây.",
+        "prefix": "ここに",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "書いてください"
+          },
+          {
+            "id": "b",
+            "text": "あなた"
+          },
+          {
+            "id": "c",
+            "text": "の"
+          },
+          {
+            "id": "d",
+            "text": "名前を"
+          }
+        ],
+        "correct_order": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: ここにあなたの名前を書いてください。 Nghĩa: Hãy viết tên của bạn vào đây."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "dcfb583f4dcba06812807fafc45cb91d738aed879eb09f74035f4cb73187cc8e"
+    },
+    {
+      "unit_id": "n5-25-u015",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:85eb994887"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "学校で授業を受ける部屋を（　）といいます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "体育館"
+          },
+          {
+            "id": "b",
+            "text": "職員室"
+          },
+          {
+            "id": "c",
+            "text": "教室"
+          },
+          {
+            "id": "d",
+            "text": "図書館"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "教室 là phòng học, nơi học sinh học bài."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "c93321bde70a1f6712958e0287ab0200aeda09d3f233d1676ca66017d421f1fc"
+    },
+    {
+      "unit_id": "n5-25-u015",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:te-mo-ii"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu câu dùng để xin phép.",
+        "sentence_ja": "「ここで写真を撮っ（　）ですか。」「はい、どうぞ。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "たことがある"
+          },
+          {
+            "id": "b",
+            "text": "てもいい"
+          },
+          {
+            "id": "c",
+            "text": "たほうがいい"
+          },
+          {
+            "id": "d",
+            "text": "なければならない"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "撮ってもいいですか dùng để xin phép chụp ảnh."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "59d733a863fbdba8fb0d82bc596d869929db5965e615c88b3535a7a7fb3ae50a"
+    },
+    {
+      "unit_id": "n5-25-u015",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:te-mo-ii"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi có thể vào phòng này không?",
+        "prefix": "この",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "部屋"
+          },
+          {
+            "id": "b",
+            "text": "に"
+          },
+          {
+            "id": "c",
+            "text": "入っても"
+          },
+          {
+            "id": "d",
+            "text": "いいですか"
+          }
+        ],
+        "correct_order": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: この部屋に入ってもいいですか。 Nghĩa: Tôi có thể vào phòng này không?"
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u016",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:6a7163f5f7"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ có nghĩa vẫn chưa.",
+        "sentence_ja": "宿題は（　）終わっていません。",
+        "options": [
+          {
+            "id": "a",
+            "text": "とても"
+          },
+          {
+            "id": "b",
+            "text": "まだ"
+          },
+          {
+            "id": "c",
+            "text": "もう"
+          },
+          {
+            "id": "d",
+            "text": "すぐ"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "まだ〜ていません có nghĩa vẫn chưa làm xong."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "bbfa2cc7f8a4ba25ff0706430ef10bc230308f83a7bddaea2f047a59824c275c"
+    },
+    {
+      "unit_id": "n5-25-u016",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:te-iru"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "今、妹は本を読ん（　）。",
+        "options": [
+          {
+            "id": "a",
+            "text": "でいます"
+          },
+          {
+            "id": "b",
+            "text": "にいます"
+          },
+          {
+            "id": "c",
+            "text": "をいます"
+          },
+          {
+            "id": "d",
+            "text": "がいます"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "読む đổi thành 読んで; 読んでいます diễn tả đang đọc."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u016",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:te-iru"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Em gái tôi đang đọc sách tiếng Nhật.",
+        "prefix": "妹は今、",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "の本"
+          },
+          {
+            "id": "b",
+            "text": "を"
+          },
+          {
+            "id": "c",
+            "text": "読んでいます"
+          },
+          {
+            "id": "d",
+            "text": "日本語"
+          }
+        ],
+        "correct_order": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 妹は今、日本語の本を読んでいます。 Nghĩa: Em gái tôi đang đọc sách tiếng Nhật."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "2cf936314018ad1647d986a742637cc29a4e7cb9936e92236e100c7e32c04c2a"
+    },
+    {
+      "unit_id": "n5-25-u017",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:091c8c0e07"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「今日はこれで終わりです。」「（　）、また明日。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "じゃ"
+          },
+          {
+            "id": "b",
+            "text": "どなた"
+          },
+          {
+            "id": "c",
+            "text": "いくつ"
+          },
+          {
+            "id": "d",
+            "text": "いつ"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "じゃ dùng chuyển sang lời kết hoặc chào: vậy thì, hẹn ngày mai."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "6abaffb01863f449d2a5cb2cc49ca7eab61632cab7e4d1a7cd7bb0ffd9258558"
+    },
+    {
+      "unit_id": "n5-25-u017",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:te"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "毎朝、顔を洗っ（　）、朝ご飯を食べます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "た"
+          },
+          {
+            "id": "b",
+            "text": "に"
+          },
+          {
+            "id": "c",
+            "text": "を"
+          },
+          {
+            "id": "d",
+            "text": "て"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "洗う đổi thành 洗って; thể て nối hai hành động theo thứ tự."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u017",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:te"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Hãy rửa tay sạch sẽ.",
+        "prefix": "手を",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "洗って"
+          },
+          {
+            "id": "b",
+            "text": "ください"
+          },
+          {
+            "id": "c",
+            "text": "きれい"
+          },
+          {
+            "id": "d",
+            "text": "に"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 手をきれいに洗ってください。 Nghĩa: Hãy rửa tay sạch sẽ."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u018",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:05cf590971"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "近くの（　）には木や花がたくさんあって、子どもたちが遊んでいます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "銀行"
+          },
+          {
+            "id": "b",
+            "text": "台所"
+          },
+          {
+            "id": "c",
+            "text": "郵便局"
+          },
+          {
+            "id": "d",
+            "text": "公園"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "公園 là công viên, có cây, hoa và chỗ cho trẻ chơi."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "3f19bb04f11d1968ecf09630a0e35e76aba26add6d04c68e1256d10ba92ccdc9"
+    },
+    {
+      "unit_id": "n5-25-u018",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:tari-tari-suru"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "休みの日は、本を読ん（　）、音楽を聞いたりします。",
+        "options": [
+          {
+            "id": "a",
+            "text": "なり"
+          },
+          {
+            "id": "b",
+            "text": "さり"
+          },
+          {
+            "id": "c",
+            "text": "だり"
+          },
+          {
+            "id": "d",
+            "text": "たり"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "読む → 読んだ → 読んだり; 〜たり〜たりします liệt kê hoạt động ví dụ."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "56f36fa0e8564fdffe31bcc08d3dfd889383bb484a8e641b166d4238a682a572"
+    },
+    {
+      "unit_id": "n5-25-u018",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:tari-tari-suru"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Chủ nhật tôi làm những việc như đọc sách và hát.",
+        "prefix": "日曜日は、",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "歌ったりします"
+          },
+          {
+            "id": "b",
+            "text": "本を"
+          },
+          {
+            "id": "c",
+            "text": "読んだり"
+          },
+          {
+            "id": "d",
+            "text": "歌を"
+          }
+        ],
+        "correct_order": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 日曜日は、本を読んだり歌を歌ったりします。 Nghĩa: Chủ nhật tôi làm những việc như đọc sách và hát."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "0440ba8e31e4b11c41b8475e4d0051169de05527eda664ed881dec49aade992d"
+    },
+    {
+      "unit_id": "n5-25-u019",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:31a803c7f5"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "日本ではない国のことを、日本から見て（　）といいます。",
+        "options": [
+          {
+            "id": "a",
+            "text": "近所"
+          },
+          {
+            "id": "b",
+            "text": "田舎"
+          },
+          {
+            "id": "c",
+            "text": "外国"
+          },
+          {
+            "id": "d",
+            "text": "国内"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "外国 có nghĩa nước ngoài, đối lập với trong nước."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "b4be7542104577745fd2b8a44683dfe1409acac9b947d885b092b2f2df59e944"
+    },
+    {
+      "unit_id": "n5-25-u019",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ta-koto-ga-aru"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "私は日本へ行っ（　）があります。",
+        "options": [
+          {
+            "id": "a",
+            "text": "ないこと"
+          },
+          {
+            "id": "b",
+            "text": "たこと"
+          },
+          {
+            "id": "c",
+            "text": "てこと"
+          },
+          {
+            "id": "d",
+            "text": "ますこと"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "行ったことがあります diễn tả đã từng đến Nhật."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u019",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ta-koto-ga-aru"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tôi đã từng đến Nhật.",
+        "prefix": "私は",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "日本"
+          },
+          {
+            "id": "b",
+            "text": "へ"
+          },
+          {
+            "id": "c",
+            "text": "行ったこと"
+          },
+          {
+            "id": "d",
+            "text": "があります"
+          }
+        ],
+        "correct_order": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私は日本へ行ったことがあります。 Nghĩa: Tôi đã từng đến Nhật."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "6155f11416cd4c2d25fa69a1dd2f9dda4d42058953815ce8de3c3978db505ac9"
+    },
+    {
+      "unit_id": "n5-25-u020",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:277a58c9df"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "傘をさしてください。外は（　）が降っています。",
+        "options": [
+          {
+            "id": "a",
+            "text": "雲"
+          },
+          {
+            "id": "b",
+            "text": "雨"
+          },
+          {
+            "id": "c",
+            "text": "風"
+          },
+          {
+            "id": "d",
+            "text": "電気"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "雨が降る là trời mưa; vì vậy cần che ô."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "a8578fe7fafceaa041171632632be4b21b94e013c438f62a2b9d3aad412d49ae"
+    },
+    {
+      "unit_id": "n5-25-u020",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:kara-reason"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "今日は日曜日です（　）、学校は休みです。",
+        "options": [
+          {
+            "id": "a",
+            "text": "から"
+          },
+          {
+            "id": "b",
+            "text": "まで"
+          },
+          {
+            "id": "c",
+            "text": "を"
+          },
+          {
+            "id": "d",
+            "text": "より"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "から nối nguyên nhân với kết quả: vì là Chủ nhật nên trường nghỉ."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "43655a314f65f1f8c0c4ed9eac6fd29015ba91d46e41a3d8ce0b331bb836206d"
+    },
+    {
+      "unit_id": "n5-25-u020",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:kara-reason"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Hôm nay vì trời mưa nên tôi không ra ngoài.",
+        "prefix": "今日は",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "です"
+          },
+          {
+            "id": "b",
+            "text": "から"
+          },
+          {
+            "id": "c",
+            "text": "出かけません"
+          },
+          {
+            "id": "d",
+            "text": "雨"
+          }
+        ],
+        "correct_order": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 今日は雨ですから出かけません。 Nghĩa: Hôm nay vì trời mưa nên tôi không ra ngoài."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "bf2a0cd8f6b902ed62b518ecce412fe2f3509ec7a82f3a13c2b42d11cbfd7f6a"
+    },
+    {
+      "unit_id": "n5-25-u021",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:a7c36fdb70"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "部屋が暗いので、（　）をつけてください。",
+        "options": [
+          {
+            "id": "a",
+            "text": "電気"
+          },
+          {
+            "id": "b",
+            "text": "水道"
+          },
+          {
+            "id": "c",
+            "text": "窓"
+          },
+          {
+            "id": "d",
+            "text": "ドア"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "電気をつける nghĩa là bật đèn."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "7aa4e1704f300477b9ec6b2d75292b4b033492bbee81e29b537ed129b97031d7"
+    },
+    {
+      "unit_id": "n5-25-u021",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:yori"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "電車はバス（　）速いです。",
+        "options": [
+          {
+            "id": "a",
+            "text": "まで"
+          },
+          {
+            "id": "b",
+            "text": "を"
+          },
+          {
+            "id": "c",
+            "text": "に"
+          },
+          {
+            "id": "d",
+            "text": "より"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "より đánh dấu mốc so sánh: tàu điện nhanh hơn xe buýt."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "c18c275298bd78c92dea2db85e96d5d610cdedaa360855dbd92183f8d1d930cb"
+    },
+    {
+      "unit_id": "n5-25-u021",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:yori"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Tàu điện nhanh hơn xe buýt.",
+        "prefix": "電車は",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "速い"
+          },
+          {
+            "id": "b",
+            "text": "です"
+          },
+          {
+            "id": "c",
+            "text": "バス"
+          },
+          {
+            "id": "d",
+            "text": "より"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 電車はバスより速いです。 Nghĩa: Tàu điện nhanh hơn xe buýt."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u022",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:026ae57b50"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「りんごを（　）買いますか。」「三つ買います。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "いつ"
+          },
+          {
+            "id": "b",
+            "text": "どこ"
+          },
+          {
+            "id": "c",
+            "text": "だれ"
+          },
+          {
+            "id": "d",
+            "text": "いくつ"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "いくつ hỏi số lượng; câu trả lời là ba quả."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "f8fa1aec156f7d32169f7f44aca07606390633954ba674ab3745043ed21f8144"
+    },
+    {
+      "unit_id": "n5-25-u022",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ku-naru-ni-naru"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "春になって、暖か（　）なりました。",
+        "options": [
+          {
+            "id": "a",
+            "text": "な"
+          },
+          {
+            "id": "b",
+            "text": "で"
+          },
+          {
+            "id": "c",
+            "text": "く"
+          },
+          {
+            "id": "d",
+            "text": "に"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "Tính từ đuôi い bỏ い, thêm くなる: 暖かくなりました."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "f40d316b5b13a6c77c8b949db32db37004a194ca3d56ea039c7ab5b11b721b24"
+    },
+    {
+      "unit_id": "n5-25-u022",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ku-naru-ni-naru"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Thị trấn này đã trở nên yên tĩnh hơn trước.",
+        "prefix": "この町は",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "なりました"
+          },
+          {
+            "id": "b",
+            "text": "前"
+          },
+          {
+            "id": "c",
+            "text": "より"
+          },
+          {
+            "id": "d",
+            "text": "静かに"
+          }
+        ],
+        "correct_order": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: この町は前より静かになりました。 Nghĩa: Thị trấn này đã trở nên yên tĩnh hơn trước."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "c8884b71de3691f7a15aff4cf1fa64a53ee6d22f696eef4341aab4ef9709ece4"
+    },
+    {
+      "unit_id": "n5-25-u023",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:1ed0362cc3"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "祖母は子どものころの（　）をしてくれました。",
+        "options": [
+          {
+            "id": "a",
+            "text": "会社"
+          },
+          {
+            "id": "b",
+            "text": "家"
+          },
+          {
+            "id": "c",
+            "text": "話"
+          },
+          {
+            "id": "d",
+            "text": "声"
+          }
+        ],
+        "answer_id": "c",
+        "explanation_vi": "話をする là kể chuyện hoặc nói chuyện; bà kể chuyện thời nhỏ."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "7726e7b54777a45c3be251cb5e47de1e70b268dd4ae2fa7967d4f212ea11c4b0"
+    },
+    {
+      "unit_id": "n5-25-u023",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:deshou"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu câu dùng để phỏng đoán.",
+        "sentence_ja": "天気予報によると、明日は雨（　）。",
+        "options": [
+          {
+            "id": "a",
+            "text": "がいます"
+          },
+          {
+            "id": "b",
+            "text": "でしょう"
+          },
+          {
+            "id": "c",
+            "text": "をください"
+          },
+          {
+            "id": "d",
+            "text": "に行きます"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "でしょう diễn tả phỏng đoán: theo dự báo, ngày mai có lẽ mưa."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "39d9d49ea8282acd4f58b4768dc58f408c4ecb1ee22257ea8a654338beaea6a7"
+    },
+    {
+      "unit_id": "n5-25-u023",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:deshou"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Ngày mai có lẽ trời sẽ mưa.",
+        "prefix": "明日は",
+        "suffix": "。",
+        "star_index": 2,
+        "options": [
+          {
+            "id": "a",
+            "text": "雨"
+          },
+          {
+            "id": "b",
+            "text": "が"
+          },
+          {
+            "id": "c",
+            "text": "降る"
+          },
+          {
+            "id": "d",
+            "text": "でしょう"
+          }
+        ],
+        "correct_order": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 明日は雨が降るでしょう。 Nghĩa: Ngày mai có lẽ trời sẽ mưa."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u024",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:16adc7bd03"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「Hello」は（　）のあいさつです。",
+        "options": [
+          {
+            "id": "a",
+            "text": "韓国語"
+          },
+          {
+            "id": "b",
+            "text": "英語"
+          },
+          {
+            "id": "c",
+            "text": "日本語"
+          },
+          {
+            "id": "d",
+            "text": "中国語"
+          }
+        ],
+        "answer_id": "b",
+        "explanation_vi": "Hello là lời chào trong tiếng Anh: 英語."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "189b6dfe9268e1dd037b2732c971a3057c060025eda953b8120240f615b8a208"
+    },
+    {
+      "unit_id": "n5-25-u024",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:ga-subject"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「だれが来ましたか。」「田中さん（　）来ました。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "が"
+          },
+          {
+            "id": "b",
+            "text": "を"
+          },
+          {
+            "id": "c",
+            "text": "に"
+          },
+          {
+            "id": "d",
+            "text": "で"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "が đánh dấu chủ thể và trả lời câu hỏi ai đã đến."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u024",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:ga-subject"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Bông hoa đỏ kia đang nở.",
+        "prefix": "あの",
+        "suffix": "。",
+        "star_index": 3,
+        "options": [
+          {
+            "id": "a",
+            "text": "花"
+          },
+          {
+            "id": "b",
+            "text": "が"
+          },
+          {
+            "id": "c",
+            "text": "咲いています"
+          },
+          {
+            "id": "d",
+            "text": "赤い"
+          }
+        ],
+        "correct_order": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: あの赤い花が咲いています。 Nghĩa: Bông hoa đỏ kia đang nở."
+      },
+      "provenance": "editor_authored_supplement"
+    },
+    {
+      "unit_id": "n5-25-u025",
+      "jlpt_item_type": "contextual_vocabulary",
+      "target_item_ids": [
+        "vocab:10fb2e55c0"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「あの方は（　）ですか。」「新しい先生です。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "どなた"
+          },
+          {
+            "id": "b",
+            "text": "いつ"
+          },
+          {
+            "id": "c",
+            "text": "どこ"
+          },
+          {
+            "id": "d",
+            "text": "いくつ"
+          }
+        ],
+        "answer_id": "a",
+        "explanation_vi": "どなた là cách hỏi ai một cách lịch sự; đáp lại bằng danh tính."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "8247716e33ed3d9916fcbb2f140287d119ed00a2ca5c1d28bb5046ef98187fd0"
+    },
+    {
+      "unit_id": "n5-25-u025",
+      "jlpt_item_type": "sentential_grammar",
+      "target_item_ids": [
+        "grammar:nani-mo-nai-dare-mo-nai"
+      ],
+      "question": {
+        "type": "multiple_choice_cloze",
+        "prompt_vi": "Chọn mẫu ngữ pháp thích hợp điền vào chỗ trống.",
+        "sentence_ja": "「教室に人がいますか。」「いいえ、（　）いません。」",
+        "options": [
+          {
+            "id": "a",
+            "text": "だれに"
+          },
+          {
+            "id": "b",
+            "text": "だれと"
+          },
+          {
+            "id": "c",
+            "text": "だれを"
+          },
+          {
+            "id": "d",
+            "text": "だれも"
+          }
+        ],
+        "answer_id": "d",
+        "explanation_vi": "だれも kết hợp phủ định いません diễn đạt không có ai."
+      },
+      "provenance": "editor_corrected_model_output",
+      "source_question_sha256": "c1ff0c9b67aa7852a74793bdf1aa994a2a9c9c5ff00b84c80dc9afd6037d77de"
+    },
+    {
+      "unit_id": "n5-25-u025",
+      "jlpt_item_type": "sentence_composition",
+      "target_item_ids": [
+        "grammar:nani-mo-nai-dare-mo-nai"
+      ],
+      "question": {
+        "type": "star_order",
+        "prompt_vi": "Sắp xếp bốn cụm từ để có câu mang nghĩa: Hiện giờ tôi không ăn gì.",
+        "prefix": "私は今、",
+        "suffix": "。",
+        "star_index": 1,
+        "options": [
+          {
+            "id": "a",
+            "text": "食べて"
+          },
+          {
+            "id": "b",
+            "text": "いません"
+          },
+          {
+            "id": "c",
+            "text": "何"
+          },
+          {
+            "id": "d",
+            "text": "も"
+          }
+        ],
+        "correct_order": [
+          "c",
+          "d",
+          "a",
+          "b"
+        ],
+        "explanation_vi": "Câu hoàn chỉnh: 私は今、何も食べていません。 Nghĩa: Hiện giờ tôi không ăn gì."
+      },
+      "provenance": "editor_authored_supplement"
+    }
+  ]
+}

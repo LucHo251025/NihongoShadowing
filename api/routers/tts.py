@@ -17,17 +17,17 @@ import io
 import uuid
 import base64
 import hashlib
+import logging
 import tempfile
 import httpx
 from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
+from ..media_paths import UPLOAD_DIR
 
 router = APIRouter(prefix="/tts", tags=["Text-to-Speech (Shadowing Sample)"])
-
-STATIC_UPLOAD_DIR = Path("static/uploads")
-STATIC_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+logger = logging.getLogger(__name__)
 
 
 AZURE_SPEECH_KEY    = os.getenv("AZURE_SPEECH_KEY", "")
@@ -67,6 +67,31 @@ class TTSRequest(BaseModel):
 def _cache_key(text: str, speed: float, gender: str) -> Path:
     digest = hashlib.md5(f"{text}|{speed}|{gender}".encode()).hexdigest()
     return _CACHE_DIR / f"{digest}.mp3"
+
+
+def _read_cached_audio(path: Path) -> bytes | None:
+    try:
+        return path.read_bytes() or None
+    except FileNotFoundError:
+        return None
+    except OSError:
+        logger.warning("TTS cache read failed for %s", path.name)
+        return None
+
+
+def _write_cached_audio(path: Path, audio: bytes) -> None:
+    # Publish a complete MP3 in one step so a concurrent reader never gets a partial file.
+    pending = path.with_name(f"{path.stem}-{uuid.uuid4().hex}.tmp")
+    try:
+        pending.write_bytes(audio)
+        pending.replace(path)
+    except OSError:
+        logger.warning("TTS cache write failed for %s", path.name)
+    finally:
+        try:
+            pending.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("TTS cache cleanup failed for %s", pending.name)
 
 
 
@@ -195,10 +220,11 @@ async def get_shadowing_sample(req: TTSRequest):
         raise HTTPException(status_code=400, detail="text tối đa 500 ký tự.")
 
     cache_path = _cache_key(req.text, req.speed, req.voice_gender)
-    if cache_path.exists():
-        print(f"[TTS] Cache HIT → {cache_path.name}")
+    cached_audio = _read_cached_audio(cache_path)
+    if cached_audio is not None:
+        logger.debug("TTS cache hit: %s", cache_path.name)
         return Response(
-            content=cache_path.read_bytes(),
+            content=cached_audio,
             media_type="audio/mpeg",
             headers={"X-TTS-Source": "cache"},
         )
@@ -240,11 +266,7 @@ async def get_shadowing_sample(req: TTSRequest):
             detail=f"Không thể tạo audio mẫu. Lỗi: {'; '.join(errors)}",
         )
 
-    try:
-        cache_path.write_bytes(audio_bytes)
-        print(f"[TTS] Cached → {cache_path.name} ({source})")
-    except Exception:
-        pass
+    _write_cached_audio(cache_path, audio_bytes)
 
     return Response(
         content=audio_bytes,
@@ -309,7 +331,7 @@ async def generate_shadowing_audio(req: GenerateShadowingAudioRequest):
 
 
     filename = f"shadowing_{uuid.uuid4().hex}.mp3"
-    file_path = STATIC_UPLOAD_DIR / filename
+    file_path = UPLOAD_DIR / filename
     file_path.write_bytes(audio_bytes)
     file_url = f"/static/uploads/{filename}"
 
