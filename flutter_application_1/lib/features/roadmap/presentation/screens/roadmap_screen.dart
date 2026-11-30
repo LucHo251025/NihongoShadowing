@@ -43,156 +43,60 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     }
   }
 
-  Future<LessonModel?> _unitOne(String uid) async {
-    try {
-      final api = HttpCurriculumApi(uid: uid);
-      final progress = await api.progress();
-      final state = progress['state'] as Map;
-      final action = progress['next_action'] as Map;
-      final completed = studyStages.keys
-          .where((stage) => (state[stage] as Map?)?['completed'] == true)
-          .toSet();
-      final done = completed.length == studyStages.length;
-      final label = switch (action['action']) {
-        'review_due' => 'Có bài ôn đến hạn',
-        'session_complete' => 'Hoàn thành',
-        'complete_prerequisites' => 'Bắt đầu · Thẻ từ',
-        _ => 'Học tiếp · ${studyStages[action['stage']] ?? 'Bài học'}',
-      };
-      return LessonModel(
-        id: api.unitId,
-        lessonId: 0,
-        topicId: 0,
-        curriculumUnitId: api.unitId,
-        title: 'Giới thiệu bản thân',
-        subtitle: 'UNIT 01  ·  N5',
-        icon: Icons.style_outlined,
-        status: done ? LessonStatus.completed : LessonStatus.inProgress,
-        statusLabel: label,
-        progress: completed.length / studyStages.length,
-        completedStages: completed,
-        currentStage: action['action'] == 'complete_prerequisites'
-            ? 'flashcards'
-            : action['stage'] as String?,
-        reviewDue: action['action'] == 'review_due',
-      );
-    } catch (error) {
-      debugPrint('[Roadmap] Unit 1: $error');
-      return null;
-    }
-  }
-
   Future<RoadmapModel> _load() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final level =
         uid == null ? 'N5' : await UserPrefsService().getLevel(uid) ?? 'N5';
-    final pilot = uid != null && level == 'N5'
-        ? _unitOne(uid)
-        : Future<LessonModel?>.value();
-    final headers = {'X-Firebase-UID': uid ?? 'mock_user_id'};
-    var lessons = <LessonModel>[];
-    var catalogLoaded = false;
-    try {
-      final responses = await Future.wait([
-        http.get(Uri.parse('${ApiConfig.baseUrl}/lessons/?limit=200'),
-            headers: headers),
-        http.get(Uri.parse('${ApiConfig.baseUrl}/progress/'), headers: headers),
-      ]);
-      if (responses.first.statusCode != 200) {
-        throw StateError('Không tải được danh sách bài học.');
-      }
-      final catalog = (jsonDecode(utf8.decode(responses.first.bodyBytes))
-              as List)
-          .cast<Map<String, dynamic>>()
-          .where((lesson) => lesson['level'] == level)
-          .toList()
-        ..sort((a, b) => ((a['order_index'] as int?) ?? 0)
-            .compareTo((b['order_index'] as int?) ?? 0));
-      final records = responses.last.statusCode == 200
-          ? jsonDecode(utf8.decode(responses.last.bodyBytes)) as List
-          : const [];
-      final progress = {
-        for (final record in records) record['lesson_id']: record
-      };
-      for (final raw in catalog) {
-        final id = raw['id'] as int;
-        final record = progress[id];
-        final topics = raw['shadowing_topics'] as List? ?? [];
-        final flashcardDone = record?['flashcard_done'] == true;
-        final testPassed = record?['test_passed'] == true;
-        final done = record?['lesson_completed'] == true;
-        final open = record != null ||
-            lessons.isEmpty ||
-            lessons.last.status == LessonStatus.completed;
-        final status = done
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/curriculum/units?level=$level'),
+      headers: {'X-Firebase-UID': uid ?? 'mock_user_id'},
+    );
+    if (response.statusCode != 200) throw StateError('Không tải được bản đồ.');
+    final catalog = jsonDecode(utf8.decode(response.bodyBytes)) as List;
+    final lessons = catalog.map((raw) {
+      final completed =
+          (raw['completed_stages'] as List).cast<String>().toSet();
+      final required = (raw['learning_stages'] as List?)?.cast<String>() ?? studyStages.keys.toList();
+      final done = required.every(completed.contains);
+      return LessonModel(
+        id: raw['unit_id'],
+        lessonId: 0,
+        topicId: 0,
+        curriculumUnitId: raw['unit_id'],
+        title: raw['title_vi'],
+        subtitle: raw['unit_id'].toString().toUpperCase(),
+        icon: raw['lesson_kind'] == 'kana_foundation' ? Icons.translate_rounded : Icons.flag_rounded,
+        status: done
             ? LessonStatus.completed
-            : open
+            : raw['unlocked'] == true
                 ? LessonStatus.inProgress
-                : LessonStatus.locked;
-        final step = testPassed
-            ? 'Shadowing'
-            : flashcardDone
-                ? 'Kiểm tra từ'
-                : 'Thẻ từ';
-        final order = raw['order_index'] ?? lessons.length + 1;
-        lessons.add(LessonModel(
-          id: '$id',
-          lessonId: id,
-          topicId: topics.isEmpty ? 0 : (topics.first['id'] as int?) ?? 0,
-          title: raw['chapter_name']?.toString() ?? 'Bài $order',
-          subtitle: 'CHỦ ĐỀ  ·  BÀI $order',
-          icon: Icons.menu_book_outlined,
-          status: status,
-          statusLabel: status == LessonStatus.inProgress
-              ? '${flashcardDone || testPassed ? 'Học tiếp' : 'Bắt đầu'} · $step'
-              : null,
-          progress: done
-              ? 1
-              : ([
-                    flashcardDone,
-                    testPassed,
-                    record?['shadowing_passed'] == true
-                  ].where((value) => value).length /
-                  3),
-          flashcardDone: flashcardDone || done,
-          testPassed: testPassed || done,
-        ));
-      }
-      catalogLoaded = true;
-    } catch (error) {
-      debugPrint('[Roadmap] Danh sách bài: $error');
-      lessons = [];
-    }
-    final legacyChapterComplete = catalogLoaded &&
-        lessons.isNotEmpty &&
-        lessons.every((lesson) => lesson.status == LessonStatus.completed);
-    final unit = await pilot;
-    if (unit != null) lessons.insert(0, unit);
-    if (!catalogLoaded && unit == null) {
-      throw StateError('Không tải được lộ trình.');
-    }
+                : LessonStatus.locked,
+        statusLabel: raw['status_label'],
+        progress: required.where(completed.contains).length / required.length,
+        completedStages: completed,
+        currentStage: raw['current_stage'],
+        reviewDue: raw['review_due'] == true,
+      );
+    }).toList();
     if (mounted) _level = level;
-    final completed = lessons
-        .where((lesson) => lesson.status == LessonStatus.completed)
-        .length;
-    final total = lessons.length;
-    if (legacyChapterComplete) {
+    final completed =
+        lessons.where((l) => l.status == LessonStatus.completed).length;
+    if (lessons.isNotEmpty && completed == lessons.length) {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _offerNextLevel(level, uid));
     }
     return RoadmapModel(
       title: 'Bản đồ học tập',
-      totalProgress: total == 0 ? 0 : completed / total,
+      totalProgress: lessons.isEmpty ? 0 : completed / lessons.length,
       completedLessons: completed,
-      totalLessons: total,
+      totalLessons: lessons.length,
       chapters: [
         ChapterModel(
-          id: level,
-          title: 'Chặng $level',
-          statusBadge: '$total bài học',
-          isLocked: false,
-          lessons: lessons,
-        ),
+            id: level,
+            title: 'Hành trình $level',
+            statusBadge: '${lessons.length} cột mốc',
+            isLocked: false,
+            lessons: lessons)
       ],
     );
   }
@@ -265,6 +169,30 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               }
               if (roadmap == null) {
                 return const Center(child: CircularProgressIndicator());
+              }
+              if (roadmap.totalLessons == 0) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.map_outlined, size: 48),
+                        const SizedBox(height: 12),
+                        Text('Chưa tải được bài học $_level.'),
+                        const SizedBox(height: 8),
+                        const Text('Vui lòng tải lại lộ trình.',
+                            textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: _refresh,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Tải lại'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
               }
               return RefreshIndicator(
                 onRefresh: _refresh,

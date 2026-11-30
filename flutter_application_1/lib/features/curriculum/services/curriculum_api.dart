@@ -24,7 +24,15 @@ class CurriculumApiException implements Exception {
   String toString() => message;
 }
 
-class HttpCurriculumApi implements CurriculumApi {
+abstract interface class FlashcardMarkApi {
+  Future<List<String>> setFlashcardMark(String itemId, bool needsReview);
+}
+
+abstract interface class MistakeMarkApi {
+  Future<List<String>> setMistakeMark(String exerciseId, bool marked);
+}
+
+class HttpCurriculumApi implements CurriculumApi, FlashcardMarkApi, MistakeMarkApi {
   final String uid;
   final String unitId;
   HttpCurriculumApi({required this.uid, this.unitId = 'n5-u001'});
@@ -54,6 +62,18 @@ class HttpCurriculumApi implements CurriculumApi {
   @override
   Future<Map<String, dynamic>> unit() async =>
       Map<String, dynamic>.from(await _request(''));
+  @override
+  Future<List<String>> setFlashcardMark(String itemId, bool needsReview) async {
+    final result = await _request('/flashcard-mark', post: true,
+        body: {'item_id': itemId, 'needs_review': needsReview});
+    return (result['flashcard_marks'] as List).cast<String>();
+  }
+  @override
+  Future<List<String>> setMistakeMark(String exerciseId, bool marked) async {
+    final result = await _request('/mistake-mark', post: true,
+        body: {'exercise_id': exerciseId, 'marked': marked});
+    return (result['mistake_marks'] as List).cast<String>();
+  }
   @override
   Future<Map<String, dynamic>> progress() async =>
       Map<String, dynamic>.from(await _request('/progress'));

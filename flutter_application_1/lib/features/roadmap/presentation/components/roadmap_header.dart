@@ -23,7 +23,7 @@ class RoadmapHeader extends StatelessWidget {
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient:
-              LinearGradient(colors: [Color(0xFF103C36), Color(0xFF1A6C60)]),
+              LinearGradient(colors: [Color(0xFFFFE4EC), Color(0xFFFFC7D6)]),
         ),
         child: Stack(
           children: [
@@ -34,7 +34,7 @@ class RoadmapHeader extends StatelessWidget {
                 child: Text('道',
                     style: TextStyle(
                         fontSize: 184,
-                        color: Color(0x1FFFFFFF),
+                        color: Color(0x18C33E67),
                         fontWeight: FontWeight.w800)),
               ),
             ),
@@ -50,7 +50,7 @@ class RoadmapHeader extends StatelessWidget {
                           ? '日本語  /  TIẾNG NHẬT'
                           : '日本語  /  CẤP ĐỘ $levelBadge',
                       style: const TextStyle(
-                          color: Color(0xFFBCE8DB),
+                          color: Color(0xFF8E3655),
                           fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700),
@@ -58,7 +58,7 @@ class RoadmapHeader extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(title,
                         style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF58263A),
                             fontSize: 30,
                             height: 1.12,
                             fontWeight: FontWeight.w800)),
@@ -68,14 +68,15 @@ class RoadmapHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('$completed / $total bài hoàn thành',
+                    Text('$completed / $total unit hoàn thành',
                         style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w700)),
+                            color: Color(0xFF58263A),
+                            fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
                       value: progress,
-                      color: const Color(0xFFAEEAD6),
-                      backgroundColor: const Color(0xFF517F75),
+                      color: const Color(0xFFC33E67),
+                      backgroundColor: const Color(0xFFFFF7F9),
                       minHeight: 6,
                       borderRadius: BorderRadius.circular(8),
                     ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/features/curriculum/presentation/study_theme.dart';
 import '../../models/roadmap_model.dart';
 import '../screens/flashcard_screen.dart';
 import '../screens/vocabulary_test_screen.dart';
@@ -22,11 +21,6 @@ class ChapterSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final topics = chapter.lessons
-        .where((lesson) => lesson.curriculumUnitId == null)
-        .toList();
-    final units =
-        chapter.lessons.where((lesson) => lesson.curriculumUnitId != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -48,116 +42,26 @@ class ChapterSection extends StatelessWidget {
         ),
         if (chapter.lessons.isEmpty)
           const Text('Chưa có bài học trong chặng này.'),
-        for (final unit in units) _unitMap(context, unit),
-        if (topics.isNotEmpty) ...[
-          if (units.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 26, bottom: 12),
-              child:
-                  Text('Bài theo chủ đề', style: theme.textTheme.titleMedium),
-            ),
-          LearningMap(stops: [
-            for (final lesson in topics)
-              MapStop(
-                title: lesson.title,
-                icon: lesson.icon,
-                status: lesson.status,
-                onTap: lesson.status == LessonStatus.locked
-                    ? null
-                    : () => _openLesson(context, lesson),
-              ),
-          ]),
-        ],
-      ],
-    );
-  }
-
-  Widget _unitMap(BuildContext context, LessonModel unit) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    const icons = {
-      'flashcards': Icons.style_outlined,
-      'vocab_test': Icons.spellcheck_rounded,
-      'grammar_lesson': Icons.menu_book_outlined,
-      'grammar_test': Icons.rule_rounded,
-      'integration': Icons.edit_note_rounded,
-      'shadowing_handoff': Icons.headphones_rounded,
-    };
-    void open() => onOpenUnit(unit.curriculumUnitId!);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: Wrap(
-            spacing: 20,
-            runSpacing: 12,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(unit.subtitle,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: colors.primary,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w700,
-                      )),
-                  const SizedBox(height: 4),
-                  Text(unit.title,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(
-                      '${unit.completedStages.length}/${studyStages.length} điểm đã qua',
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: colors.onSurfaceVariant)),
-                ],
-              ),
-              FilledButton.icon(
-                onPressed: open,
-                icon: Icon(unit.reviewDue
-                    ? Icons.event_repeat_outlined
-                    : Icons.arrow_forward_rounded),
-                label: Text(unit.reviewDue
-                    ? 'Ôn tập đến hạn'
-                    : unit.status == LessonStatus.completed
-                        ? 'Xem kết quả'
-                        : 'Vào bài'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         LearningMap(stops: [
-          for (final stage in studyStages.entries)
+          for (final lesson in chapter.lessons)
             MapStop(
-              title: stage.value,
-              icon: icons[stage.key]!,
-              status: unit.completedStages.contains(stage.key)
-                  ? LessonStatus.completed
-                  : unit.currentStage == stage.key
-                      ? LessonStatus.inProgress
-                      : LessonStatus.locked,
-              onTap: unit.currentStage == stage.key ? open : null,
+              title: lesson.title,
+              milestoneLabel: lesson.curriculumUnitId == 'intro-kana' ? 'KHỞI ĐỘNG'
+                  : lesson.curriculumUnitId != null ? 'UNIT ${(int.tryParse(lesson.curriculumUnitId!.split('-u').last) ?? 1).toString().padLeft(2, '0')}' : null,
+              subtitle: lesson.statusLabel,
+              icon: lesson.icon,
+              status: lesson.status,
+              onTap: lesson.status == LessonStatus.locked
+                  ? null
+                  : () => _openLesson(context, lesson),
             ),
         ]),
         const SizedBox(height: 12),
-        const Wrap(
-          spacing: 18,
-          runSpacing: 8,
-          children: [
-            _MapLegend(Icons.check_circle_outline, 'Đã qua'),
-            _MapLegend(Icons.adjust_rounded, 'Đang học'),
-            _MapLegend(Icons.lock_outline_rounded, 'Chưa mở'),
-          ],
-        ),
+        const Wrap(spacing: 18, runSpacing: 8, children: [
+          _MapLegend(Icons.check_circle_outline, 'Hoàn thành'),
+          _MapLegend(Icons.flag_outlined, 'Có thể học'),
+          _MapLegend(Icons.lock_outline_rounded, 'Chưa mở / Đang biên soạn'),
+        ]),
       ],
     );
   }

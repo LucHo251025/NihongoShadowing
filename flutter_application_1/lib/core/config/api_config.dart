@@ -6,6 +6,41 @@ class ApiConfig {
   static const String _physicalDeviceIp = '172.20.10.6';
   static const int _port = 8000;
 
+  static String mediaUrl(String value) {
+    final raw = value.trim();
+    if (raw.isEmpty) return '';
+    final url = Uri.tryParse(raw);
+    if (url == null) return raw;
+    final backend = Uri.parse(baseUrl);
+    if (!url.hasScheme && !url.hasAuthority) {
+      return backend.resolveUri(url).toString();
+    }
+    // Uploads saved by earlier app versions can contain the old local server IP.
+    if ((url.scheme == 'http' || url.scheme == 'https') &&
+        url.port == _port &&
+        _isLocalMediaHost(url.host) &&
+        url.path.startsWith('/static/uploads/')) {
+      return url.replace(
+        scheme: backend.scheme,
+        host: backend.host,
+        port: backend.port,
+        userInfo: '',
+      ).toString();
+    }
+    return raw;
+  }
+
+  static bool _isLocalMediaHost(String host) {
+    if (host == 'localhost' || host == '::1') return true;
+    final parts = host.split('.').map(int.tryParse).toList();
+    if (parts.length != 4 || parts.any((n) => n == null || n < 0 || n > 255)) {
+      return false;
+    }
+    return parts[0] == 127 || parts[0] == 10 ||
+        (parts[0] == 192 && parts[1] == 168) ||
+        (parts[0] == 172 && parts[1]! >= 16 && parts[1]! <= 31);
+  }
+
   static String get baseUrl {
     if (kIsWeb) return 'http://127.0.0.1:$_port';
 

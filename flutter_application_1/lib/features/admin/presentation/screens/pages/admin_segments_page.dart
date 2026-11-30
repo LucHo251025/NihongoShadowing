@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/api_config.dart';
 import 'package:flutter_application_1/features/admin/presentation/widgets/admin_ui.dart';
 import 'package:flutter_application_1/features/admin/services/admin_api_service.dart';
 
@@ -607,11 +608,7 @@ class _SegmentsTabState extends State<_SegmentsTab> {
                 final seg = _segments[i];
 
                 final imgUrl = (seg['image_url'] ?? '').toString();
-                final fullImgUrl = imgUrl.isNotEmpty
-                    ? (imgUrl.startsWith('http')
-                        ? imgUrl
-                        : '${widget.api.baseUrl}$imgUrl')
-                    : '';
+                final fullImgUrl = ApiConfig.mediaUrl(imgUrl);
 
                 return Container(
                   decoration: BoxDecoration(
@@ -1141,7 +1138,7 @@ class _SegmentTopicsTabState extends State<_SegmentTopicsTab> {
                               fit: StackFit.expand,
                               children: [
                                 Image.network(
-                                  currentUrl.startsWith('http') ? currentUrl : '${widget.api.baseUrl}$currentUrl',
+                                  ApiConfig.mediaUrl(currentUrl),
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => _dropZonePlaceholder(),
                                 ),
@@ -1495,11 +1492,7 @@ class _SegmentTopicsTabState extends State<_SegmentTopicsTab> {
                 final cats = (topic['categories'] as List?) ?? [];
                 final segs = (topic['segments'] as List?) ?? [];
                 final imgUrl = (topic['image_url'] ?? '').toString();
-                final fullImg = imgUrl.isNotEmpty
-                    ? (imgUrl.startsWith('http')
-                        ? imgUrl
-                        : '\${widget.api.baseUrl}$imgUrl')
-                    : '';
+                final fullImg = ApiConfig.mediaUrl(imgUrl);
 
                 return Container(
                   decoration: BoxDecoration(

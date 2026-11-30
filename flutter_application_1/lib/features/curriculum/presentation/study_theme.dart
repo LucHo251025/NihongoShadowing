@@ -1,31 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/theme/app_colors.dart';
 
 const studyStages = <String, String>{
   'flashcards': 'Thẻ từ',
-  'vocab_test': 'Kiểm tra từ',
+  'vocab_test': 'Trắc nghiệm từ',
   'grammar_lesson': 'Ngữ pháp',
-  'grammar_test': 'Kiểm tra ngữ pháp',
-  'integration': 'Vận dụng',
-  'shadowing_handoff': 'Shadowing',
+  'grammar_test': 'Trắc nghiệm ngữ pháp',
+  'integration': 'Hái sao',
 };
 
 ThemeData studyTheme(BuildContext context) {
   final inherited = Theme.of(context);
-  final dark = inherited.brightness == Brightness.dark;
   final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF166B61),
-    brightness: inherited.brightness,
+    seedColor: const Color(0xFFFF9EB1),
+    brightness: Brightness.light,
   ).copyWith(
-    primary: dark ? const Color(0xFF8DD8C7) : const Color(0xFF17675D),
-    onPrimary: dark ? const Color(0xFF093830) : Colors.white,
-    primaryContainer: dark ? const Color(0xFF23483F) : const Color(0xFFDBEEE6),
-    onPrimaryContainer:
-        dark ? const Color(0xFFCBEFE1) : const Color(0xFF153E35),
-    surface: dark ? const Color(0xFF132320) : const Color(0xFFF6F7F1),
-    surfaceContainerLow: dark ? const Color(0xFF1C302C) : Colors.white,
-    onSurface: dark ? const Color(0xFFEAF4EE) : const Color(0xFF172F2B),
-    onSurfaceVariant: dark ? const Color(0xFFB2C8BF) : const Color(0xFF4B625A),
-    outlineVariant: dark ? const Color(0xFF3D5750) : const Color(0xFFD3E0D8),
+    primary: const Color(0xFFC33E67),
+    onPrimary: Colors.white,
+    primaryContainer: const Color(0xFFFFE4EC),
+    onPrimaryContainer: const Color(0xFF6D2440),
+    surface: AppColors.backgroundLight,
+    surfaceContainerLow: Colors.white,
+    onSurface: const Color(0xFF33212A),
+    onSurfaceVariant: const Color(0xFF78616C),
+    outlineVariant: const Color(0xFFF0D8E1),
   );
   return ThemeData(
     useMaterial3: true,

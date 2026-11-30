@@ -424,9 +424,7 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                     if (topic['image_url'] != null &&
                         topic['image_url'].toString().isNotEmpty)
                       Image.network(
-                        topic['image_url'].toString().startsWith('http')
-                            ? topic['image_url'].toString()
-                            : '${ApiConfig.baseUrl}${topic['image_url']}',
+                        ApiConfig.mediaUrl(topic['image_url'].toString()),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
                             _buildGradientFallback(title, ''),

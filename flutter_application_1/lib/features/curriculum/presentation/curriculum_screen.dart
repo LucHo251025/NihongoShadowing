@@ -1,7 +1,46 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/app_http_client.dart'
+    as http;
+import 'package:flutter_application_1/core/utils/sample_audio_player.dart';
 import '../services/curriculum_api.dart';
 import 'study_theme.dart';
+import 'exercise_input.dart';
+import 'kana_lesson.dart';
+import 'japanese_text.dart';
+import 'speaking_practice.dart';
+import 'flashcard_pronunciation.dart';
+
+const _n5LessonTitles = <String, String>{
+  'n5-u001': '自己紹介',
+  'n5-25-u001': '自己紹介',
+  'n5-25-u002': 'ものと持ち主',
+  'n5-25-u003': '家と場所',
+  'n5-25-u004': '時間と約束',
+  'n5-25-u005': '道と乗り物',
+  'n5-25-u006': '毎日の生活',
+  'n5-25-u007': 'しないこと',
+  'n5-25-u008': 'きのうの出来事',
+  'n5-25-u009': '人とものの様子',
+  'n5-25-u010': '買い物と選び方',
+  'n5-25-u011': '家族と友だち',
+  'n5-25-u012': '好きなこととしたいこと',
+  'n5-25-u013': '誘いと予定',
+  'n5-25-u014': 'お願いと手伝い',
+  'n5-25-u015': '許可とルール',
+  'n5-25-u016': '今していることと終わったこと',
+  'n5-25-u017': '仕事の順番',
+  'n5-25-u018': '休みの日',
+  'n5-25-u019': '経験を話す',
+  'n5-25-u020': '理由を話す',
+  'n5-25-u021': '比べて選ぶ',
+  'n5-25-u022': '変化と決定',
+  'n5-25-u023': '会話のやりとり',
+  'n5-25-u024': 'だれと・何で・何回',
+  'n5-25-u025': 'N5のまとめ',
+};
 
 class CurriculumScreen extends StatelessWidget {
   final CurriculumApi api;
@@ -22,14 +61,36 @@ class _StudyLesson extends StatefulWidget {
 
 class _StudyLessonState extends State<_StudyLesson> {
   final _answer = TextEditingController();
+  final _audioPlayer = createSampleAudioPlayer();
   Map<String, dynamic> _bundle = {}, _progress = {}, _next = {};
   List<dynamic> _questions = [], _reviews = [], _mistakes = [];
+  final Map<String, String> _translatedMeanings = {};
+  final Set<String> _meaningRequests = {};
+  final Set<String> _meaningLoading = {};
   Map<String, dynamic>? _feedback, _pending;
+  Map<String, dynamic> _furiganaTexts = {};
   bool _loading = true, _busy = false, _flipped = false;
+  bool _audioPlaying = false;
+  Set<String> _markedWords = {};
+  Set<String> _markedMistakes = {};
+  List<String>? _markedRound;
+  int _reviewIndex = 0;
+  bool _reviewRevealed = false;
+  bool _reverseReview = true;
+  bool _browseVocabulary = false;
+  List<Map>? _speakingCards;
   String? _error;
   int _cardIndex = 0;
   int _questionTotal = 0;
+  int _retainedCorrect = 0;
   DateTime _questionShownAt = DateTime.now();
+
+  bool get _isKana => (_bundle['unit'] as Map?)?['lesson_kind'] == 'kana_foundation';
+  Map<String, String> get _studyStages => _isKana
+      ? const {'flashcards': 'Bảng chữ cái', 'vocab_test': 'Nhận diện chữ'}
+      : (_bundle['unit'] as Map?)?['speaking_practice'] != null
+          ? {...studyStages, 'integration': 'Hái sao và hội thoại'}
+          : studyStages;
 
   @override
   void initState() {
@@ -40,7 +101,91 @@ class _StudyLessonState extends State<_StudyLesson> {
   @override
   void dispose() {
     _answer.dispose();
+    _audioPlayer.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadVietnameseMeaning(String itemId, String word) async {
+    try {
+      final uri = Uri.parse('${ApiConfig.baseUrl}/dictionary/search')
+          .replace(queryParameters: {'q': word});
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        throw Exception('Dictionary HTTP ${response.statusCode}');
+      }
+
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final entries = data['entries'] as List? ?? const [];
+      final definitions = <String>[];
+      for (final entry in entries) {
+        for (final sense in (entry['senses'] as List? ?? const [])) {
+          for (final definition
+              in (sense['vi_definitions'] as List? ?? const [])) {
+            final text = definition.toString().trim();
+            if (text.isNotEmpty && !definitions.contains(text)) {
+              definitions.add(text);
+            }
+          }
+        }
+        if (definitions.isNotEmpty) break;
+      }
+
+      if (!mounted) return;
+      setState(() {
+        if (definitions.isNotEmpty) {
+          _translatedMeanings[itemId] = definitions.take(3).join('; ');
+        }
+        _meaningLoading.remove(itemId);
+      });
+    } catch (e) {
+      debugPrint('[Curriculum] Vietnamese meaning lookup failed: $e');
+      if (mounted) {
+        setState(() => _meaningLoading.remove(itemId));
+      }
+    }
+  }
+
+  void _requestVietnameseMeaning(String itemId, String word) {
+    if (itemId.isEmpty ||
+        word.isEmpty ||
+        _translatedMeanings.containsKey(itemId) ||
+        !_meaningRequests.add(itemId)) {
+      return;
+    }
+    _meaningLoading.add(itemId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadVietnameseMeaning(itemId, word);
+    });
+  }
+
+  Future<void> _speakWord(String word) async {
+    if (word.trim().isEmpty || _audioPlaying) return;
+    setState(() => _audioPlaying = true);
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
+        headers: {'Content-Type': 'application/json'},
+        body:
+            jsonEncode({'text': word, 'speed': 0.9, 'voice_gender': 'female'}),
+      );
+      if (response.statusCode != 200) {
+        throw Exception('TTS HTTP ${response.statusCode}');
+      }
+      if (!mounted) return;
+      await _audioPlayer.play(response.bodyBytes, onComplete: () {
+        if (mounted) setState(() => _audioPlaying = false);
+      });
+    } catch (e) {
+      debugPrint('[CurriculumTTS] $e');
+      if (mounted) {
+        setState(() => _audioPlaying = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Không phát được âm thanh. Thử lại nhé.')),
+        );
+      }
+    }
   }
 
   Future<void> _load() async {
@@ -56,25 +201,37 @@ class _StudyLessonState extends State<_StudyLesson> {
         widget.api.mistakes(),
       ]);
       final progress = Map<String, dynamic>.from(data[1]);
+      final furiganaTexts = FuriganaScope.collect(data);
       final next = Map<String, dynamic>.from(progress['next_action']);
       List<dynamic> questions = [];
       var questionTotal = 0;
+      var retainedCorrect = 0;
       if (['vocab_test', 'grammar_test', 'integration']
           .contains(next['action'])) {
         final response = await widget.api.questions(next['stage'] as String);
+        furiganaTexts.addAll(FuriganaScope.collect(response));
         final round = response['questions'] as List;
         questionTotal = round.length;
+        retainedCorrect = (response['retained_correct'] as num?)?.toInt() ?? 0;
         questions = round.where((q) => q['answered'] != true).toList();
       }
       if (!mounted) return;
       setState(() {
         _bundle = Map<String, dynamic>.from(data[0]);
+        _furiganaTexts = furiganaTexts;
         _progress = progress;
+        _markedWords = (((progress['state'] as Map?)?['flashcard_marks'] as List?) ?? [])
+            .cast<String>().toSet();
+        _markedMistakes = (((progress['state'] as Map?)?['mistake_marks'] as List?) ?? [])
+            .cast<String>().toSet();
+        _markedRound = null;
+        _speakingCards = null;
         _next = next;
         _reviews = data[2] as List;
         _mistakes = data[3] as List;
         _questions = questions;
         _questionTotal = questionTotal;
+        _retainedCorrect = retainedCorrect;
         _feedback = null;
         _pending = null;
         _loading = false;
@@ -96,6 +253,140 @@ class _StudyLessonState extends State<_StudyLesson> {
   String _message(Object e) => e is CurriculumApiException
       ? e.message
       : 'Không thể kết nối máy chủ. Kiểm tra kết nối rồi thử lại.';
+
+  Future<void> _markWord(String itemId, bool needsReview, {VoidCallback? onSaved}) async {
+    final api = widget.api;
+    if (_busy || api is! FlashcardMarkApi) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final marks = await (api as FlashcardMarkApi).setFlashcardMark(itemId, needsReview);
+      if (mounted) {
+        setState(() {
+          _markedWords = marks.toSet();
+          onSaved?.call();
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = _message(e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _markMistake(String exerciseId, bool marked) async {
+    final api = widget.api;
+    if (_busy || api is! MistakeMarkApi) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final marks = await (api as MistakeMarkApi).setMistakeMark(exerciseId, marked);
+      final mistakes = await api.mistakes();
+      if (mounted) {
+        setState(() {
+          _markedMistakes = marks.toSet();
+          _mistakes = mistakes;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = _message(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _openMarkedRound({bool browse = false}) {
+    final unit = _bundle['unit'] as Map;
+    final available = (_bundle['items'] as List).map((item) => item['item_id']).toSet();
+    final source = browse ? (unit['vocab_ids'] as List).cast<String>() : _markedWords;
+    setState(() {
+      _markedRound = source.where(available.contains).toList();
+      _browseVocabulary = browse;
+      _reverseReview = !browse;
+      _reviewIndex = 0;
+      _reviewRevealed = false;
+    });
+  }
+
+  void _openSpeaking(Map practice) {
+    final cards = (practice['cards'] as List).cast<Map>();
+    setState(() => _speakingCards = [
+      ...cards.where((card) => _markedWords.contains(card['item_id'])),
+      ...cards.where((card) => !_markedWords.contains(card['item_id'])),
+    ]);
+  }
+
+  Widget _markedPractice() {
+    final round = _markedRound!;
+    if (_reviewIndex >= round.length) {
+      return _panel([
+        const Text('Đã ôn xong lượt này'),
+        Text('Còn ${_markedWords.length} từ đánh dấu để ôn lại.'),
+        if (_markedWords.isNotEmpty) _button('Ôn lượt mới', _openMarkedRound),
+        TextButton(onPressed: () => setState(() => _markedRound = null),
+            child: const Text('Về bài học')),
+      ]);
+    }
+    final item = (_bundle['items'] as List).cast<Map>().firstWhere(
+        (entry) => entry['item_id'] == round[_reviewIndex]);
+    final source = item['source'] as Map;
+    final note = item['vocabulary_note'] as Map?;
+    final word = source['word'] as String;
+    final itemId = item['item_id'] as String;
+    final meaning = (item['translation_vi'] as String?) ?? _translatedMeanings[itemId];
+    if (meaning == null) _requestVietnameseMeaning(itemId, word);
+    final reverse = _reverseReview && meaning != null;
+    void next() {
+      _reviewIndex++;
+      _reviewRevealed = false;
+    }
+    return _panel([
+      Text('${_browseVocabulary ? 'Xem lại thẻ từ' : 'Ôn thẻ đã đánh dấu'} · ${_reviewIndex + 1}/${round.length}'),
+      Material(color: Colors.transparent, child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Nhìn nghĩa, tự nói từ'),
+        value: _reverseReview,
+        onChanged: _busy || _audioPlaying ? null : (value) => setState(() {
+          _reverseReview = value;
+          _reviewRevealed = false;
+        }),
+      )),
+      _callout(reverse ? meaning : word, style: Theme.of(context).textTheme.headlineSmall),
+      if (!reverse || _reviewRevealed)
+        TextButton.icon(
+          onPressed: _audioPlaying ? null : () => _speakWord(word),
+          icon: const Icon(Icons.volume_up_outlined), label: const Text('Nghe từ')),
+      if (!reverse || _reviewRevealed)
+        _pronunciationButton(word, source['reading']?.toString() ?? '',
+            meaning: meaning, example: note?['example'] as Map?),
+      if (_reviewRevealed) ...[
+        if (reverse) _callout(word, style: Theme.of(context).textTheme.headlineSmall)
+        else Text(meaning ?? 'Chưa có nghĩa tiếng Việt cho từ này.'),
+        if (note != null) _vocabularyContext(note),
+        _button('Đã nhớ', _audioPlaying ? null : () => _markWord(itemId, false, onSaved: next)),
+        TextButton(
+          onPressed: _busy || _audioPlaying ? null : () {
+            if (_browseVocabulary) {
+              _markWord(itemId, true, onSaved: next);
+            } else {
+              setState(next);
+            }
+          },
+          child: Text(_browseVocabulary ? 'Chưa nhớ · đánh dấu' : 'Chưa nhớ · giữ để ôn lại')),
+      ] else
+        _button('Lật thẻ', () => setState(() => _reviewRevealed = true)),
+      TextButton(onPressed: _busy ? null : () => setState(() => _markedRound = null),
+          child: const Text('Về bài học')),
+    ]);
+  }
 
   Future<void> _act(Future<void> Function() action) async {
     if (_busy) return;
@@ -119,6 +410,17 @@ class _StudyLessonState extends State<_StudyLesson> {
     }
   }
 
+  Widget _pronunciationButton(String word, String reading,
+      {String? meaning, Map? example}) => TextButton.icon(
+        onPressed: _audioPlaying || _busy || word.isEmpty
+            ? null
+            : () => showFlashcardPronunciation(context, word: word, reading: reading,
+                meaning: meaning, example: example?['ja']?.toString(),
+                exampleMeaning: example?['vi']?.toString()),
+        icon: const Icon(Icons.mic_none),
+        label: const Text('Thu âm phát âm'),
+      );
+
   Map<String, dynamic>? get _question {
     if (_next['action'] == 'review_due') {
       final due = _reviews.where((r) => r['due'] == true).toList();
@@ -135,7 +437,7 @@ class _StudyLessonState extends State<_StudyLesson> {
     final question = _question;
     if (_busy ||
         question == null ||
-        (_pending == null && _answer.text.trim().isEmpty)) {
+        (_pending == null && !ExerciseInput.ready(question, _answer.text))) {
       return;
     }
     _pending ??= {
@@ -158,6 +460,11 @@ class _StudyLessonState extends State<_StudyLesson> {
     try {
       final feedback = await widget.api
           .submit(_pending!, review: _next['action'] == 'review_due');
+      if (feedback['feedback_deferred'] == true && feedback['round_complete'] != true) {
+        _pending = null;
+        if (mounted) await _load();
+        return;
+      }
       if (mounted) {
         setState(() {
           _feedback = feedback;
@@ -175,7 +482,84 @@ class _StudyLessonState extends State<_StudyLesson> {
     }
   }
 
-  Widget _button(String label, VoidCallback action) => Padding(
+  Widget _vocabularyContext(Map note) {
+    final example = note['example'] as Map?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        JapaneseText('Cách dùng: ${note['usage_vi']}'),
+        if (example != null) ...[
+          const SizedBox(height: 8),
+          JapaneseText('Ví dụ: ${example['ja']}'),
+          Text('${example['vi']}'),
+          if (example['ja'] case final String sentence)
+            TextButton(
+              onPressed: _audioPlaying ? null : () => _speakWord(sentence),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              ),
+              child: const Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Icon(Icons.volume_up_outlined, size: 18),
+                  Text('Nghe ví dụ', textAlign: TextAlign.center),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _vocabularyDetails(Map note) => _calloutWidget(Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          JapaneseText('${note['word']} · ${note['meaning_vi']}',
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Text('Cách đọc: ${note['reading']} · ${note['romaji']}'),
+          const SizedBox(height: 8),
+          _vocabularyContext(note),
+        ],
+      ));
+
+  Widget _calloutWidget(Widget child) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: child,
+      );
+
+  Widget _answerFeedback(String label, String answer, {required bool correct}) {
+    final accent = correct ? const Color(0xFF18794E) : const Color(0xFFB42332);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: correct ? const Color(0xFFE8F6ED) : const Color(0xFFFFEBEE),
+        border: Border.all(color: accent, width: 2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(correct ? Icons.check_circle : Icons.cancel, color: accent),
+          const SizedBox(width: 10),
+          Expanded(child: JapaneseText('$label: $answer',
+              style: Theme.of(context).textTheme.titleMedium)),
+        ],
+      ),
+    );
+  }
+
+  Widget _button(String label, VoidCallback? action) => Padding(
         padding: const EdgeInsets.only(top: 16),
         child: FilledButton(
             onPressed: _busy ? null : action,
@@ -216,6 +600,17 @@ class _StudyLessonState extends State<_StudyLesson> {
     }
     final item = items[_cardIndex] as Map;
     final source = item['source'] as Map;
+    final vocabularyNote = item['vocabulary_note'] as Map?;
+    final itemId = item['item_id']?.toString() ?? '';
+    final authoredMeaning = (item['translation_vi'] as String?)?.trim();
+    final vietnameseMeaning =
+        authoredMeaning != null && authoredMeaning.isNotEmpty
+            ? authoredMeaning
+            : _translatedMeanings[itemId];
+    if (vocab && vietnameseMeaning == null) {
+      _requestVietnameseMeaning(itemId, source['word']?.toString() ?? '');
+    }
+    final lesson = item['lesson'] as Map?;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final last = _cardIndex + 1 == items.length;
@@ -242,83 +637,154 @@ class _StudyLessonState extends State<_StudyLesson> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: colors.outlineVariant),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: Stack(
             children: [
-              Text(
-                _flipped ? 'CÁCH ĐỌC VÀ NGHĨA' : 'TỪ TIẾNG NHẬT',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: _flipped
-                      ? colors.onPrimaryContainer
-                      : colors.onSurfaceVariant,
-                  letterSpacing: 1.3,
+              Padding(
+                padding: const EdgeInsets.only(top: 44),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _flipped ? 'CÁCH ĐỌC VÀ NGHĨA' : 'TỪ TIẾNG NHẬT',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: _flipped
+                            ? colors.onPrimaryContainer
+                            : colors.onSurfaceVariant,
+                        letterSpacing: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    JapaneseText('${source['word']}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 54,
+                          height: 1.18,
+                          fontWeight: FontWeight.w700,
+                          color: _flipped
+                              ? colors.onPrimaryContainer
+                              : colors.onSurface,
+                        )),
+                    const SizedBox(height: 12),
+                    if (_flipped) ...[
+                      Text('${source['reading']}',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge
+                              ?.copyWith(color: colors.onPrimaryContainer)),
+                      if (vocabularyNote?['romaji'] ?? source['romaji'] case final String romaji)
+                        Text('Phiên âm: $romaji',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 6),
+                      Text(
+                        vietnameseMeaning != null
+                            ? 'Nghĩa tiếng Việt: $vietnameseMeaning'
+                            : _meaningLoading.contains(itemId)
+                                ? 'Đang tải nghĩa tiếng Việt...'
+                                : 'Chưa có nghĩa tiếng Việt',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge
+                            ?.copyWith(color: colors.onPrimaryContainer),
+                      ),
+                      if (vietnameseMeaning == null &&
+                          !_meaningLoading.contains(itemId))
+                        TextButton(
+                          onPressed: () {
+                            _meaningRequests.remove(itemId);
+                            _requestVietnameseMeaning(
+                                itemId, source['word']?.toString() ?? '');
+                          },
+                          child: const Text('Thử tải lại nghĩa'),
+                        ),
+                      if (item['reading_note_vi'] case final String note)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: JapaneseText(note,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(color: colors.onPrimaryContainer)),
+                        ),
+                      if (vocabularyNote != null) ...[
+                        const SizedBox(height: 12),
+                        _vocabularyContext(vocabularyNote),
+                      ],
+                    ] else
+                      Text('Thử nhớ nghĩa và cách dùng trước khi lật thẻ.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: colors.onSurfaceVariant)),
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Text('${source['word']}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 54,
-                    height: 1.18,
-                    fontWeight: FontWeight.w700,
-                    color:
-                        _flipped ? colors.onPrimaryContainer : colors.onSurface,
-                  )),
-              const SizedBox(height: 12),
-              if (_flipped) ...[
-                Text('${source['reading']}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(color: colors.onPrimaryContainer)),
-                const SizedBox(height: 6),
-                Text('${item['translation_vi']}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge
-                        ?.copyWith(color: colors.onPrimaryContainer)),
-                if (item['reading_note_vi'] case final String note)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Text(note,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: colors.onPrimaryContainer)),
-                  ),
-              ] else
-                Text('Thử nhớ cách đọc và nghĩa trước khi lật thẻ.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: colors.onSurfaceVariant)),
+              Positioned(
+                top: 0,
+                right: 0,
+                child: FilledButton.tonalIcon(
+                  onPressed: _audioPlaying
+                      ? null
+                      : () => _speakWord(source['word']?.toString() ?? ''),
+                  icon: Icon(_audioPlaying
+                      ? Icons.volume_up_rounded
+                      : Icons.volume_up_outlined),
+                  label: Text(_audioPlaying ? 'Đang đọc' : 'Nghe'),
+                ),
+              ),
             ],
           ),
         )
       else ...[
-        Text('${source['pattern']}',
+        JapaneseText('${source['pattern']}',
             style: theme.textTheme.headlineLarge
                 ?.copyWith(color: colors.primary, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
-        Text('${item['explanation_vi']}', style: theme.textTheme.bodyLarge),
+        Text('${lesson?['meaning_vi'] ?? item['explanation_vi']}',
+            style: theme.textTheme.bodyLarge),
         const SizedBox(height: 16),
-        _callout('Cấu trúc: ${source['formation']}'),
-        ...((source['examples'] as List?) ?? [])
+        _callout('Cấu trúc: ${lesson?['formation_vi'] ?? source['formation']}'),
+        if (lesson?['tip_vi'] != null) ...[
+          const SizedBox(height: 12),
+          _callout('Ghi nhớ\n${lesson!['tip_vi']}'),
+        ],
+        ...((lesson?['examples'] as List?) ??
+                (source['examples'] as List?) ??
+                [])
             .take(2)
             .map((example) => Padding(
                   padding: const EdgeInsets.only(top: 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${example['ja']}',
+                      JapaneseText('${example['ja']}',
                           style: theme.textTheme.titleMedium),
+                      if (example['reading'] != null && unit['level'] != 'N3')
+                        Text(example['reading'] as String,
+                            style: theme.textTheme.bodyMedium
+                                ?.copyWith(color: colors.primary)),
                       Text('${example['vi'] ?? example['en'] ?? ''}',
                           style: theme.textTheme.bodyMedium),
+                      if (example['ja'] case final String sentence)
+                        TextButton.icon(onPressed: _audioPlaying ? null : () => _speakWord(sentence),
+                            icon: const Icon(Icons.volume_up_outlined), label: const Text('Nghe ví dụ')),
                     ],
                   ),
                 )),
+      ],
+      if (last &&
+          (!vocab || _flipped) &&
+          unit['supporting_notes_vi'] is List) ...[
+        const SizedBox(height: 16),
+        Text('Cách nói dùng trong bài', style: theme.textTheme.titleSmall),
+        for (final note in unit['supporting_notes_vi'] as List)
+          Padding(
+              padding: const EdgeInsets.only(top: 6), child: Text('• $note')),
       ],
       if (vocab && last && _flipped && needsKana) ...[
         const SizedBox(height: 12),
         const Text(
             'Xác nhận bạn đọc được hiragana và katakana để sang bài kiểm tra.'),
       ],
+      if (vocab)
+        _pronunciationButton(source['word']?.toString() ?? '', source['reading']?.toString() ?? '',
+            meaning: vietnameseMeaning, example: vocabularyNote?['example'] as Map?),
       if (vocab && !_flipped)
         _button('Lật thẻ', () => setState(() => _flipped = true))
       else
@@ -341,6 +807,16 @@ class _StudyLessonState extends State<_StudyLesson> {
             });
           }
         }),
+      if (vocab && _flipped && widget.api is FlashcardMarkApi)
+        Wrap(spacing: 12, children: [
+          TextButton.icon(
+            onPressed: _busy || _markedWords.contains(itemId) ? null : () => _markWord(itemId, true),
+            icon: Icon(_markedWords.contains(itemId) ? Icons.bookmark : Icons.bookmark_border),
+            label: Text(_markedWords.contains(itemId) ? 'Đã đánh dấu' : 'Chưa nhớ')),
+          TextButton.icon(
+            onPressed: _busy || !_markedWords.contains(itemId) ? null : () => _markWord(itemId, false),
+            icon: const Icon(Icons.check), label: const Text('Đã nhớ')),
+        ]),
       if (_cardIndex > 0)
         TextButton.icon(
           onPressed: _busy
@@ -355,7 +831,7 @@ class _StudyLessonState extends State<_StudyLesson> {
     ]);
   }
 
-  Widget _callout(String text) {
+  Widget _callout(String text, {TextStyle? style}) {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(14),
@@ -364,7 +840,7 @@ class _StudyLessonState extends State<_StudyLesson> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: colors.outlineVariant),
       ),
-      child: Text(text),
+      child: JapaneseText(text, style: style),
     );
   }
 
@@ -372,6 +848,7 @@ class _StudyLessonState extends State<_StudyLesson> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final question = _question;
+    final instantVocabulary = !_isKana && _next['action'] == 'vocab_test';
     if (question == null) {
       return _panel(
           [const Text('Đang đồng bộ câu hỏi.'), _button('Tải lại', _load)]);
@@ -379,6 +856,8 @@ class _StudyLessonState extends State<_StudyLesson> {
     if (_feedback != null) {
       final score = _feedback!['stage_result'] as Map?;
       final correct = _feedback!['correct'] == true;
+      final hasVocabularySummary = instantVocabulary && _feedback!['round_results'] is List;
+      final notes = (_feedback!['vocabulary_notes'] as List? ?? []);
       return _panel([
         Icon(
             correct
@@ -390,13 +869,54 @@ class _StudyLessonState extends State<_StudyLesson> {
         Text(correct ? 'Chính xác' : 'Cùng xem lại',
             textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 16),
-        _callout(
-            'Đáp án: ${(_feedback!['accepted_answers'] as List).join(' / ')}'),
+        if (instantVocabulary) ...[
+          JapaneseText('${question['sentence_ja'] ?? question['prompt']}'),
+          const SizedBox(height: 8),
+        ],
+        if (!correct)
+          if (_feedback!['answer_display'] case final String selected)
+            _answerFeedback('Bạn đã chọn', selected, correct: false),
+        _answerFeedback('Đáp án đúng',
+            (_feedback!['accepted_answers'] as List).join(' / '), correct: true),
+        if (_feedback!['star_answer'] != null) ...[
+          const SizedBox(height: 8),
+          _callout('Mảnh ở ô ★: ${_feedback!['star_answer']}'),
+        ],
         const SizedBox(height: 12),
-        Text('${_feedback!['explanation_vi']}'),
+        if (instantVocabulary)
+          ..._vocabularyExplanation(_feedback!)
+        else if (_feedback!['explanation_vi'] case final String explanation)
+          JapaneseText(explanation),
+        if (instantVocabulary) ...[
+          if (question['translation_vi'] case final String translation)
+            Text(translation),
+          if (notes.isEmpty)
+            _callout(question['sentence_ja'] != null
+                ? 'Đọc cả câu và xem các từ đứng cạnh chỗ trống để chọn nghĩa phù hợp.'
+                : 'Nhớ cả cách đọc và nghĩa của từ, rồi thử tự gọi lại từ trước khi xem đáp án.'),
+          if (!correct && widget.api is MistakeMarkApi)
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _markMistake(
+                  question['exercise_id'].toString(),
+                  !_markedMistakes.contains(question['exercise_id'])),
+              icon: Icon(_markedMistakes.contains(question['exercise_id'])
+                  ? Icons.bookmark : Icons.bookmark_add_outlined),
+              label: Text(_markedMistakes.contains(question['exercise_id'])
+                  ? 'Đã lưu lỗi để xem lại' : 'Đánh dấu lỗi để xem lại'),
+            ),
+        ],
+        for (final note in notes) ...[
+          const SizedBox(height: 12),
+          _vocabularyDetails(note as Map),
+        ],
         if (score != null)
           Text('Đã trả lời ${score['answered']}/${score['total']} câu.'),
-        _button('Tiếp tục', _load),
+        if (hasVocabularySummary)
+          _button('Xem kết quả lượt này', () => setState(() {
+            _feedback = {..._feedback!}..remove('correct');
+          }))
+        else
+          _button(instantVocabulary && _questions.length > 1 ? 'Câu tiếp theo' : 'Tiếp tục', _load),
       ]);
     }
     return _panel([
@@ -405,25 +925,110 @@ class _StudyLessonState extends State<_StudyLesson> {
               ? 'Ôn tập đến hạn'
               : 'Câu ${_questionTotal - _questions.length + 1}/$_questionTotal · Lượt ${_next['round'] ?? 1}',
           style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
+      if (_retainedCorrect > 0) ...[
+        const SizedBox(height: 10),
+        _callout(
+            'Đã giữ kết quả $_retainedCorrect câu đúng. Lượt này chỉ làm các câu còn sai.'),
+      ],
+      if (_next['action'] == 'vocab_test') ...[
+        const SizedBox(height: 10),
+        Text(_isKana
+            ? 'Đáp án và kết quả sẽ hiển thị sau khi bạn nộp câu cuối.'
+            : 'Kiểm tra từng câu để xem đáp án và cách dùng từ ngay.'),
+      ],
       const SizedBox(height: 16),
-      Text('${question['prompt']}', style: const TextStyle(fontSize: 22)),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF2F6),
+          border: Border.all(color: const Color(0xFFE9A9BE), width: 1.5),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('CÂU HỎI', style: theme.textTheme.labelLarge?.copyWith(
+              color: colors.primary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            )),
+            const SizedBox(height: 10),
+            JapaneseText('${question['prompt']}', style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: 28,
+              color: colors.onSurface,
+              fontWeight: FontWeight.w700,
+              height: 1.35,
+            )),
+            if (question['sentence_ja'] case final String sentence) ...[
+              const SizedBox(height: 20),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x140D1220), blurRadius: 12, offset: Offset(0, 4)),
+                  ],
+                ),
+                child: JapaneseText(sentence,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    height: 1.6,
+                    color: Color(0xFF271B22),
+                  )),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (question['translation_vi'] != null && _next['action'] != 'vocab_test') ...[
+        const SizedBox(height: 10),
+        Text(question['translation_vi'] as String,
+            style: theme.textTheme.bodyLarge
+                ?.copyWith(color: colors.onSurfaceVariant)),
+      ],
       const SizedBox(height: 16),
-      TextField(
-          controller: _answer,
-          enabled: !_busy && _pending == null,
-          decoration: const InputDecoration(
-              labelText: 'Câu trả lời của bạn',
-              border: OutlineInputBorder(),
-              hintText: 'Nhập đáp án',
-              alignLabelWithHint: true),
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _submit()),
-      _button(_pending == null ? 'Kiểm tra đáp án' : 'Gửi lại câu trả lời',
-          _submit),
+      ExerciseInput(
+        question: question,
+        controller: _answer,
+        enabled: !_busy && _pending == null,
+        onChanged: (value) {
+          if (_answer.text != value) _answer.text = value;
+          setState(() {});
+        },
+        onSubmit: _submit,
+      ),
+      _button(
+          _pending != null ? 'Gửi lại câu trả lời'
+              : _isKana && _next['action'] == 'vocab_test'
+                  ? (_questions.length == 1 ? 'Nộp bài' : 'Câu tiếp theo')
+                  : 'Kiểm tra đáp án',
+          _pending != null || ExerciseInput.ready(question, _answer.text)
+              ? _submit
+              : null),
     ]);
   }
 
   Widget _stage() {
+    if (_markedRound != null) return _markedPractice();
+    if (_speakingCards case final List<Map> cards) {
+      final practice = (_bundle['unit'] as Map)['speaking_practice'] as Map;
+      return _panel([SpeakingPractice(cards: cards, objective: practice['objective_vi'] as String,
+          onSpeak: _speakWord, audioPlaying: _audioPlaying,
+          onClose: () => setState(() => _speakingCards = null))]);
+    }
+    if (_feedback?['round_complete'] == true &&
+        _feedback?['round_results'] is List && !_feedback!.containsKey('correct')) {
+      return _vocabularyResults(_feedback!);
+    }
+    if (_isKana && _next['action'] == 'flashcards') {
+      return KanaLesson(unit: _bundle['unit'] as Map, busy: _busy,
+        onSpeak: _speakWord,
+        onComplete: () => _act(() => widget.api.acknowledge('flashcards')));
+    }
     switch (_next['action']) {
       case 'complete_prerequisites':
       case 'flashcards':
@@ -438,54 +1043,150 @@ class _StudyLessonState extends State<_StudyLesson> {
       case 'remediate':
         final stage = _next['stage'] as String;
         final state = (_progress['state'] as Map)[stage] as Map;
-        final score = ((state['first_attempt_accuracy'] as num) * 100).round();
+        final score = (((state['round_accuracy'] ??
+                    state['first_attempt_accuracy']) as num) *
+                100)
+            .round();
         return _panel([
           Text('Kết quả: $score% • Cần đạt 80%',
               style: const TextStyle(fontSize: 22)),
           const Text(
-              'Xem lại kiến thức bên dưới rồi làm một lượt mới. Lịch sử câu trả lời của bạn đã được lưu.'),
+              'Xem lại các mục dưới đây rồi sửa những câu còn sai. Các câu đã đúng được giữ kết quả.'),
           ...(_bundle['items'] as List)
               .where((i) =>
                   (_next['incorrect_item_ids'] as List).contains(i['item_id']))
               .map((i) => ListTile(
                   title:
-                      Text('${i['source']['word'] ?? i['source']['pattern']}'),
+                      JapaneseText('${i['source']['word'] ?? i['source']['pattern']}'),
                   subtitle:
                       Text('${i['translation_vi'] ?? i['explanation_vi']}'))),
-          _button('Làm lại bài kiểm tra',
-              () => _act(() => widget.api.retry(stage))),
+          _button(
+              'Làm lại các câu sai', () => _act(() => widget.api.retry(stage))),
         ]);
       case 'shadowing_handoff':
-        final shadowing = (_bundle['unit'] as Map)['shadowing'] as Map;
-        return _panel([
-          const Text('Shadowing • Hội thoại giới thiệu',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          _callout('Đọc thành tiếng theo từng vai. Audio chưa sẵn sàng.'),
-          ...(shadowing['script'] as List).map((line) => Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: _callout(
-                  'Vai ${line['speaker']}\n${line['ja']}\n${line['reading']}\n${line['vi']}'))),
-          _button('Hoàn tất buổi học với kịch bản',
-              () => _act(() => widget.api.acknowledge('shadowing_handoff'))),
-        ]);
       case 'session_complete':
-        return _panel([
-          Icon(Icons.task_alt,
-              color: Theme.of(context).colorScheme.primary, size: 56),
-          const Text('Đã hoàn tất buổi học',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          const Text(
-              'Từ và ngữ pháp đã được lên lịch ôn. Quay lại để kiểm tra khả năng ghi nhớ sau vài ngày.'),
-          _button('Cập nhật lịch ôn', _load),
-        ]);
+        return _summary();
       default:
         return _panel([
           const Text('Chưa xác định được bước học.'),
           _button('Tải lại', _load)
         ]);
     }
+  }
+
+  List<Widget> _vocabularyExplanation(Map feedback) {
+    final reason = feedback['vocabulary_reason_vi'] ?? feedback['explanation_vi'];
+    final sentence = feedback['completed_sentence_ja'];
+    final colors = Theme.of(context).colorScheme;
+    return [
+      if (reason is String && reason.trim().isNotEmpty) ...[
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.tertiaryContainer,
+            border: Border.all(color: colors.tertiary, width: 2),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(Icons.lightbulb, color: colors.tertiary),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Vì sao chọn đáp án này?',
+                    style: Theme.of(context).textTheme.titleMedium)),
+              ]),
+              const SizedBox(height: 8),
+              JapaneseText(reason),
+            ],
+          ),
+        ),
+      ],
+      if (sentence is String && sentence.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        _callout('Câu hoàn chỉnh: $sentence'),
+      ],
+    ];
+  }
+
+  Widget _vocabularyResults(Map result) {
+    final score = result['stage_result'] as Map;
+    final rows = result['round_results'] as List;
+    final correct = rows.where((r) => r['correct'] == true).length;
+    return _panel([
+      Text(_isKana ? 'Kết quả nhận diện chữ' : 'Kết quả trắc nghiệm từ vựng', style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 12),
+      Text('Đúng $correct/${rows.length} câu · ${((score['round_accuracy'] as num? ?? 0) * 100).round()}%'),
+      if ((score['retained_correct'] as num? ?? 0) > 0)
+        Text('Đã giữ kết quả ${score['retained_correct']} câu đúng từ lượt trước.'),
+      const SizedBox(height: 12),
+      const Text('Xem đáp án và giải thích từng câu bên dưới.'),
+      for (var i = 0; i < rows.length; i++)
+        Material(
+          color: Colors.transparent,
+          child: ExpansionTile(
+          title: Text('Câu ${i + 1} · ${rows[i]['correct'] == true ? 'Đúng' : 'Chưa đúng'}'),
+          childrenPadding: const EdgeInsets.all(12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            JapaneseText('${rows[i]['question']?['sentence_ja'] ?? rows[i]['question']?['prompt'] ?? ''}'),
+            JapaneseText('Bạn chọn: ${rows[i]['answer_display'] ?? rows[i]['answer']}'),
+            JapaneseText('Đáp án: ${(rows[i]['accepted_answers'] as List? ?? []).join(' / ')}'),
+            const SizedBox(height: 8),
+            if (_isKana)
+              JapaneseText('${rows[i]['explanation_vi'] ?? ''}')
+            else
+              ..._vocabularyExplanation(rows[i] as Map),
+            for (final note in rows[i]['vocabulary_notes'] as List? ?? []) ...[
+              const SizedBox(height: 8),
+              _vocabularyDetails(note as Map),
+            ],
+          ],
+          ),
+        ),
+      _button('Tiếp tục', _load),
+    ]);
+  }
+
+  Widget _summary() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final state = _progress['state'] as Map? ?? {};
+    return _panel([
+      Icon(Icons.task_alt, color: colors.primary, size: 56),
+      const Text('Đã hoàn tất buổi học',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 16),
+      Text('Kết quả bài học', style: theme.textTheme.titleMedium),
+      for (final stage in _studyStages.keys.where((s) => s != 'flashcards' && s != 'grammar_lesson'))
+        Builder(builder: (context) {
+          final result = state[stage] as Map? ?? {};
+          final accuracy = result['mastery_accuracy'] ??
+              result['round_accuracy'] ??
+              result['first_attempt_accuracy'];
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(_studyStages[stage]!),
+            subtitle: accuracy is num && result['first_attempt_accuracy'] is num
+                ? Text(
+                    'Lần đầu: ${((result['first_attempt_accuracy'] as num) * 100).round()}%')
+                : null,
+            trailing: Text(accuracy is num
+                ? '${(accuracy * 100).round()}%'
+                : _completed(stage)
+                    ? 'Đạt'
+                    : 'Chưa có kết quả'),
+          );
+        }),
+      const SizedBox(height: 8),
+      Text(_isKana ? 'Các hàng chữ đã được lên lịch ôn. Bạn có thể bắt đầu Unit 01.' : 'Từ và ngữ pháp đã được lên lịch ôn.'),
+      const SizedBox(height: 8),
+      if (!_isKana) const Text(
+          'Shadowing sẽ được bổ sung sau và không ảnh hưởng đến kết quả bài học.'),
+      _button('Quay về lộ trình học', () => Navigator.of(context).pop()),
+    ]);
   }
 
   bool _completed(String stage) =>
@@ -503,7 +1204,12 @@ class _StudyLessonState extends State<_StudyLesson> {
           style: theme.textTheme.titleMedium
               ?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 12),
-      for (final (index, entry) in studyStages.entries.indexed)
+      if (_progress['vocab_test_results'] is Map && _next['action'] != 'vocab_test')
+        TextButton(
+          onPressed: () => setState(() => _feedback = Map<String, dynamic>.from(_progress['vocab_test_results'])),
+          child: Text(_isKana ? 'Xem kết quả nhận diện chữ' : 'Xem kết quả trắc nghiệm từ vựng'),
+        ),
+      for (final (index, entry) in _studyStages.entries.indexed)
         Container(
           margin: const EdgeInsets.only(bottom: 4),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -545,47 +1251,62 @@ class _StudyLessonState extends State<_StudyLesson> {
             ],
           ),
         ),
+      if (!_isKana) ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+        leading:
+            Icon(Icons.lock_outline_rounded, color: colors.onSurfaceVariant),
+        title: const Text('Shadowing'),
+        subtitle: const Text('Sắp ra mắt'),
+        textColor: colors.onSurfaceVariant,
+      ),
     ]);
   }
 
   Widget _lessonHeader(Map unit) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final number = unit['sequence'] ??
+        int.tryParse('${unit['unit_id']}'.split('-u').last) ??
+        1;
     final active = _activeStage;
-    final index = studyStages.keys.toList().indexOf(active ?? '');
+    final index = _studyStages.keys.toList().indexOf(active ?? '');
     final stageLabel = switch (_next['action']) {
       'review_due' => 'Ôn tập đến hạn',
-      'session_complete' => 'Đã hoàn thành',
-      _ => studyStages[active] ?? 'Bài học',
+      'session_complete' || 'shadowing_handoff' => 'Đã hoàn thành',
+      _ => _studyStages[active] ?? 'Bài học',
     };
+    final authoredTitle = unit['title_ja']?.toString().trim();
+    final title = _isKana
+        ? 'ひらがな・カタカナ'
+        : authoredTitle != null && authoredTitle.isNotEmpty
+            ? authoredTitle
+            : _n5LessonTitles[unit['unit_id']] ??
+                unit['title_vi']?.toString() ?? '日本語のレッスン';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${unit['level'] ?? 'N5'}  /  UNIT 01',
+        Text(
+            _isKana ? 'N5 · 文字' : '${unit['level'] ?? 'N5'} · ${number.toString().padLeft(2, '0')}',
             style: theme.textTheme.labelLarge?.copyWith(
               color: colors.primary,
-              letterSpacing: 1.6,
+              letterSpacing: 1.2,
               fontWeight: FontWeight.w800,
             )),
-        const SizedBox(height: 8),
-        Text('${unit['title_vi'] ?? 'Giới thiệu bản thân'}',
+        const SizedBox(height: 6),
+        JapaneseText(title,
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              height: 1.15,
+              height: 1.25,
             )),
-        const SizedBox(height: 8),
-        Text('${unit['objective_vi'] ?? ''}',
-            style: theme.textTheme.bodyLarge
-                ?.copyWith(color: colors.onSurfaceVariant)),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Text(
             index < 0
                 ? stageLabel
-                : 'Bước ${index + 1}/${studyStages.length} · $stageLabel',
+                : 'Bước ${index + 1}/${_studyStages.length} · $stageLabel',
             style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
         const SizedBox(height: 8),
         Row(children: [
-          for (final stage in studyStages.keys)
+          for (final stage in _studyStages.keys)
             Expanded(
                 child: Container(
               height: 5,
@@ -609,6 +1330,10 @@ class _StudyLessonState extends State<_StudyLesson> {
       for (final item in _bundle['items'] as List) item['item_id']: item
     };
     final dueCount = _reviews.where((review) => review['due'] == true).length;
+    final orderedMistakes = [
+      ..._mistakes.where((mistake) => mistake['marked'] == true),
+      ..._mistakes.where((mistake) => mistake['marked'] != true),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -636,7 +1361,7 @@ class _StudyLessonState extends State<_StudyLesson> {
                     final due =
                         DateTime.tryParse('${review['due_at']}')?.toLocal();
                     return ListTile(
-                      title: Text(
+                      title: JapaneseText(
                           '${item?['word'] ?? item?['pattern'] ?? review['item_id']}'),
                       subtitle: Text(review['due'] == true
                           ? 'Đến hạn ôn'
@@ -651,15 +1376,45 @@ class _StudyLessonState extends State<_StudyLesson> {
             ExpansionTile(
               leading: const Icon(Icons.fact_check_outlined),
               title: Text('Lịch sử lỗi · ${_mistakes.length}'),
+              subtitle: _markedMistakes.isEmpty
+                  ? null
+                  : Text('${_markedMistakes.length} câu đã đánh dấu để xem lại'),
               children: [
                 if (_mistakes.isEmpty)
                   const ListTile(subtitle: Text('Chưa có lỗi cần xem lại.')),
-                for (final mistake in _mistakes)
-                  ListTile(
-                    title:
-                        Text('${mistake['prompt'] ?? 'Câu trả lời của bạn'}'),
-                    subtitle: Text(
-                        '${mistake['answer']}\n${mistake['explanation_vi'] ?? ''}'),
+                for (final mistake in orderedMistakes)
+                  ExpansionTile(
+                    key: ValueKey('mistake-${mistake['exercise_id']}-${mistake['timestamp']}'),
+                    leading: Icon(mistake['marked'] == true
+                        ? Icons.bookmark : Icons.error_outline,
+                        color: mistake['marked'] == true ? colors.primary : colors.error),
+                    title: JapaneseText('${mistake['sentence_ja'] ?? mistake['prompt'] ?? 'Câu trả lời của bạn'}'),
+                    subtitle: Text(mistake['marked'] == true
+                        ? 'Đã đánh dấu để xem lại' : 'Chạm để xem cách sửa'),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _answerFeedback('Bạn đã chọn',
+                          '${mistake['answer_display'] ?? mistake['answer']}',
+                          correct: false),
+                      if (mistake['accepted_answers'] is List)
+                        _answerFeedback('Đáp án đúng',
+                            (mistake['accepted_answers'] as List).join(' / '),
+                            correct: true),
+                      const SizedBox(height: 12),
+                      ..._vocabularyExplanation(mistake as Map),
+                      if (widget.api is MistakeMarkApi)
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : () => _markMistake(
+                              mistake['exercise_id'].toString(),
+                              !_markedMistakes.contains(mistake['exercise_id'])),
+                          icon: Icon(_markedMistakes.contains(mistake['exercise_id'])
+                              ? Icons.bookmark_remove_outlined
+                              : Icons.bookmark_add_outlined),
+                          label: Text(_markedMistakes.contains(mistake['exercise_id'])
+                              ? 'Bỏ đánh dấu' : 'Đánh dấu để xem lại'),
+                        ),
+                    ],
                   ),
               ],
             ),
@@ -680,7 +1435,8 @@ class _StudyLessonState extends State<_StudyLesson> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final unit = _bundle['unit'] as Map?;
-    return Scaffold(
+    final practice = unit?['speaking_practice'] as Map?;
+    return FuriganaScope(texts: {..._furiganaTexts, ...FuriganaScope.collect(_feedback)}, child: Scaffold(
       appBar: AppBar(title: const Text('Bài học'), actions: [
         IconButton(
           onPressed: _loading || _busy || _pending != null ? null : _load,
@@ -713,6 +1469,25 @@ class _StudyLessonState extends State<_StudyLesson> {
                           ],
                           if (unit != null) ...[
                             _lessonHeader(unit),
+                            if (_markedRound == null && _speakingCards == null)
+                              Wrap(spacing: 8, children: [
+                                if (!_isKana && _completed('flashcards') && widget.api is FlashcardMarkApi)
+                                  OutlinedButton.icon(
+                                    onPressed: _busy || _pending != null ? null : () => _openMarkedRound(browse: true),
+                                    icon: const Icon(Icons.style_outlined),
+                                    label: const Text('Xem lại thẻ từ')),
+                                if (_markedWords.isNotEmpty)
+                                  OutlinedButton.icon(
+                                    onPressed: _busy || _pending != null ? null : _openMarkedRound,
+                                    icon: const Icon(Icons.bookmarks_outlined),
+                                    label: Text('Ôn từ đã đánh dấu (${_markedWords.length})')),
+                                if (_completed('grammar_lesson') && practice != null &&
+                                    (practice['cards'] as List).isNotEmpty)
+                                  OutlinedButton.icon(
+                                    onPressed: _busy || _pending != null ? null : () => _openSpeaking(practice),
+                                    icon: const Icon(Icons.record_voice_over_outlined),
+                                    label: const Text('Luyện nghe–đáp')),
+                              ]),
                             const SizedBox(height: 22),
                             if (wide)
                               Row(
@@ -739,6 +1514,6 @@ class _StudyLessonState extends State<_StudyLesson> {
                 ],
               );
             }),
-    );
+    ));
   }
 }

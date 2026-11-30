@@ -10,9 +10,13 @@ class MapStop {
     required this.icon,
     required this.status,
     this.onTap,
+    this.subtitle,
+    this.milestoneLabel,
   });
 
   final String title;
+  final String? subtitle;
+  final String? milestoneLabel;
   final IconData icon;
   final LessonStatus status;
   final VoidCallback? onTap;
@@ -32,7 +36,7 @@ class LearningMap extends StatelessWidget {
       final wide = width >= 590;
       final extraHeight =
           math.max(0.0, MediaQuery.textScalerOf(context).scale(32) - 32);
-      final rowHeight = (wide ? 164.0 : 132.0) + extraHeight;
+      final rowHeight = (wide ? 196.0 : 170.0) + extraHeight;
       final rows = wide ? (stops.length / 3).ceil() : stops.length;
       final height = rows * rowHeight + (wide ? 38.0 : 16.0);
       final labelWidth = wide ? math.min(196.0, width * .27) : width * .61;
@@ -161,9 +165,9 @@ class _Waypoint extends StatelessWidget {
                         color: active ? colors.primary : colors.outlineVariant),
                   ),
                   child: Text(
-                    '$number. ${stop.title}',
+                    '${stop.milestoneLabel ?? 'UNIT ${number.toString().padLeft(2, '0')}'} · ${stop.title}${stop.subtitle == null ? '' : '\n${stop.subtitle}'}',
                     textAlign: TextAlign.center,
-                    maxLines: 3,
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color:
@@ -198,10 +202,10 @@ class _TerrainPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ground = dark ? const Color(0xFF203B32) : const Color(0xFFE5EDDA);
-    final land = dark ? const Color(0xFF2A4839) : const Color(0xFFD5E5C7);
-    final contours = dark ? const Color(0xFF3A5746) : const Color(0xFFC3D7B3);
-    final water = dark ? const Color(0xFF264B50) : const Color(0xFFBBDDDC);
+    final ground = dark ? const Color(0xFF203B32) : const Color(0xFFFFF0F5);
+    final land = dark ? const Color(0xFF2A4839) : const Color(0xFFFFE1EB);
+    final contours = dark ? const Color(0xFF3A5746) : const Color(0xFFF1BDCE);
+    final water = dark ? const Color(0xFF264B50) : const Color(0xFFE7DFFA);
     final paint = Paint()..color = ground;
     canvas.drawRect(Offset.zero & size, paint);
 
@@ -264,8 +268,8 @@ class _TerrainPainter extends CustomPainter {
       _tree(canvas, center.translate(-13, 13), contours, 8);
     }
 
-    final roadEdge = dark ? const Color(0xFF436052) : const Color(0xFFC5CDAE);
-    final road = dark ? const Color(0xFF5B6C54) : const Color(0xFFF6F1D8);
+    final roadEdge = dark ? const Color(0xFF436052) : const Color(0xFFE3AFBF);
+    final road = dark ? const Color(0xFF5B6C54) : const Color(0xFFFFFFFF);
     paint
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;

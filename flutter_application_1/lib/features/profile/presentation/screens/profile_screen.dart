@@ -308,7 +308,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     final absoluteUrl =
-        rawUrl.startsWith('http') ? rawUrl : '${ApiConfig.baseUrl}$rawUrl';
+        ApiConfig.mediaUrl(rawUrl);
     return _UploadedAvatar(url: absoluteUrl, fileName: file.name);
   }
 
@@ -713,7 +713,7 @@ class _Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     if (photoUrl != null && photoUrl!.trim().isNotEmpty) {
       return Image.network(
-        photoUrl!,
+        ApiConfig.mediaUrl(photoUrl!),
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => _InitialsAvatar(displayName: displayName),
       );
