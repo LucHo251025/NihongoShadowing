@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter_application_1/features/onboarding/presentation/screens/onboarding_welcome_screen.dart';
 import 'package:flutter_application_1/features/onboarding/presentation/screens/level_selection_screen.dart';
 import 'package:flutter_application_1/features/auth/services/auth_service.dart';
