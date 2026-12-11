@@ -33,6 +33,8 @@ flutter run -d chrome --no-pub
 
 *Phụ trách Flutter và API · YT-R03*
 
+Flutter gửi multipart đến `POST /youtube/transcript` với `video_id`, `start_ms`, `end_ms` và `file` SRT/VTT UTF-8 tối đa 512 KiB. API giữ mốc gốc và báo khi các câu chồng nhau. Player giới hạn phát trong đoạn đã xác nhận. Sau khi đổi đoạn, người học xác nhận đoạn mới rồi tải lại file. Bản này tạo furigana trên máy chủ và để trống trường bản dịch Việt.
+
 - [ ] **YT-02.1 · Chốt hợp đồng API.** Thống nhất cách gửi `video_id`, khoảng luyện và file, giới hạn file, JSON trả về, lỗi có thể hiển thị và cách phân biệt nguồn mẫu với nguồn tải lên.
 - [ ] **YT-02.2 · Xử lý file trong FastAPI.** Đọc SRT/VTT, xác thực mốc, giữ thời gian theo video, bổ sung furigana và dịch Việt. Báo cue lỗi hoặc chồng thời gian, xử lý trường hợp đoạn không có lời thoại.
 - [ ] **YT-02.3 · Nối Flutter.** Thêm chọn file và trạng thái tải, lỗi, thiếu phụ đề. Đưa `cues` từ API vào cùng luồng hiển thị, tua và lặp đang dùng cho fixture.

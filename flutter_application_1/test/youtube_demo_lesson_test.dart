@@ -7,6 +7,23 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('uploaded subtitles play only within the selected range', () {
+    const range = (start: 1.0, end: 3.0);
+    final transcript = YoutubeDemoLesson.fromJson({
+      'video_id': 'M7lc1UVf-VE',
+      'range': {'start_ms': 1000, 'end_ms': 3000},
+      'cues': [
+        {'start_ms': 500, 'end_ms': 2000, 'text_ja': 'こんにちは'},
+        {'start_ms': 2000, 'end_ms': 3500, 'text_ja': 'さようなら'},
+        {'start_ms': 4000, 'end_ms': 5000, 'text_ja': 'はい'},
+      ],
+    }, playbackRange: range);
+    expect(transcript.sentences, hasLength(2));
+    expect(transcript.sentences.first.startTime, 1.0);
+    expect(transcript.sentences.last.endTime, 3.0);
+    expect(transcript.sentenceAt(2, range)?.kanji, 'さようなら');
+  });
+
   test('loads the bundled video, dialogue and sample history', () async {
     final lesson = await YoutubeDemoLesson.load();
 

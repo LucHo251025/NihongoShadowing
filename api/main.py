@@ -34,6 +34,7 @@ from .routers import (
     segment_topic as router_segment_topic,
     user_profile as router_profile,
     curriculum as router_curriculum,
+    youtube_subtitles as router_youtube_subtitles,
 )
 
 app = FastAPI(
@@ -78,6 +79,7 @@ app.include_router(router_segments.router)
 app.include_router(router_segment_topic.router)
 app.include_router(router_profile.router)
 app.include_router(router_curriculum.router)
+app.include_router(router_youtube_subtitles.router)
 
 @app.get("/")
 def read_root():

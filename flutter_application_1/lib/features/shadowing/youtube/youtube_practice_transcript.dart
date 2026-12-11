@@ -28,6 +28,7 @@ class YoutubePracticeTranscript extends StatefulWidget {
     required this.canPlay,
     required this.onTogglePlayback,
     required this.onSeek,
+    this.subtitleControls,
   });
 
   final PracticeRange? range;
@@ -40,6 +41,7 @@ class YoutubePracticeTranscript extends StatefulWidget {
   final bool canPlay;
   final VoidCallback onTogglePlayback;
   final ValueChanged<Duration>? onSeek;
+  final Widget? subtitleControls;
 
   @override
   State<YoutubePracticeTranscript> createState() =>
@@ -71,7 +73,7 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
               (true, _, _) => 'Mở video để luyện theo lời thoại.',
               (_, null, _) => 'Chưa có nguồn lời thoại cho video này.',
               (_, _, null) => 'Chọn khoảng thời gian rồi bấm Xác nhận đoạn.',
-              _ => 'Đoạn đã chọn không chứa trọn câu mẫu nào.',
+              _ => 'Đoạn đã chọn không có câu để luyện.',
             }),
           );
 
@@ -84,6 +86,7 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
               Text('Lời thoại', style: Theme.of(context).textTheme.titleLarge),
         ),
         const Divider(height: 1),
+        if (widget.subtitleControls case final controls?) controls,
         if (showCues) _buildDisplayOptions(),
         if (widget.scrollable) Expanded(child: content) else content,
         const Divider(height: 1),

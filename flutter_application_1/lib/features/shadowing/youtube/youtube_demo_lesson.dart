@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
@@ -27,12 +28,19 @@ class YoutubeDemoLesson {
     );
   }
 
-  factory YoutubeDemoLesson.fromJson(Map<String, dynamic> data) {
+  factory YoutubeDemoLesson.fromJson(
+    Map<String, dynamic> data, {
+    PracticeRange? playbackRange,
+  }) {
     final videoId = data['video_id'] as String;
     final range = _readRange(data['range'] as Map<String, dynamic>);
     final sentences = (data['cues'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
-        .map(YoutubePracticeSentence.fromJson);
+        .map((cue) => YoutubePracticeSentence.fromJson(
+              cue,
+              playbackRange: playbackRange,
+            ))
+        .where((sentence) => sentence.startTime < sentence.endTime);
     final historyEntries = data['history'] as List<dynamic>? ?? const [];
     final history = historyEntries.map((item) {
       final entry = item as Map<String, dynamic>;
@@ -76,7 +84,10 @@ class YoutubePracticeSentence extends ShadowingSentenceModel {
 
   final String? kana;
 
-  factory YoutubePracticeSentence.fromJson(Map<String, dynamic> cue) {
+  factory YoutubePracticeSentence.fromJson(
+    Map<String, dynamic> cue, {
+    PracticeRange? playbackRange,
+  }) {
     final time = _readRange(cue);
     final tokens = (cue['tokens'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>();
@@ -100,8 +111,8 @@ class YoutubePracticeSentence extends ShadowingSentenceModel {
       furiganaHtml: hasFurigana ? furigana.toString() : '',
       kana: tokens.isEmpty ? null : kana.toString(),
       meaning: cue['translation_vi'] as String? ?? '',
-      startTime: time.start,
-      endTime: time.end,
+      startTime: math.max(time.start, playbackRange?.start ?? time.start),
+      endTime: math.min(time.end, playbackRange?.end ?? time.end),
     );
   }
 

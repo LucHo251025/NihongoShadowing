@@ -10,6 +10,7 @@ import 'youtube_practice_controls.dart';
 import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
 import 'youtube_practice_transcript.dart';
+import 'youtube_subtitle_import.dart';
 
 class YoutubePracticeSession extends StatefulWidget {
   const YoutubePracticeSession({
@@ -47,6 +48,12 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   PracticeRange? _range;
   PracticeRange? _confirmedRange;
   bool _editingRange = false;
+  YoutubeDemoLesson? _importedTranscript;
+  String? _subtitleMessage;
+  bool _importingSubtitles = false;
+  int _rangeRevision = 0;
+
+  YoutubeDemoLesson? get _transcript => _importedTranscript ?? widget.demo;
 
   @override
   void initState() {
@@ -99,7 +106,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   void _onPosition(double position, {required bool playing}) {
     _practice.onPosition(position, playing: playing);
     final range = _confirmedRange;
-    final lesson = widget.demo;
+    final lesson = _transcript;
     if (!playing || range == null || lesson == null || _practice.resting) {
       return;
     }
@@ -161,8 +168,65 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     setState(() {
       _range = range;
       _confirmedRange = null;
+      _rangeRevision++;
+      _importedTranscript = null;
+      _subtitleMessage = null;
     });
   }
+
+  Future<void> _importSubtitles() async {
+    final range = _confirmedRange;
+    if (range == null || _importingSubtitles) return;
+    final revision = _rangeRevision;
+    setState(() {
+      _importingSubtitles = true;
+      _subtitleMessage = null;
+    });
+    try {
+      final imported = await importYoutubeSubtitles(widget.videoId, range);
+      if (!mounted || revision != _rangeRevision || imported == null) return;
+      _practice.stopPlayback(onError: _showControlError);
+      _activeSentence.value = null;
+      setState(() {
+        _importedTranscript = imported.transcript;
+        _subtitleMessage = imported.hasOverlaps
+            ? 'Đã tải phụ đề. Có các câu chồng mốc thời gian.'
+            : 'Đã tải phụ đề. Bấm một câu để bắt đầu luyện.';
+      });
+    } catch (error) {
+      if (!mounted || revision != _rangeRevision) return;
+      setState(() {
+        _subtitleMessage = error is YoutubeSubtitleException
+            ? error.message
+            : 'Không tải được phụ đề. Hãy kiểm tra kết nối API và thử lại.';
+      });
+    } finally {
+      if (mounted) setState(() => _importingSubtitles = false);
+    }
+  }
+
+  Widget _buildSubtitleControls() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _confirmedRange == null || _importingSubtitles
+                  ? null
+                  : _importSubtitles,
+              icon: const Icon(Icons.upload_file),
+              label: Text(_importingSubtitles
+                  ? 'Đang tải phụ đề…'
+                  : 'Tải phụ đề SRT/VTT'),
+            ),
+            if (_subtitleMessage case final message?) Text(message),
+            if (_confirmedRange == null)
+              const Text('Xác nhận đoạn luyện trước khi tải file.'),
+          ],
+        ),
+      );
 
   void _confirmRange() {
     final range = _range;
@@ -256,7 +320,9 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
           _player.error == null && _player.state != PlayerState.unknown;
       final transcript = YoutubePracticeTranscript(
         range: _confirmedRange,
-        sentences: widget.demo?.sentences,
+        sentences: _transcript?.sentences,
+        subtitleControls:
+            _player.error == null ? _buildSubtitleControls() : null,
         activeSentence: _activeSentence,
         practice: _practice,
         scrollable: scrollPanels,
