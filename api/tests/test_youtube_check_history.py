@@ -16,8 +16,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from api.database import get_db
-from api.models.youtube_check_history import YoutubeCheckAttempt
-from api.routers import youtube_check_history, youtube_check_score
+from api.models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
+from api.routers import youtube_check_history, youtube_check_score, youtube_subtitles
 from api.services import youtube_identity
 from api.tests.test_youtube_check_score import wav
 
@@ -42,6 +42,7 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         )
         self.addCleanup(engine.dispose)
         YoutubeCheckAttempt.__table__.create(engine)
+        YoutubeTranscriptSnapshot.__table__.create(engine)
         self.engine = engine
 
         def open_db():
@@ -51,6 +52,7 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(youtube_check_history.router)
         app.include_router(youtube_check_score.router)
+        app.include_router(youtube_subtitles.router)
         app.dependency_overrides[get_db] = open_db
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
@@ -74,7 +76,7 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         token = jwt.encode(self.signer, claims).decode()
         return {"Authorization": f"Bearer {token}"}
 
-    def score(self, headers, attempt_id=None, audio=None):
+    def score(self, headers, attempt_id=None, audio=None, transcript=None):
         return self.client.post(
             "/youtube/check/score",
             headers=headers,
@@ -87,6 +89,7 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
                 "transcript_id": "youtube_demo",
                 "transcript_revision": 2,
                 "attempt_id": str(attempt_id or uuid4()),
+                **(transcript or {}),
             },
             files={"audio": ("take.wav", audio if audio is not None else wav(b"\x10\x02"))},
         )
@@ -136,3 +139,35 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         self.assertEqual(self.history(self.auth()).json(), {
             "entries": [], "next_offset": None,
         })
+
+    def test_reopens_original_uploaded_subtitles_for_the_owner_only(self):
+        alice, bob = self.auth(), self.auth("person-B")
+        span = {"video_id": "9FTKDAXKpKY", "start_ms": 24011, "end_ms": 36789}
+
+        def upload(text):
+            srt = f"1\n00:00:25,001 --> 00:00:30,012\n{text}\n".encode()
+            return self.client.post(
+                "/youtube/transcript", headers=alice, data=span,
+                files={"file": ("lesson.srt", srt)},
+            ).raise_for_status().json()
+
+        original = upload("こんにちは。")
+        newer = upload("おはよう。")
+        self.assertNotEqual(original["transcript"]["id"], newer["transcript"]["id"])
+        self.assertEqual(upload("こんにちは。"), original)
+        attempt = uuid4()
+        self.score(
+            alice, attempt, audio=wav(b"\0\0"),
+            transcript={
+                "transcript_id": original["transcript"]["id"],
+                "transcript_revision": original["transcript"]["revision"],
+            },
+        ).raise_for_status()
+        path = f"/youtube/check/history/{attempt}/transcript"
+        self.assertEqual(self.client.get(path, headers=alice).json(), original)
+        self.assertEqual(self.client.get(path, headers=bob).status_code, 404)
+        self.assertEqual(self.client.get(path).status_code, 401)
+        old_entry = uuid4()
+        self.score(alice, old_entry, audio=wav(b"\0\0")).raise_for_status()
+        old_path = f"/youtube/check/history/{old_entry}/transcript"
+        self.assertEqual(self.client.get(old_path, headers=alice).status_code, 204)

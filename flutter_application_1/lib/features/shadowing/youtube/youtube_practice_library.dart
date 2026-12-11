@@ -32,7 +32,7 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
   bool _historyError = false;
   int? _nextOffset;
   int _historyRequest = 0;
-  ({String videoId, PracticeRange? range})? _activeVideo;
+  ({String videoId, YoutubePracticeHistoryEntry? entry})? _activeVideo;
   String? _lastOpenedVideoId;
 
   @override
@@ -98,9 +98,9 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
     }
   }
 
-  void _openVideo(String videoId, {PracticeRange? range}) {
+  void _openVideo(String videoId, {YoutubePracticeHistoryEntry? entry}) {
     setState(() {
-      _activeVideo = (videoId: videoId, range: range);
+      _activeVideo = (videoId: videoId, entry: entry);
       _lastOpenedVideoId = videoId;
     });
   }
@@ -120,7 +120,7 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
       return YoutubePracticeScreen(
         videoId: active.videoId,
         demoLesson: _demo,
-        initialRange: active.range,
+        initialHistory: active.entry,
         historyUser: _historyUser,
         onBack: () {
           setState(() => _activeVideo = null);
@@ -194,8 +194,7 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
                 for (final entry in history)
                   _HistoryTile(
                       entry: entry,
-                      onOpen: () =>
-                          _openVideo(entry.videoId, range: entry.range)),
+                      onOpen: () => _openVideo(entry.videoId, entry: entry)),
                 if (_loadingHistory)
                   const LinearProgressIndicator()
                 else if (_nextOffset case final nextOffset?)

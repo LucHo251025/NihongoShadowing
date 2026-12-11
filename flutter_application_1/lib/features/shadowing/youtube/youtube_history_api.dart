@@ -30,3 +30,35 @@ Future<YoutubeHistoryPage> loadYoutubeHistory({
     nextOffset: data['next_offset'] as int?,
   );
 }
+
+Future<YoutubeDemoLesson?> loadHistoryTranscript({
+  required String token,
+  required String attemptId,
+  required YoutubePracticeHistoryEntry entry,
+}) async {
+  final base = Uri.parse(ApiConfig.baseUrl);
+  final uri = base.replace(pathSegments: [
+    'youtube',
+    'check',
+    'history',
+    attemptId,
+    'transcript',
+  ]);
+  final response = await http.get(uri, headers: {
+    'Authorization': 'Bearer $token'
+  }).timeout(const Duration(seconds: 20));
+  if (response.statusCode == 204) return null;
+  if (response.statusCode != 200) {
+    throw StateError('YouTube transcript HTTP ${response.statusCode}');
+  }
+  final data =
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  final lesson = YoutubeDemoLesson.fromJson(data, playbackRange: entry.range);
+  if (lesson.videoId != entry.videoId ||
+      lesson.range != entry.range ||
+      lesson.transcriptVersion != entry.transcriptVersion ||
+      lesson.sentences.isEmpty) {
+    throw StateError('Unexpected saved YouTube transcript');
+  }
+  return lesson;
+}

@@ -6,13 +6,13 @@ Kế hoạch này theo dõi các task con của YouTube Shadowing. Mã `YT-Rxx` 
 
 | Mốc | Trạng thái | Đã có trong repo |
 | --- | --- | --- |
-| **Mốc 1 · Demo phát và lặp** | Đã có code, chờ nghiệm thu trên Chrome | Commit `66a6cee`. Mục YouTube trong Shadowing, nhập link, phát nhúng, chọn đoạn, bốn câu mẫu, tua và lặp câu. |
-| **Mốc 2 · Trải nghiệm học** | Đã có code, đang chỉnh UI | Commit `9374b15`. Giới hạn đoạn 10 phút, tô sáng câu, ba chế độ chữ Nhật, bật/tắt dịch, tốc độ, số lượt và khoảng nghỉ. Màn luyện có thay đổi bố cục chưa commit tại thời điểm rà soát. |
-| **Mốc 3 · Phụ đề thật** | Chưa nối luồng YouTube | Parser phía Flutter đang đọc fixture và chỉ hiện câu cho video mẫu. Cần hợp đồng API và luồng nhập SRT/VTT. |
-| **Mốc 4 · Kiểm tra và lịch sử** | Có giao diện xem trước và nền tảng dùng lại | Nút **Kiểm tra** chỉ mở hộp thoại. Lịch sử YouTube gồm dữ liệu mẫu và danh sách trong phiên. Ghi âm và chấm ở Shadowing hiện tại là nền tảng để đánh giá khả năng tích hợp. |
-| **Sổ tay và nhận dạng lời thoại** | Việc tiếp theo | Có phần tra từ điển để dùng lại. Nhận dạng từ nguồn âm thanh được phép nằm sau luồng phụ đề tải lên. |
+| **Mốc 1 · Demo phát và lặp** | Đã chạy Demo trên Chrome | Mục YouTube trong Shadowing, nhập link, phát nhúng, chọn đoạn, bốn câu mẫu, tua và lặp câu. |
+| **Mốc 2 · Trải nghiệm học** | Đã triển khai và có test | Có giới hạn 10 phút, tô sáng câu, ba chế độ chữ Nhật, bật/tắt dịch có sẵn, tốc độ, số lượt và khoảng nghỉ. Cần nghiệm thu thêm cửa sổ thấp/hẹp và các tình huống gián đoạn. |
+| **Mốc 3 · Phụ đề thật** | Đã chạy SRT và VTT ngoài Demo trên Chrome | Flutter gọi FastAPI, giữ mốc gốc và tạo furigana. Tự dịch phụ đề tải lên chưa được triển khai. |
+| **Mốc 4 · Kiểm tra và lịch sử** | Đã chạy chấm Azure trên Chrome với mic giả lập | Có thu/nghe lại, chấm mức khớp lời đọc, lưu lịch sử theo tài khoản và mở lại đoạn. Lượt dùng SRT/VTT tải khi đăng nhập có thể mở lại bản phụ đề đã lưu. Cần nghiệm thu lịch sử với hai tài khoản Firebase thật trên Chrome. |
+| **Sổ tay và nhận dạng lời thoại** | Chưa triển khai trong YouTube | Sổ tay từ vựng là yêu cầu bản đầu. Chỉnh phiên bản phụ đề và nhận dạng từ audio được phép được theo dõi riêng. |
 
-Trạng thái trên được đối chiếu từ mã nguồn và Git. Repo có test cho chọn đoạn, hiển thị lời thoại và điều khiển vòng lặp. Kết quả chạy test và phát video thật trên Chrome chưa được xác nhận trong lần rà soát này. [Module YouTube](../flutter_application_1/lib/features/shadowing/youtube) · [Test Flutter](../flutter_application_1/test) · [Fixture](../flutter_application_1/assets/shadowing/youtube_demo.json)
+Kết quả kiểm thử và cách chạy được ghi trong [PR #5](https://github.com/LucHo251025/NihongoShadowing/pull/5). [Module YouTube](../flutter_application_1/lib/features/shadowing/youtube) · [Test Flutter](../flutter_application_1/test) · [Fixture](../flutter_application_1/assets/shadowing/youtube_demo.json)
 
 ## 1. Đang làm · Chốt UI và nghiệm thu Mốc 1–2
 
@@ -47,7 +47,7 @@ Flutter gửi multipart đến `POST /youtube/transcript` với `video_id`, `sta
 - [ ] **YT-03.1 · Ghi âm kiểm tra.** Thay hộp thoại xem trước bằng luồng xin quyền mic → phát đoạn ở 1× một lượt → dừng thu → nghe lại. Dùng lại phần ghi âm hiện có khi phù hợp. Thử mic bị từ chối, thu rỗng, rời màn, và nguy cơ mic thu lẫn tiếng video khi phát loa.
 - [ ] **YT-03.2 · Xác thực dữ liệu cá nhân.** Flutter gửi Firebase ID token. API xác minh và lấy UID từ token trước khi đọc hoặc ghi lịch sử, transcript riêng tư và bản thu lưu phía máy chủ. Kiểm tra bằng hai tài khoản và khi thiếu token hoặc token hết hạn.
 - [ ] **YT-03.3 · Nối kết quả chấm thật.** Flutter gửi WAV, lời thoại, mốc đoạn và phiên bản phụ đề nếu có đến `POST /youtube/check/score`. FastAPI dùng Azure Speech tiếng Nhật để nhận dạng và tính mức khớp lời đọc. Cấu hình `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` ở máy chủ để nghiệm thu với dịch vụ thật. Khi nhận dạng thất bại, kết quả trả về có điểm rỗng.
-- [x] **YT-03.4 · Lưu và mở lại lịch sử.** Mỗi lượt gửi **Chấm bài** của người đã đăng nhập lưu video, tiêu đề, mốc đoạn tới mili giây, phiên bản phụ đề nếu có và điểm FastAPI trả về. Máy chủ xác minh Firebase ID token trước khi ghi và đọc lịch sử. Khi chấm lỗi, lịch sử vẫn lưu lượt với điểm trống. Bấm lịch sử để mở lại video tại đầu đoạn. Với phụ đề SRT/VTT tự tải, người học có thể tải lại file khi mở đoạn.
+- [x] **YT-03.4 · Lưu và mở lại lịch sử.** Mỗi lượt gửi **Chấm bài** của người đã đăng nhập lưu video, tiêu đề, mốc đoạn tới mili giây, phiên bản phụ đề nếu có và điểm FastAPI trả về. Máy chủ xác minh Firebase ID token trước khi ghi và đọc lịch sử. Khi chấm lỗi, lịch sử vẫn lưu lượt với điểm trống. Bấm lịch sử để mở lại video tại đầu đoạn và lấy bản phụ đề riêng tư theo mã phiên bản đã dùng. Lượt tạo trước khi lưu nội dung phụ đề có thể cần tải lại file.
 
 ## 4. Sổ tay và các phần mở rộng
 

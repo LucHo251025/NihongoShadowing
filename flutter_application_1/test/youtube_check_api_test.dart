@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_check_api.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_demo_lesson.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_history_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -76,10 +77,50 @@ void main() {
       'start_ms': 24011,
       'end_ms': 36789,
       'score': null,
+      'attempt_id': 'attempt-id',
+      'transcript_id': 'original-subtitle',
+      'transcript_revision': 1,
     });
     expect(entry.videoId, 'M7lc1UVf-VE');
     expect(entry.range, (start: 24.011, end: 36.789));
     expect(entry.assessment, isTrue);
     expect(entry.score, isNull);
+    expect(entry.transcriptVersion, (id: 'original-subtitle', revision: 1));
+  });
+
+  test('uses the account token and the saved version to reopen subtitles',
+      () async {
+    const entry = YoutubePracticeHistoryEntry(
+      'M7lc1UVf-VE',
+      'Demo',
+      (start: 24.011, end: 36.789),
+      attemptId: 'attempt-id',
+      transcriptVersion: (id: 'original-subtitle', revision: 1),
+    );
+    final client = MockClient((request) async {
+      expect(request.url.path, '/youtube/check/history/attempt-id/transcript');
+      expect(request.headers['authorization'], 'Bearer test-id-token');
+      return http.Response.bytes(
+          utf8.encode(jsonEncode({
+            'video_id': entry.videoId,
+            'range': {'start_ms': 24011, 'end_ms': 36789},
+            'transcript': {'id': 'original-subtitle', 'revision': 1},
+            'cues': [
+              {'start_ms': 25001, 'end_ms': 30012, 'text_ja': 'こんにちは。'}
+            ],
+          })),
+          200);
+    });
+    addTearDown(client.close);
+    final transcript = await http.runWithClient(
+      () => loadHistoryTranscript(
+        token: 'test-id-token',
+        attemptId: 'attempt-id',
+        entry: entry,
+      ),
+      () => client,
+    );
+    expect(transcript?.sentences.single.startTime, 25.001);
+    expect(transcript?.assessmentReference(entry.range), 'こんにちは。');
   });
 }

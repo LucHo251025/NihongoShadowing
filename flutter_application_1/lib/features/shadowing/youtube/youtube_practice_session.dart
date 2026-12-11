@@ -7,6 +7,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'youtube_demo_lesson.dart';
 import 'youtube_check_dialog.dart';
+import 'youtube_history_api.dart';
 import 'youtube_practice_controller.dart';
 import 'youtube_practice_controls.dart';
 import 'youtube_practice_player.dart';
@@ -22,12 +23,14 @@ class YoutubePracticeSession extends StatefulWidget {
     required this.initialRange,
     required this.onRangeConfirmed,
     this.historyUser,
+    this.initialHistory,
   });
 
   final String videoId;
   final YoutubeDemoLesson? demo;
   final PracticeRange? initialRange;
   final User? historyUser;
+  final YoutubePracticeHistoryEntry? initialHistory;
   final void Function(String videoId, String title, PracticeRange range)
       onRangeConfirmed;
 
@@ -58,7 +61,13 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   bool _openingCheck = false;
   int _rangeRevision = 0;
 
-  YoutubeDemoLesson? get _transcript => _importedTranscript ?? widget.demo;
+  YoutubeDemoLesson? get _transcript {
+    final version =
+        _rangeRevision == 0 ? widget.initialHistory?.transcriptVersion : null;
+    final demo = widget.demo;
+    return _importedTranscript ??
+        (version == null || version == demo?.transcriptVersion ? demo : null);
+  }
 
   @override
   void initState() {
@@ -95,6 +104,14 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         );
       },
     );
+    final entry = widget.initialHistory;
+    final attemptId = entry?.attemptId;
+    if (entry != null &&
+        attemptId != null &&
+        entry.transcriptVersion != null &&
+        entry.transcriptVersion != widget.demo?.transcriptVersion) {
+      unawaited(_restoreSubtitles(entry, attemptId));
+    }
   }
 
   void _onPlayerChanged() {
@@ -107,7 +124,11 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     setState(() {
       if (duration != null && _range == null) {
         _range = _initialRange(duration);
-        if (_range == widget.initialRange) _confirmedRange = _range;
+        if (_range == widget.initialRange) {
+          _confirmedRange = _range;
+        } else if (widget.initialRange != null) {
+          _importedTranscript = null;
+        }
       }
     });
   }
@@ -183,6 +204,49 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     });
   }
 
+  Future<String?> _historyToken() async {
+    final user = widget.historyUser;
+    if (user == null) return null;
+    final token = await user.getIdToken();
+    if (token == null || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      throw const YoutubeSubtitleException(
+          'Hãy đăng nhập lại để dùng phụ đề đã lưu.');
+    }
+    return token;
+  }
+
+  Future<void> _restoreSubtitles(
+    YoutubePracticeHistoryEntry entry,
+    String attemptId,
+  ) async {
+    _importingSubtitles = true;
+    try {
+      final token = await _historyToken();
+      if (!mounted || token == null || _rangeRevision != 0) return;
+      final transcript = await loadHistoryTranscript(
+        token: token,
+        attemptId: attemptId,
+        entry: entry,
+      );
+      if (!mounted ||
+          _rangeRevision != 0 ||
+          (_range != null && _range != entry.range)) return;
+      setState(() {
+        _importedTranscript = transcript;
+        if (_transcript == null) {
+          _subtitleMessage =
+              'Chưa có bản phụ đề của lượt này. Bạn có thể tải lại file.';
+        }
+      });
+    } catch (_) {
+      if (!mounted || _rangeRevision != 0) return;
+      setState(() => _subtitleMessage =
+          'Không tải được phụ đề của lượt này. Hãy mở lại lịch sử để thử lại.');
+    } finally {
+      if (mounted) setState(() => _importingSubtitles = false);
+    }
+  }
+
   Future<void> _importSubtitles() async {
     final range = _confirmedRange;
     if (range == null || _importingSubtitles) return;
@@ -192,7 +256,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       _subtitleMessage = null;
     });
     try {
-      final imported = await importYoutubeSubtitles(widget.videoId, range);
+      final token = await _historyToken();
+      if (!mounted || revision != _rangeRevision) return;
+      final imported =
+          await importYoutubeSubtitles(widget.videoId, range, token: token);
       if (!mounted || revision != _rangeRevision || imported == null) return;
       _practice.stopPlayback(onError: _showControlError);
       _activeSentence.value = null;

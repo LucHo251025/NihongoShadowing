@@ -13,13 +13,13 @@ class YoutubePracticeScreen extends StatefulWidget {
     required this.demoLesson,
     required this.onBack,
     required this.onRangeConfirmed,
-    this.initialRange,
+    this.initialHistory,
     this.historyUser,
   });
 
   final String videoId;
   final Future<YoutubeDemoLesson> demoLesson;
-  final PracticeRange? initialRange;
+  final YoutubePracticeHistoryEntry? initialHistory;
   final User? historyUser;
   final VoidCallback onBack;
   final void Function(String videoId, String title, PracticeRange range)
@@ -32,11 +32,11 @@ class YoutubePracticeScreen extends StatefulWidget {
 class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
   Key _playerKey = UniqueKey();
   late String _videoId = widget.videoId;
-  late PracticeRange? _initialRange = widget.initialRange;
+  late YoutubePracticeHistoryEntry? _initialHistory = widget.initialHistory;
 
   void _openVideo(String videoId) => setState(() {
         _videoId = videoId;
-        _initialRange = null;
+        _initialHistory = null;
         _playerKey = UniqueKey();
       });
 
@@ -70,7 +70,8 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
                         key: _playerKey,
                         videoId: _videoId,
                         demo: demo?.videoId == _videoId ? demo : null,
-                        initialRange: _initialRange,
+                        initialRange: _initialHistory?.range,
+                        initialHistory: _initialHistory,
                         historyUser: widget.historyUser,
                         onRangeConfirmed: widget.onRangeConfirmed,
                       ),

@@ -157,6 +157,8 @@ class YoutubePracticeHistoryEntry {
     this.score,
     this.sample = false,
     this.assessment = false,
+    this.attemptId,
+    this.transcriptVersion,
   });
 
   final String videoId;
@@ -165,6 +167,8 @@ class YoutubePracticeHistoryEntry {
   final int? score;
   final bool sample;
   final bool assessment;
+  final String? attemptId;
+  final ({String id, int revision})? transcriptVersion;
 
   (String, int, int) get clipKey => (
         videoId,
@@ -180,5 +184,13 @@ class YoutubePracticeHistoryEntry {
         _readRange(json),
         score: json['score'] as int?,
         assessment: true,
+        attemptId: json['attempt_id'] as String?,
+        transcriptVersion: switch ((
+          json['transcript_id'],
+          json['transcript_revision']
+        )) {
+          (String id, int revision) => (id: id, revision: revision),
+          _ => null,
+        },
       );
 }

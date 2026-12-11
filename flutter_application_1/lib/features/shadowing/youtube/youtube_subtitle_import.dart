@@ -20,8 +20,9 @@ class YoutubeSubtitleException implements Exception {
 
 Future<YoutubeSubtitleImport?> importYoutubeSubtitles(
   String videoId,
-  PracticeRange range,
-) async {
+  PracticeRange range, {
+  String? token,
+}) async {
   final selection = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: ['srt', 'vtt'],
@@ -44,6 +45,7 @@ Future<YoutubeSubtitleImport?> importYoutubeSubtitles(
     'POST',
     Uri.parse('${ApiConfig.baseUrl}/youtube/transcript'),
   )
+    ..headers.addAll({if (token != null) 'Authorization': 'Bearer $token'})
     ..fields.addAll({
       'video_id': videoId,
       'start_ms': milliseconds(range.start).toString(),
