@@ -30,6 +30,7 @@ void main() {
     expect(transcript.sentences.first.startTime, 1.0);
     expect(transcript.sentences.last.endTime, 3.0);
     expect(transcript.sentenceAt(2, range)?.kanji, 'さようなら');
+    expect(transcript.assessmentReference(range), isNull);
   });
 
   test('loads the bundled video, dialogue and sample history', () async {
@@ -37,6 +38,8 @@ void main() {
 
     expect(lesson.videoId, isNotEmpty);
     expect(lesson.sentences, hasLength(4));
+    expect(lesson.transcriptVersion, (id: 'youtube_demo', revision: 2));
+    expect(lesson.assessmentReference(lesson.range)?.split('\n'), hasLength(4));
     expect(lesson.history, hasLength(2));
     expect(lesson.history.every((entry) => entry.sample), isTrue);
   });

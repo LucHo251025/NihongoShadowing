@@ -14,12 +14,14 @@ class YoutubeDemoLesson {
     this.range,
     this.sentences,
     this.history,
+    this.transcriptVersion,
   );
 
   final String videoId;
   final PracticeRange range;
   final List<YoutubePracticeSentence> sentences;
   final List<YoutubePracticeHistoryEntry> history;
+  final ({String id, int revision})? transcriptVersion;
 
   static Future<YoutubeDemoLesson> load() async {
     final contents = await rootBundle.loadString(assetPath, cache: false);
@@ -42,6 +44,12 @@ class YoutubeDemoLesson {
             ))
         .where((sentence) => sentence.startTime < sentence.endTime);
     final historyEntries = data['history'] as List<dynamic>? ?? const [];
+    final metadata = data['transcript'] as Map<String, dynamic>?;
+    final transcriptVersion =
+        switch ((metadata?['id'], metadata?['revision'])) {
+      (String id, int revision) => (id: id, revision: revision),
+      _ => null,
+    };
     final history = historyEntries.map((item) {
       final entry = item as Map<String, dynamic>;
       return YoutubePracticeHistoryEntry(
@@ -57,7 +65,20 @@ class YoutubeDemoLesson {
       range,
       List.unmodifiable(sentences),
       List.unmodifiable(history),
+      transcriptVersion,
     );
+  }
+
+  String? assessmentReference(PracticeRange range) {
+    final text = <String>[];
+    for (final sentence in sentences) {
+      final source = sentence.sourceRange;
+      if (source.end <= range.start || source.start >= range.end) continue;
+      if (source.start < range.start || source.end > range.end) return null;
+      text.add(sentence.kanji.trim());
+    }
+    final reference = text.join('\n').trim();
+    return reference.isEmpty ? null : reference;
   }
 
   YoutubePracticeSentence? sentenceAt(double position, PracticeRange range) {
@@ -80,9 +101,11 @@ class YoutubePracticeSentence extends ShadowingSentenceModel {
     required super.startTime,
     required super.endTime,
     required this.kana,
+    required this.sourceRange,
   }) : super(romaji: '', hanViet: '');
 
   final String? kana;
+  final PracticeRange sourceRange;
 
   factory YoutubePracticeSentence.fromJson(
     Map<String, dynamic> cue, {
@@ -110,6 +133,7 @@ class YoutubePracticeSentence extends ShadowingSentenceModel {
       kanji: cue['text_ja'] as String,
       furiganaHtml: hasFurigana ? furigana.toString() : '',
       kana: tokens.isEmpty ? null : kana.toString(),
+      sourceRange: time,
       meaning: cue['translation_vi'] as String? ?? '',
       startTime: math.max(time.start, playbackRange?.start ?? time.start),
       endTime: math.min(time.end, playbackRange?.end ?? time.end),

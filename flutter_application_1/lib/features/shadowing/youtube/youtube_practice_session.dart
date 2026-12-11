@@ -253,7 +253,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
 
   Future<void> _showCheck() async {
     final range = _confirmedRange;
-    if (range == null || !_canCheck || _openingCheck) return;
+    final transcript = _transcript;
+    if (range == null || transcript == null || !_canCheck || _openingCheck) {
+      return;
+    }
     setState(() => _openingCheck = true);
     try {
       var paused = true;
@@ -261,13 +264,20 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         paused = false;
         _showControlError();
       });
-      if (!mounted || !paused || _confirmedRange != range) return;
+      if (!mounted ||
+          !paused ||
+          _confirmedRange != range ||
+          _transcript != transcript) {
+        return;
+      }
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (context) => YoutubeCheckDialog(
           videoId: widget.videoId,
           range: range,
+          referenceText: transcript.assessmentReference(range),
+          transcriptVersion: transcript.transcriptVersion,
         ),
       );
     } finally {

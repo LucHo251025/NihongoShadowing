@@ -3,9 +3,11 @@ import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart' show AudioPlayer, BytesSource;
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:record/record.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import 'youtube_check_api.dart';
 import 'youtube_check_take.dart';
 import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
@@ -15,10 +17,14 @@ class YoutubeCheckDialog extends StatefulWidget {
     super.key,
     required this.videoId,
     required this.range,
+    required this.referenceText,
+    required this.transcriptVersion,
   });
 
   final String videoId;
   final PracticeRange range;
+  final String? referenceText;
+  final ({String id, int revision})? transcriptVersion;
 
   @override
   State<YoutubeCheckDialog> createState() => _YoutubeCheckDialogState();
@@ -35,6 +41,8 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
   String? _error;
   bool _openingMic = false;
   bool _listening = false;
+  http.Client? _scoringClient;
+  YoutubeCheckResult? _result;
 
   @override
   void initState() {
@@ -65,15 +73,52 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
   }
 
   void _start() {
-    if (_take != null || _listening) return;
+    if (_take != null || _listening || _scoringClient != null) return;
     final take = YoutubeCheckTake(widget.range);
     setState(() {
       _recording = null;
       _error = null;
+      _result = null;
       _openingMic = true;
       _take = take;
     });
     _recordingTask = _capture(take);
+  }
+
+  Future<void> _scoreRecording() async {
+    final recording = _recording;
+    final reference = widget.referenceText;
+    if (recording == null || reference == null || _scoringClient != null)
+      return;
+    final client = http.Client();
+    setState(() {
+      _scoringClient = client;
+      _result = null;
+    });
+    YoutubeCheckResult result;
+    try {
+      result = await scoreYoutubeCheck(
+        client,
+        recording: recording,
+        videoId: widget.videoId,
+        range: widget.range,
+        referenceText: reference,
+        transcriptVersion: widget.transcriptVersion,
+      );
+    } catch (_) {
+      result = (
+        score: null,
+        recognized: null,
+        error: 'Chưa chấm được. Hãy kiểm tra kết nối và thử lại.',
+      );
+    } finally {
+      if (mounted) client.close();
+    }
+    if (!mounted) return;
+    setState(() {
+      _scoringClient = null;
+      _result = result;
+    });
   }
 
   Future<void> _capture(YoutubeCheckTake take) async {
@@ -142,6 +187,7 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
 
   @override
   void dispose() {
+    _scoringClient?.close();
     _take?.finish('Đã đóng màn kiểm tra.');
     _video.removeListener(_onVideoChanged);
     _video.dispose();
@@ -155,6 +201,8 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
   @override
   Widget build(BuildContext context) {
     final working = _take != null;
+    final scoring = _scoringClient != null;
+    final result = _result;
     final error = _error ?? _video.error;
     final ready = _video.error == null && _video.state != PlayerState.unknown;
     return AlertDialog(
@@ -180,6 +228,16 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
                 Text(error,
                     style:
                         TextStyle(color: Theme.of(context).colorScheme.error)),
+              if (!working && _recording != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                    'Mức khớp lời đọc: ${result?.score == null ? '—' : '${result!.score}/100'}'),
+                if (result?.recognized case final recognized?)
+                  Text('Lời nhận dạng: $recognized'),
+                if (result?.error case final scoringError?) Text(scoringError),
+                if (widget.referenceText == null)
+                  const Text('Chọn đoạn bao trọn các câu phụ đề để chấm.'),
+              ],
             ],
           ),
         ),
@@ -194,9 +252,18 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
             onPressed: _listening ? null : _listenBack,
             child: Text(_listening ? 'Đang nghe…' : 'Nghe lại'),
           ),
+        if (!working && _recording != null && widget.referenceText != null)
+          OutlinedButton(
+            onPressed: scoring ? null : _scoreRecording,
+            child: Text(scoring
+                ? 'Đang chấm…'
+                : result?.error != null
+                    ? 'Thử chấm lại'
+                    : 'Chấm bài'),
+          ),
         if (!working)
           FilledButton(
-            onPressed: ready && !_listening ? _start : null,
+            onPressed: ready && !_listening && !scoring ? _start : null,
             child: Text(_recording == null ? 'Bắt đầu thu' : 'Thu lại'),
           ),
       ],
