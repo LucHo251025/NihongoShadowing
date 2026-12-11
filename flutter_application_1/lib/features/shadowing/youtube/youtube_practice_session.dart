@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'youtube_demo_lesson.dart';
+import 'youtube_check_dialog.dart';
 import 'youtube_practice_controller.dart';
 import 'youtube_practice_controls.dart';
 import 'youtube_practice_player.dart';
@@ -51,6 +52,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   YoutubeDemoLesson? _importedTranscript;
   String? _subtitleMessage;
   bool _importingSubtitles = false;
+  bool _openingCheck = false;
   int _rangeRevision = 0;
 
   YoutubeDemoLesson? get _transcript => _importedTranscript ?? widget.demo;
@@ -243,23 +245,34 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         widget.videoId, title.isEmpty ? 'Video YouTube' : title, range);
   }
 
-  Future<void> _showCheckPreview() async {
+  bool get _canCheck {
     final range = _confirmedRange;
-    if (range == null) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Kiểm tra Shadowing'),
-        content: Text('Đoạn kiểm tra ${formatPracticeRange(range)}. '
-            'Đây là bản xem trước giao diện.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
+    return range != null &&
+        (_transcript?.sentences.any((cue) => cue.isWithin(range)) ?? false);
+  }
+
+  Future<void> _showCheck() async {
+    final range = _confirmedRange;
+    if (range == null || !_canCheck || _openingCheck) return;
+    setState(() => _openingCheck = true);
+    try {
+      var paused = true;
+      await _practice.stopPlayback(onError: () {
+        paused = false;
+        _showControlError();
+      });
+      if (!mounted || !paused || _confirmedRange != range) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => YoutubeCheckDialog(
+          videoId: widget.videoId,
+          range: range,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _openingCheck = false);
+    }
   }
 
   void _togglePlayback() {
@@ -417,7 +430,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
-              onPressed: _confirmedRange == null ? null : _showCheckPreview,
+              onPressed: _canCheck && !_openingCheck ? _showCheck : null,
               icon: const Icon(Icons.fact_check_outlined),
               label: const Text('Kiểm tra'),
             ),

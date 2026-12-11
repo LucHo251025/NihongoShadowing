@@ -182,9 +182,10 @@ class YoutubePracticeController extends ChangeNotifier {
     });
   }
 
-  void stopPlayback({VoidCallback? onError}) {
+  Future<void> stopPlayback({VoidCallback? onError}) {
     cancel();
     _enqueue(_generation, _pause, onError: onError);
+    return _commands;
   }
 
   void _enqueue(

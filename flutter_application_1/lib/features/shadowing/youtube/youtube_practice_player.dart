@@ -4,9 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 class YoutubePracticePlayer extends ChangeNotifier {
-  YoutubePracticePlayer() {
+  YoutubePracticePlayer({bool assessment = false}) {
     controller = YoutubePlayerController(
-      params: const YoutubePlayerParams(showControls: true),
+      params: assessment
+          ? const YoutubePlayerParams(
+              showControls: false, enableKeyboard: false)
+          : const YoutubePlayerParams(showControls: true),
       onWebResourceError: (_) => _setError('Không tải được player YouTube.'),
     );
   }
