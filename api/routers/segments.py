@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 
-from database import get_db
-from models.shadowing_segment import ShadowingSegment
-from schemas.shadowing_segment import ShadowingSegmentCreate, ShadowingSegment as SegSchema
+from ..database import get_db
+from ..models.shadowing_segment import ShadowingSegment
+from ..schemas.shadowing_segment import ShadowingSegmentCreate, ShadowingSegment as SegSchema
 
 router = APIRouter(prefix="/shadowing/segments", tags=["Shadowing Segments"])
 

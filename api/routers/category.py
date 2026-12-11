@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
 from typing import List
 
-from database import get_db
-from models.category import Category
-from models.shadowing_segment import ShadowingSegment
-from schemas.category import CategoryCreate, CategoryUpdate
-from schemas.category import Category as CategorySchema
+from ..database import get_db
+from ..models.category import Category
+from ..models.shadowing_segment import ShadowingSegment
+from ..schemas.category import CategoryCreate, CategoryUpdate
+from ..schemas.category import Category as CategorySchema
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
@@ -53,4 +53,3 @@ def delete(category_id: int, db: Session = Depends(get_db)):
     db.delete(cat)
     db.commit()
     return None
-

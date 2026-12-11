@@ -1,0 +1,2024 @@
+{
+  "unit": {
+    "level": "N5",
+    "status": "practice_beta_requires_teacher_review",
+    "unit_id": "n5-25-u002",
+    "notes_vi": "Bộ luyện tập thử nghiệm theo dạng JLPT, chưa phải đề thi chính thức. Câu tự động cần giáo viên rà soát.",
+    "sequence": 2,
+    "title_vi": "Đồ vật và sự sở hữu",
+    "kanji_ids": [
+      "kanji:日",
+      "kanji:東",
+      "kanji:書",
+      "kanji:母"
+    ],
+    "shadowing": {
+      "script": [
+        {
+          "ja": "これは私の本です。",
+          "vi": "Đây là sách của tôi.",
+          "reading": null,
+          "speaker": "A"
+        }
+      ],
+      "status": "text_only_no_audio",
+      "audio_path": null,
+      "native_speed_verified": false
+    },
+    "vocab_ids": [
+      "vocab:0e8f798dbf",
+      "vocab:278c1e0e04",
+      "vocab:6318b0423a",
+      "vocab:6e6a06687d",
+      "vocab:782272bfda",
+      "vocab:785a997045",
+      "vocab:dd1183b005",
+      "vocab:05123676c2",
+      "vocab:0ca0de9dea",
+      "vocab:10fe0704ca",
+      "vocab:1763fc412a",
+      "vocab:2676514561",
+      "vocab:321963ed35",
+      "vocab:3ae88c29c4",
+      "vocab:4b0b49a42d",
+      "vocab:51a671ec17",
+      "vocab:5d7a8d133b",
+      "vocab:66eeeb818b",
+      "vocab:749f78c9d1",
+      "vocab:7f02ae8fa1",
+      "vocab:8ec35978bd",
+      "vocab:9ac35c3990",
+      "vocab:a8722990f1",
+      "vocab:b62cb9ce4c",
+      "vocab:ce75057c4c",
+      "vocab:dad2d16220",
+      "vocab:e82727193e",
+      "vocab:f16244c585"
+    ],
+    "grammar_ids": [
+      "grammar:no",
+      "grammar:kore-sore-are-dore",
+      "grammar:kono-sono-ano-dono",
+      "grammar:to-iu-named"
+    ],
+    "stage_order": [
+      "flashcards",
+      "vocab_test",
+      "grammar_lesson",
+      "grammar_test",
+      "integration",
+      "shadowing_handoff"
+    ],
+    "objective_vi": "Luyện các mẫu câu và từ vựng trong bài: đồ vật và sự sở hữu.",
+    "content_revision": 1,
+    "curriculum_version": "n5-25-v1",
+    "active_exercise_ids": [
+      "n5-25-u002:vocab:0e8f798dbf:cloze",
+      "n5-25-u002:vocab:278c1e0e04:cloze",
+      "n5-25-u002:vocab:6318b0423a:cloze",
+      "n5-25-u002:vocab:6e6a06687d:cloze",
+      "n5-25-u002:vocab:782272bfda:cloze",
+      "n5-25-u002:vocab:785a997045:cloze",
+      "n5-25-u002:vocab:dd1183b005:cloze",
+      "n5-25-u002:vocab:05123676c2:reading",
+      "n5-25-u002:vocab:0ca0de9dea:reading",
+      "n5-25-u002:vocab:10fe0704ca:cloze",
+      "n5-25-u002:vocab:1763fc412a:cloze",
+      "n5-25-u002:vocab:2676514561:cloze",
+      "n5-25-u002:vocab:321963ed35:reading",
+      "n5-25-u002:vocab:3ae88c29c4:cloze",
+      "n5-25-u002:vocab:4b0b49a42d:cloze",
+      "n5-25-u002:vocab:51a671ec17:cloze",
+      "n5-25-u002:vocab:5d7a8d133b:cloze",
+      "n5-25-u002:vocab:66eeeb818b:cloze",
+      "n5-25-u002:vocab:749f78c9d1:cloze",
+      "n5-25-u002:vocab:7f02ae8fa1:cloze",
+      "n5-25-u002:vocab:8ec35978bd:cloze",
+      "n5-25-u002:vocab:9ac35c3990:cloze",
+      "n5-25-u002:vocab:a8722990f1:cloze",
+      "n5-25-u002:vocab:b62cb9ce4c:cloze",
+      "n5-25-u002:vocab:ce75057c4c:cloze",
+      "n5-25-u002:vocab:dad2d16220:reading",
+      "n5-25-u002:vocab:e82727193e:reading",
+      "n5-25-u002:vocab:f16244c585:cloze",
+      "n5-25-u002:grammar:no:cloze",
+      "n5-25-u002:grammar:no:integration",
+      "n5-25-u002:grammar:kore-sore-are-dore:cloze",
+      "n5-25-u002:grammar:kore-sore-are-dore:integration",
+      "n5-25-u002:grammar:kono-sono-ano-dono:cloze",
+      "n5-25-u002:grammar:kono-sono-ano-dono:integration",
+      "n5-25-u002:grammar:to-iu-named:cloze",
+      "n5-25-u002:grammar:to-iu-named:integration",
+      "n5-25-u002:star",
+      "reviewed:0ad456bdfa855faae2b2c4f567ba7fed569d15d9d3c35e07",
+      "reviewed:042c3465ee02834c1d88328d05c3b9d3893cac28d03ccbd3",
+      "reviewed:28d9cb1b4bd0d755fec99a368b0c1ecc6ef8ed5445ae992a"
+    ],
+    "editorial_release_ids": [
+      "n5-edited-056f6648167f7dbd717c"
+    ],
+    "prerequisite_unit_ids": [
+      "n5-u001"
+    ],
+    "integration_target_ids": [
+      "grammar:no",
+      "grammar:kore-sore-are-dore",
+      "grammar:kono-sono-ano-dono",
+      "grammar:to-iu-named"
+    ]
+  },
+  "items": [
+    {
+      "kind": "grammar",
+      "level": "N5",
+      "lesson": {
+        "tip_vi": "Đối chiếu cách dùng この / その / あの / どの trong câu mẫu.",
+        "examples": [
+          {
+            "ja": "この本は私のです。",
+            "vi": "Quyển sách này là của tôi."
+          }
+        ],
+        "meaning_vi": "Quyển sách này là của tôi.",
+        "formation_vi": "この / その / あの / どの + Noun"
+      },
+      "source": {
+        "id": "kono-sono-ano-dono",
+        "tags": [
+          "demonstrative"
+        ],
+        "level": "N5",
+        "notes": "Always followed by a noun: この本, never この alone. これ / それ / あれ / どれ are used when there is no noun.",
+        "romaji": "kono / sono / ano / dono",
+        "meaning": "this; that (near you); that ... over there; which (before a noun)",
+        "pattern": "この / その / あの / どの",
+        "examples": [
+          {
+            "en": "This cake is delicious.",
+            "ja": "このケーキはおいしいです。"
+          },
+          {
+            "en": "Whose book is that?",
+            "ja": "その本はだれのですか。",
+            "furigana": "その{本|ほん}はだれのですか。"
+          },
+          {
+            "en": "\"Which person is the teacher?\" \"That person over there.\"",
+            "ja": "「どの人が先生ですか。」「あの人です。」",
+            "furigana": "「どの{人|ひと}が{先生|せんせい}ですか。」「あの{人|ひと}です。」"
+          }
+        ],
+        "formation": "この / その / あの / どの + Noun"
+      },
+      "item_id": "grammar:kono-sono-ano-dono",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/grammar/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "grammar",
+      "level": "N5",
+      "lesson": {
+        "tip_vi": "Đối chiếu cách dùng これ / それ / あれ / どれ trong câu mẫu.",
+        "examples": [
+          {
+            "ja": "私が持っている本はこれです。",
+            "vi": "Quyển sách tôi đang cầm là quyển này."
+          }
+        ],
+        "meaning_vi": "Quyển sách tôi đang cầm là quyển này.",
+        "formation_vi": "これ / それ / あれ / どれ"
+      },
+      "source": {
+        "id": "kore-sore-are-dore",
+        "tags": [
+          "demonstrative"
+        ],
+        "level": "N5",
+        "notes": "こ = near the speaker, そ = near the listener, あ = away from both, ど = question. They stand alone; as a subject どれ takes が, not は.",
+        "romaji": "kore / sore / are / dore",
+        "meaning": "this one; that one (near you); that one (over there); which one",
+        "pattern": "これ / それ / あれ / どれ",
+        "examples": [
+          {
+            "en": "This is my dictionary.",
+            "ja": "これは私の辞書です。",
+            "furigana": "これは{私|わたし}の{辞書|じしょ}です。"
+          },
+          {
+            "en": "What is that?",
+            "ja": "それは何ですか。",
+            "furigana": "それは{何|なに}ですか。"
+          },
+          {
+            "en": "\"Which one is your umbrella?\" \"That one over there.\"",
+            "ja": "「あなたのかさはどれですか。」「あれです。」"
+          }
+        ],
+        "formation": "これ / それ / あれ / どれ"
+      },
+      "item_id": "grammar:kore-sore-are-dore",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/grammar/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "grammar",
+      "level": "N5",
+      "lesson": {
+        "tip_vi": "Đối chiếu cách dùng 〜の（possessive） trong câu mẫu.",
+        "examples": [
+          {
+            "ja": "これは私の本です。",
+            "vi": "Đây là sách của tôi."
+          }
+        ],
+        "meaning_vi": "Đây là sách của tôi.",
+        "formation_vi": "Noun + の + Noun"
+      },
+      "source": {
+        "id": "no",
+        "tags": [
+          "particle"
+        ],
+        "level": "N5",
+        "notes": "The first noun describes the second: 日本の車 (a Japanese car). The second noun can be dropped when clear: それは私のです.",
+        "romaji": "no",
+        "meaning": "'s; of (possession, belonging or description)",
+        "pattern": "〜の（possessive）",
+        "examples": [
+          {
+            "en": "This is my umbrella.",
+            "ja": "これは私のかさです。",
+            "furigana": "これは{私|わたし}のかさです。"
+          },
+          {
+            "en": "The Japanese teacher is very kind.",
+            "ja": "日本語の先生はとてもやさしいです。",
+            "furigana": "{日本語|にほんご}の{先生|せんせい}はとてもやさしいです。"
+          },
+          {
+            "en": "There is a new shop near the station.",
+            "ja": "駅の近くに新しい店があります。",
+            "furigana": "{駅|えき}の{近|ちか}くに{新|あたら}しい{店|みせ}があります。"
+          }
+        ],
+        "formation": "Noun + の + Noun"
+      },
+      "item_id": "grammar:no",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/grammar/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "grammar",
+      "level": "N5",
+      "lesson": {
+        "tip_vi": "Đối chiếu cách dùng 〜という（named） trong câu mẫu.",
+        "examples": [
+          {
+            "ja": "田中という人を知っていますか。",
+            "vi": "Bạn có biết người tên là Tanaka không?"
+          }
+        ],
+        "meaning_vi": "Bạn có biết người tên là Tanaka không?",
+        "formation_vi": "Noun + という + Noun"
+      },
+      "source": {
+        "id": "to-iu-named",
+        "tags": [
+          "quotation"
+        ],
+        "level": "N5",
+        "notes": "Introduces a name the listener may not know.",
+        "romaji": "to iu (named)",
+        "meaning": "called; named",
+        "pattern": "〜という（named）",
+        "examples": [
+          {
+            "en": "This is a dish called sukiyaki.",
+            "ja": "これは「すきやき」という料理です。",
+            "furigana": "これは「すきやき」という{料理|りょうり}です。"
+          },
+          {
+            "en": "I work part-time at a shop called Sakura.",
+            "ja": "「さくら」という店でアルバイトをしています。",
+            "furigana": "「さくら」という{店|みせ}でアルバイトをしています。"
+          },
+          {
+            "en": "There was a call from someone named Yamada.",
+            "ja": "山田さんという人から電話がありました。",
+            "furigana": "{山田|やまだ}さんという{人|ひと}から{電話|でんわ}がありました。"
+          }
+        ],
+        "formation": "Noun + という + Noun"
+      },
+      "item_id": "grammar:to-iu-named",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/grammar/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "kanji",
+      "level": "N5",
+      "source": {
+        "freq": 1,
+        "grade": 1,
+        "level": "N5",
+        "words": [
+          "明日",
+          "一日",
+          "五日",
+          "昨日",
+          "今日",
+          "九日",
+          "十日",
+          "七日"
+        ],
+        "nanori": [
+          "あ",
+          "あき",
+          "いる",
+          "く",
+          "くさ",
+          "こう",
+          "す",
+          "たち",
+          "に",
+          "にっ",
+          "につ",
+          "へ"
+        ],
+        "onyomi": [
+          "ニチ",
+          "ジツ"
+        ],
+        "kunyomi": [
+          "ひ",
+          "-び",
+          "-か"
+        ],
+        "radical": "日",
+        "strokes": 4,
+        "meanings": [
+          "day",
+          "sun",
+          "Japan",
+          "counter for days"
+        ],
+        "character": "日",
+        "radical_number": 72
+      },
+      "item_id": "kanji:日",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/kanji/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "kanji",
+      "level": "N5",
+      "source": {
+        "freq": 169,
+        "grade": 2,
+        "level": "N5",
+        "words": [
+          "書く",
+          "辞書",
+          "葉書",
+          "図書館",
+          "書斎",
+          "書物",
+          "書類",
+          "読書"
+        ],
+        "nanori": [
+          "かき"
+        ],
+        "onyomi": [
+          "ショ"
+        ],
+        "kunyomi": [
+          "か.く",
+          "-が.き",
+          "-がき"
+        ],
+        "radical": "曰",
+        "strokes": 10,
+        "meanings": [
+          "write"
+        ],
+        "character": "書",
+        "radical_number": 73
+      },
+      "item_id": "kanji:書",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/kanji/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "kanji",
+      "level": "N5",
+      "source": {
+        "freq": 37,
+        "grade": 2,
+        "level": "N5",
+        "words": [
+          "東",
+          "関東",
+          "東西",
+          "東洋"
+        ],
+        "nanori": [
+          "あい",
+          "あがり",
+          "あずま",
+          "あづま",
+          "こち",
+          "さき",
+          "しの",
+          "とお",
+          "はる",
+          "ひが",
+          "もと"
+        ],
+        "onyomi": [
+          "トウ"
+        ],
+        "kunyomi": [
+          "ひがし"
+        ],
+        "radical": "木",
+        "strokes": 8,
+        "meanings": [
+          "east"
+        ],
+        "character": "東",
+        "radical_number": 75
+      },
+      "item_id": "kanji:東",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/kanji/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "kanji",
+      "level": "N5",
+      "source": {
+        "freq": 570,
+        "grade": 2,
+        "level": "N5",
+        "words": [
+          "お母さん",
+          "伯母さん",
+          "祖母",
+          "母親",
+          "父母",
+          "叔母さん",
+          "分母",
+          "母校"
+        ],
+        "onyomi": [
+          "ボ"
+        ],
+        "kunyomi": [
+          "はは",
+          "も"
+        ],
+        "radical": "毋",
+        "strokes": 5,
+        "meanings": [
+          "mother"
+        ],
+        "character": "母",
+        "radical_number": 80
+      },
+      "item_id": "kanji:母",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/kanji/n5.json",
+      "translation_vi": null,
+      "meaning_language": "en"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "05123676c2",
+        "pos": [
+          "pn"
+        ],
+        "word": "ここ",
+        "level": "N5",
+        "romaji": "koko",
+        "reading": "ここ",
+        "meanings": [
+          "here"
+        ],
+        "jmdict_id": 1288810
+      },
+      "item_id": "vocab:05123676c2",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "ở đây",
+      "vocabulary_note": {
+        "word": "ここ",
+        "romaji": "koko",
+        "example": {
+          "ja": "ここは図書館です。",
+          "vi": "Đây là thư viện.",
+          "source": "editor_authored"
+        },
+        "item_id": "vocab:05123676c2",
+        "reading": "ここ",
+        "usage_vi": "Đại từ: ở đây. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "ở đây",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "0ca0de9dea",
+        "pos": [
+          "v1",
+          "vt"
+        ],
+        "word": "忘れる",
+        "level": "N5",
+        "romaji": "wasureru",
+        "reading": "わすれる",
+        "examples": [
+          {
+            "en": "Please forgive me for forgetting to call you.",
+            "ja": "電話するのを忘れてごめんなさい。",
+            "furigana": "{電話|でんわ}するのを{忘|わす}れてごめんなさい。",
+            "tatoeba_id": 124723
+          },
+          {
+            "en": "I've completely forgotten its name.",
+            "ja": "名前をすっかり忘れてしまいました。",
+            "furigana": "{名前|なまえ}をすっかり{忘|わす}れてしまいました。",
+            "tatoeba_id": 80772
+          }
+        ],
+        "meanings": [
+          "to forget"
+        ],
+        "jmdict_id": 1519210
+      },
+      "item_id": "vocab:0ca0de9dea",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "quên",
+      "vocabulary_note": {
+        "word": "忘れる",
+        "romaji": "wasureru",
+        "example": {
+          "ja": "電話するのを忘れてごめんなさい。",
+          "vi": "Xin hãy tha thứ cho tôi vì đã quên gọi cho bạn.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 124723
+        },
+        "item_id": "vocab:0ca0de9dea",
+        "reading": "わすれる",
+        "usage_vi": "Động từ: quên. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "quên",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "0e8f798dbf",
+        "pos": [
+          "n"
+        ],
+        "word": "本",
+        "level": "N5",
+        "romaji": "hon",
+        "reading": "ほん",
+        "examples": [
+          {
+            "en": "I have a bottle of whiskey.",
+            "ja": "ウイスキーを１本持っています。",
+            "tatoeba_id": 228339
+          },
+          {
+            "en": "Don't put the books in the shelf upside down.",
+            "ja": "本をさかさまに入れないで下さい。",
+            "furigana": "{本|ほん}をさかさまに{入|い}れないで{下|くだ}さい。",
+            "tatoeba_id": 81634
+          }
+        ],
+        "meanings": [
+          "book"
+        ],
+        "jmdict_id": 1522150
+      },
+      "item_id": "vocab:0e8f798dbf",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "sách; quyển sách",
+      "vocabulary_note": {
+        "word": "本",
+        "romaji": "hon",
+        "example": {
+          "ja": "図書館で本を借ります。",
+          "vi": "Tôi mượn sách ở thư viện.",
+          "source": "editor_authored"
+        },
+        "item_id": "vocab:0e8f798dbf",
+        "reading": "ほん",
+        "usage_vi": "Dùng khi nói về sách để đọc. Phân biệt với 本 làm đơn vị đếm vật dài.",
+        "meaning_vi": "sách; quyển sách",
+        "meaning_language": "vi",
+        "translation_status": "editor_authored"
+      },
+      "meaning_language": "vi",
+      "translation_status": "editor_authored"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "10fe0704ca",
+        "pos": [
+          "n"
+        ],
+        "word": "ズボン",
+        "level": "N5",
+        "romaji": "zubon",
+        "reading": "ズボン",
+        "examples": [
+          {
+            "en": "Please take the pants in a bit.",
+            "ja": "ちょっとこのズボンにつめて。",
+            "tatoeba_id": 202838
+          },
+          {
+            "en": "These pants tend to go baggy at the knees.",
+            "ja": "このズボンはひざが出やすい。",
+            "furigana": "このズボンはひざが{出|で}やすい。",
+            "tatoeba_id": 223621
+          }
+        ],
+        "meanings": [
+          "trousers"
+        ],
+        "jmdict_id": 1074260
+      },
+      "item_id": "vocab:10fe0704ca",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "quần dài",
+      "vocabulary_note": {
+        "word": "ズボン",
+        "romaji": "zubon",
+        "example": {
+          "ja": "このズボンは少し長いです。",
+          "vi": "Chiếc quần này hơi dài.",
+          "source": "editor_authored"
+        },
+        "item_id": "vocab:10fe0704ca",
+        "reading": "ズボン",
+        "usage_vi": "Dùng cho quần có hai ống. Mặc quần dùng 履く（はく）, không dùng 着る.",
+        "meaning_vi": "quần dài",
+        "meaning_language": "vi",
+        "translation_status": "editor_authored"
+      },
+      "meaning_language": "vi",
+      "translation_status": "editor_authored"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "1763fc412a",
+        "pos": [
+          "adj-na",
+          "n"
+        ],
+        "word": "上手",
+        "level": "N5",
+        "romaji": "jouzu",
+        "reading": "じょうず",
+        "examples": [
+          {
+            "en": "Do you play basketball well?",
+            "ja": "あなたは上手にバスケットボールができますか。",
+            "tatoeba_id": 231837
+          },
+          {
+            "en": "Mike speaks good Japanese.",
+            "ja": "マイクは日本語を話すのが上手だ。",
+            "furigana": "マイクは{日本語|にほんご}を{話|はな}すのが{上手|じょうず}だ。",
+            "tatoeba_id": 195731
+          }
+        ],
+        "meanings": [
+          "skillful"
+        ],
+        "jmdict_id": 1353320
+      },
+      "item_id": "vocab:1763fc412a",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "giỏi; khéo léo",
+      "vocabulary_note": {
+        "word": "上手",
+        "romaji": "jouzu",
+        "example": {
+          "ja": "田中さんは料理が上手です。",
+          "vi": "Anh/chị Tanaka nấu ăn giỏi.",
+          "source": "editor_authored"
+        },
+        "item_id": "vocab:1763fc412a",
+        "reading": "じょうず",
+        "usage_vi": "Dùng để khen khả năng của người khác; thường đi với が, như 日本語が上手です.",
+        "meaning_vi": "giỏi; khéo léo",
+        "meaning_language": "vi",
+        "translation_status": "editor_authored"
+      },
+      "meaning_language": "vi",
+      "translation_status": "editor_authored"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "2676514561",
+        "pos": [
+          "n",
+          "pn",
+          "adv"
+        ],
+        "word": "みんな",
+        "level": "N5",
+        "romaji": "minna",
+        "reading": "みんな",
+        "examples": [
+          {
+            "en": "Almost all girls are kind.",
+            "ja": "女の子はほとんどみんなやさしい。",
+            "furigana": "{女|おんな}の{子|こ}はほとんどみんなやさしい。",
+            "tatoeba_id": 147335
+          },
+          {
+            "en": "Everyone turned out for the circus.",
+            "ja": "サーカスを見にみんなくりだした。",
+            "furigana": "サーカスを{見|み}にみんなくりだした。",
+            "tatoeba_id": 216907
+          }
+        ],
+        "meanings": [
+          "everyone"
+        ],
+        "jmdict_id": 1202150,
+        "other_forms": [
+          "皆"
+        ]
+      },
+      "item_id": "vocab:2676514561",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "mọi người",
+      "vocabulary_note": {
+        "word": "みんな",
+        "romaji": "minna",
+        "example": {
+          "ja": "女の子はほとんどみんなやさしい。",
+          "vi": "Hầu như tất cả các cô gái đều tốt bụng.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 147335
+        },
+        "item_id": "vocab:2676514561",
+        "reading": "みんな",
+        "usage_vi": "Phó từ: mọi người. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "mọi người",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "278c1e0e04",
+        "pos": [
+          "n"
+        ],
+        "word": "ノート",
+        "level": "N5",
+        "romaji": "nooto",
+        "reading": "ノート",
+        "examples": [
+          {
+            "en": "Write these words in your notebook.",
+            "ja": "これらの語をノートに書きなさい。",
+            "furigana": "これらの{語|ご}をノートに{書|か}きなさい。",
+            "tatoeba_id": 217911
+          },
+          {
+            "en": "Please show me your notebook.",
+            "ja": "あなたのノートを見せてください。",
+            "furigana": "あなたのノートを{見|み}せてください。",
+            "tatoeba_id": 233500
+          }
+        ],
+        "meanings": [
+          "notebook",
+          "exercise book"
+        ],
+        "jmdict_id": 1093450
+      },
+      "item_id": "vocab:278c1e0e04",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "sổ tay; sách bài tập",
+      "vocabulary_note": {
+        "word": "ノート",
+        "romaji": "nooto",
+        "example": {
+          "ja": "これらの語をノートに書きなさい。",
+          "vi": "Hãy viết những lời này vào sổ tay của bạn.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 217911
+        },
+        "item_id": "vocab:278c1e0e04",
+        "reading": "ノート",
+        "usage_vi": "Từ vựng: sổ tay; sách bài tập. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "sổ tay; sách bài tập",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "321963ed35",
+        "pos": [
+          "v1",
+          "vt"
+        ],
+        "word": "開ける",
+        "level": "N5",
+        "romaji": "akeru",
+        "reading": "あける",
+        "examples": [
+          {
+            "en": "The door is opened by Jim.",
+            "ja": "ドアはジムによって開けられます。",
+            "furigana": "ドアはジムによって{開|あ}けられます。",
+            "tatoeba_id": 201846
+          },
+          {
+            "en": "Somebody, open this door, please.",
+            "ja": "だれかこのドアを開けてください。",
+            "furigana": "だれかこのドアを{開|あ}けてください。",
+            "tatoeba_id": 203221
+          }
+        ],
+        "meanings": [
+          "to open"
+        ],
+        "jmdict_id": 1202450
+      },
+      "item_id": "vocab:321963ed35",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "mở (một vật)",
+      "vocabulary_note": {
+        "word": "開ける",
+        "romaji": "akeru",
+        "example": {
+          "ja": "ドアはジムによって開けられます。",
+          "vi": "Cánh cửa được mở ra bởi Jim.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 201846
+        },
+        "item_id": "vocab:321963ed35",
+        "reading": "あける",
+        "usage_vi": "Động từ: mở (một vật). Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "mở (một vật)",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "3ae88c29c4",
+        "pos": [
+          "n"
+        ],
+        "word": "ナイフ",
+        "level": "N5",
+        "romaji": "naifu",
+        "reading": "ナイフ",
+        "examples": [
+          {
+            "en": "That is not your knife.",
+            "ja": "それはあなたのナイフではない。",
+            "tatoeba_id": 205569
+          },
+          {
+            "en": "I'm sorry, I dropped my knife.",
+            "ja": "すみません、ナイフを落としてしまいました。",
+            "furigana": "すみません、ナイフを{落|お}としてしまいました。",
+            "tatoeba_id": 214129
+          }
+        ],
+        "meanings": [
+          "knife"
+        ],
+        "jmdict_id": 1089890
+      },
+      "item_id": "vocab:3ae88c29c4",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "con dao",
+      "vocabulary_note": {
+        "word": "ナイフ",
+        "romaji": "naifu",
+        "example": {
+          "ja": "それはあなたのナイフではない。",
+          "vi": "Đó không phải là con dao của bạn.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 205569
+        },
+        "item_id": "vocab:3ae88c29c4",
+        "reading": "ナイフ",
+        "usage_vi": "Từ vựng: con dao. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "con dao",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "4b0b49a42d",
+        "pos": [
+          "n"
+        ],
+        "word": "セーター",
+        "level": "N5",
+        "romaji": "seetaa",
+        "reading": "セーター",
+        "examples": [
+          {
+            "en": "I don't like this sweater.",
+            "ja": "このセーターは気に入らない。",
+            "furigana": "このセーターは{気|き}に{入|い}らない。",
+            "tatoeba_id": 223610
+          },
+          {
+            "en": "I had my mother mend this sweater.",
+            "ja": "母にこのセーターをつくろってもらった。",
+            "furigana": "{母|はは}にこのセーターをつくろってもらった。",
+            "tatoeba_id": 83138
+          }
+        ],
+        "meanings": [
+          "sweater",
+          "jumper"
+        ],
+        "jmdict_id": 1074270
+      },
+      "item_id": "vocab:4b0b49a42d",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "áo len",
+      "vocabulary_note": {
+        "word": "セーター",
+        "romaji": "seetaa",
+        "example": {
+          "ja": "このセーターは気に入らない。",
+          "vi": "Tôi không thích cái áo len này.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 223610
+        },
+        "item_id": "vocab:4b0b49a42d",
+        "reading": "セーター",
+        "usage_vi": "Từ vựng: áo len. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "áo len",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "51a671ec17",
+        "pos": [
+          "adj-i"
+        ],
+        "word": "青い",
+        "level": "N5",
+        "romaji": "aoi",
+        "reading": "あおい",
+        "examples": [
+          {
+            "en": "You're still green.",
+            "ja": "お前はまだ「青い」な。",
+            "furigana": "お{前|まえ}はまだ「{青|あお}い」な。",
+            "tatoeba_id": 226939
+          },
+          {
+            "en": "Do you know why the sky is blue?",
+            "ja": "なぜ空が青いか知っているか。",
+            "furigana": "なぜ{空|そら}が{青|あお}いか{知|し}っているか。",
+            "tatoeba_id": 199202
+          }
+        ],
+        "meanings": [
+          "blue"
+        ],
+        "jmdict_id": 1381390
+      },
+      "item_id": "vocab:51a671ec17",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "màu xanh",
+      "vocabulary_note": {
+        "word": "青い",
+        "romaji": "aoi",
+        "example": {
+          "ja": "お前はまだ「青い」な。",
+          "vi": "Bạn vẫn còn xanh.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 226939
+        },
+        "item_id": "vocab:51a671ec17",
+        "reading": "あおい",
+        "usage_vi": "Tính từ: màu xanh. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "màu xanh",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "5d7a8d133b",
+        "pos": [
+          "n"
+        ],
+        "word": "昼",
+        "level": "N5",
+        "romaji": "hiru",
+        "reading": "ひる",
+        "examples": [
+          {
+            "en": "I ate a hot dog for lunch.",
+            "ja": "昼はホットドッグを食べたんだ。",
+            "furigana": "{昼|ひる}はホットドッグを{食|た}べたんだ。",
+            "tatoeba_id": 155091
+          },
+          {
+            "en": "Ken will be at home until noon.",
+            "ja": "ケンは昼まで家にいるでしょう。",
+            "furigana": "ケンは{昼|ひる}まで{家|いえ}にいるでしょう。",
+            "tatoeba_id": 225117
+          }
+        ],
+        "meanings": [
+          "noon",
+          "daytime"
+        ],
+        "jmdict_id": 1426250
+      },
+      "item_id": "vocab:5d7a8d133b",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "buổi trưa; ban ngày",
+      "vocabulary_note": {
+        "word": "昼",
+        "romaji": "hiru",
+        "example": {
+          "ja": "昼はホットドッグを食べたんだ。",
+          "vi": "Tôi đã ăn xúc xích vào bữa trưa.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 155091
+        },
+        "item_id": "vocab:5d7a8d133b",
+        "reading": "ひる",
+        "usage_vi": "Từ vựng: buổi trưa; ban ngày. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "buổi trưa; ban ngày",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "6318b0423a",
+        "pos": [
+          "n"
+        ],
+        "word": "万年筆",
+        "level": "N5",
+        "romaji": "mannenhitsu",
+        "reading": "まんねんひつ",
+        "examples": [
+          {
+            "en": "I have lost my new fountain pen.",
+            "ja": "新しい万年筆をなくしてしまった。",
+            "furigana": "{新|あたら}しい{万年筆|まんねんひつ}をなくしてしまった。",
+            "tatoeba_id": 155723
+          },
+          {
+            "en": "It was this fountain pen that I bought in Paris.",
+            "ja": "パリで買ったのはこの万年筆です。",
+            "furigana": "パリで{買|か}ったのはこの{万年筆|まんねんひつ}です。",
+            "tatoeba_id": 167932
+          }
+        ],
+        "meanings": [
+          "fountain pen"
+        ],
+        "jmdict_id": 1526360
+      },
+      "item_id": "vocab:6318b0423a",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "bút máy",
+      "vocabulary_note": {
+        "word": "万年筆",
+        "romaji": "mannenhitsu",
+        "example": {
+          "ja": "新しい万年筆をなくしてしまった。",
+          "vi": "Tôi bị mất cây bút máy mới.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 155723
+        },
+        "item_id": "vocab:6318b0423a",
+        "reading": "まんねんひつ",
+        "usage_vi": "Từ vựng: bút máy. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "bút máy",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "66eeeb818b",
+        "pos": [
+          "n"
+        ],
+        "word": "家庭",
+        "level": "N5",
+        "romaji": "katei",
+        "reading": "かてい",
+        "examples": [
+          {
+            "en": "Do you eat at home or eat out?",
+            "ja": "食事は家庭で食べますか、外食ですか。",
+            "furigana": "{食事|しょくじ}は{家庭|かてい}で{食|た}べますか、{外食|がいしょく}ですか。",
+            "tatoeba_id": 145834
+          },
+          {
+            "en": "Please write about your home.",
+            "ja": "あなたの家庭のことを書いて下さい。",
+            "furigana": "あなたの{家庭|かてい}のことを{書|か}いて{下|くだ}さい。",
+            "tatoeba_id": 233419
+          }
+        ],
+        "meanings": [
+          "household"
+        ],
+        "jmdict_id": 1192280
+      },
+      "item_id": "vocab:66eeeb818b",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "hộ gia đình",
+      "vocabulary_note": {
+        "word": "家庭",
+        "romaji": "katei",
+        "example": {
+          "ja": "食事は家庭で食べますか、外食ですか。",
+          "vi": "Bạn ăn ở nhà hay ăn ngoài?",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 145834
+        },
+        "item_id": "vocab:66eeeb818b",
+        "reading": "かてい",
+        "usage_vi": "Từ vựng: hộ gia đình. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "hộ gia đình",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "6e6a06687d",
+        "pos": [
+          "n"
+        ],
+        "word": "かばん",
+        "level": "N5",
+        "romaji": "kaban",
+        "reading": "かばん",
+        "examples": [
+          {
+            "en": "This is Jane's bag.",
+            "ja": "これはジェーンさんのかばんです。",
+            "tatoeba_id": 218609
+          },
+          {
+            "en": "This bag cost me 6 pounds.",
+            "ja": "このかばんは６ポンドしました。",
+            "tatoeba_id": 223898
+          }
+        ],
+        "meanings": [
+          "bag",
+          "basket"
+        ],
+        "jmdict_id": 1208910
+      },
+      "item_id": "vocab:6e6a06687d",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "cặp; túi xách",
+      "vocabulary_note": {
+        "word": "かばん",
+        "romaji": "kaban",
+        "example": {
+          "ja": "これはジェーンさんのかばんです。",
+          "vi": "Đây là túi của Jane.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 218609
+        },
+        "item_id": "vocab:6e6a06687d",
+        "reading": "かばん",
+        "usage_vi": "Từ vựng: cặp; túi xách. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "cặp; túi xách",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "749f78c9d1",
+        "pos": [
+          "n"
+        ],
+        "word": "花瓶",
+        "level": "N5",
+        "romaji": "kabin",
+        "reading": "かびん",
+        "examples": [
+          {
+            "en": "Put some water into the vase.",
+            "ja": "花びんに水を入れなさい。",
+            "tatoeba_id": 186606
+          },
+          {
+            "en": "There is a vase on the table.",
+            "ja": "テーブルの上に花瓶がある。",
+            "furigana": "テーブルの{上|うえ}に{花瓶|かびん}がある。",
+            "tatoeba_id": 202394
+          }
+        ],
+        "meanings": [
+          "a vase"
+        ],
+        "jmdict_id": 1194870
+      },
+      "item_id": "vocab:749f78c9d1",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "một chiếc bình",
+      "vocabulary_note": {
+        "word": "花瓶",
+        "romaji": "kabin",
+        "example": {
+          "ja": "花びんに水を入れなさい。",
+          "vi": "Đổ một ít nước vào bình.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 186606
+        },
+        "item_id": "vocab:749f78c9d1",
+        "reading": "かびん",
+        "usage_vi": "Từ vựng: một chiếc bình. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "một chiếc bình",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "782272bfda",
+        "pos": [
+          "n"
+        ],
+        "word": "物",
+        "level": "N5",
+        "romaji": "mono",
+        "reading": "もの",
+        "examples": [
+          {
+            "en": "Which bag is yours?",
+            "ja": "どちらのかばんがあなたの物ですか。",
+            "furigana": "どちらのかばんがあなたの{物|もの}ですか。",
+            "tatoeba_id": 200773
+          },
+          {
+            "en": "Are all these books yours?",
+            "ja": "この本はみなあなたの物ですか。",
+            "furigana": "この{本|ほん}はみなあなたの{物|もの}ですか。",
+            "tatoeba_id": 219684
+          }
+        ],
+        "meanings": [
+          "thing"
+        ],
+        "jmdict_id": 1502390
+      },
+      "item_id": "vocab:782272bfda",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "đồ vật; vật",
+      "vocabulary_note": {
+        "word": "物",
+        "romaji": "mono",
+        "example": {
+          "ja": "どちらのかばんがあなたの物ですか。",
+          "vi": "Túi nào của bạn?",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 200773
+        },
+        "item_id": "vocab:782272bfda",
+        "reading": "もの",
+        "usage_vi": "Từ vựng: đồ vật; vật. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "đồ vật; vật",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "785a997045",
+        "pos": [
+          "n"
+        ],
+        "word": "ボールペン",
+        "level": "N5",
+        "romaji": "boorupen",
+        "reading": "ボールペン",
+        "examples": [
+          {
+            "en": "My ballpoint pen just ran out of ink.",
+            "ja": "ボールペンのインクがなくなった。",
+            "tatoeba_id": 196456
+          },
+          {
+            "en": "Will you write with a ballpoint pen?",
+            "ja": "ボールペンで書いていただけませんか？",
+            "furigana": "ボールペンで{書|か}いていただけませんか？",
+            "tatoeba_id": 196458
+          }
+        ],
+        "meanings": [
+          "ball-point pen"
+        ],
+        "jmdict_id": 1123590
+      },
+      "item_id": "vocab:785a997045",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "bút bi",
+      "vocabulary_note": {
+        "word": "ボールペン",
+        "romaji": "boorupen",
+        "example": {
+          "ja": "ボールペンのインクがなくなった。",
+          "vi": "Cây bút bi của tôi vừa hết mực.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 196456
+        },
+        "item_id": "vocab:785a997045",
+        "reading": "ボールペン",
+        "usage_vi": "Từ vựng: bút bi. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "bút bi",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "7f02ae8fa1",
+        "pos": [
+          "adj-i"
+        ],
+        "word": "おいしい",
+        "level": "N5",
+        "romaji": "oishii",
+        "reading": "おいしい",
+        "examples": [
+          {
+            "en": "Thanks for the delicious meal.",
+            "ja": "おいしい食事をありがとう。",
+            "furigana": "おいしい{食事|しょくじ}をありがとう。",
+            "tatoeba_id": 227834
+          },
+          {
+            "en": "This soup is exquisite.",
+            "ja": "なんておいしいスープなんだろう。",
+            "tatoeba_id": 198944
+          }
+        ],
+        "meanings": [
+          "delicious"
+        ],
+        "jmdict_id": 1486650,
+        "other_forms": [
+          "美味しい"
+        ]
+      },
+      "item_id": "vocab:7f02ae8fa1",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "ngon",
+      "vocabulary_note": {
+        "word": "おいしい",
+        "romaji": "oishii",
+        "example": {
+          "ja": "おいしい食事をありがとう。",
+          "vi": "Cảm ơn vì bữa ăn ngon.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 227834
+        },
+        "item_id": "vocab:7f02ae8fa1",
+        "reading": "おいしい",
+        "usage_vi": "Tính từ: ngon. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "ngon",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "8ec35978bd",
+        "pos": [
+          "n"
+        ],
+        "word": "辞書",
+        "level": "N5",
+        "romaji": "jisho",
+        "reading": "じしょ",
+        "examples": [
+          {
+            "en": "You find it in any dictionary.",
+            "ja": "それはどの辞書にもでています。",
+            "furigana": "それはどの{辞書|じしょ}にもでています。",
+            "tatoeba_id": 205423
+          },
+          {
+            "en": "This is the very dictionary that I have wanted so long.",
+            "ja": "これこそずっとほしかった辞書です。",
+            "furigana": "これこそずっとほしかった{辞書|じしょ}です。",
+            "tatoeba_id": 218820
+          }
+        ],
+        "meanings": [
+          "dictionary"
+        ],
+        "jmdict_id": 1318970
+      },
+      "item_id": "vocab:8ec35978bd",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "từ điển",
+      "vocabulary_note": {
+        "word": "辞書",
+        "romaji": "jisho",
+        "example": {
+          "ja": "それはどの辞書にもでています。",
+          "vi": "Bạn có thể tìm thấy nó trong bất kỳ từ điển nào.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 205423
+        },
+        "item_id": "vocab:8ec35978bd",
+        "reading": "じしょ",
+        "usage_vi": "Từ vựng: từ điển. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "từ điển",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "9ac35c3990",
+        "pos": [
+          "num"
+        ],
+        "word": "五つ",
+        "level": "N5",
+        "romaji": "itsutsu",
+        "reading": "いつつ",
+        "examples": [
+          {
+            "en": "This box contains five apples.",
+            "ja": "この箱にはリンゴが五つ入っている。",
+            "furigana": "この{箱|はこ}にはリンゴが{五|いつ}つ{入|はい}っている。",
+            "tatoeba_id": 220200
+          },
+          {
+            "en": "Many restaurants and pubs are on Itsutsugi Street.",
+            "ja": "レストランやパブは五つ木通りにたくさんあります。",
+            "furigana": "レストランやパブは{五|いつ}つ{木|き}{通|どお}りにたくさんあります。",
+            "tatoeba_id": 192345
+          }
+        ],
+        "meanings": [
+          "five"
+        ],
+        "jmdict_id": 1268070
+      },
+      "item_id": "vocab:9ac35c3990",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "năm",
+      "vocabulary_note": {
+        "word": "五つ",
+        "romaji": "itsutsu",
+        "example": {
+          "ja": "この箱にはリンゴが五つ入っている。",
+          "vi": "Hộp này chứa năm quả táo.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 220200
+        },
+        "item_id": "vocab:9ac35c3990",
+        "reading": "いつつ",
+        "usage_vi": "Từ vựng: năm. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "năm",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "a8722990f1",
+        "pos": [
+          "adv"
+        ],
+        "word": "すぐに",
+        "level": "N5",
+        "romaji": "suguni",
+        "reading": "すぐに",
+        "examples": [
+          {
+            "en": "Should I fill it in now?",
+            "ja": "すぐに書かなければなりませんか。",
+            "furigana": "すぐに{書|か}かなければなりませんか。",
+            "tatoeba_id": 214855
+          },
+          {
+            "en": "I may as well start at once.",
+            "ja": "すぐに出かけるほうがよさそうだ。",
+            "furigana": "すぐに{出|で}かけるほうがよさそうだ。",
+            "tatoeba_id": 214879
+          }
+        ],
+        "meanings": [
+          "instantly"
+        ],
+        "jmdict_id": 1430620
+      },
+      "item_id": "vocab:a8722990f1",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "ngay lập tức",
+      "vocabulary_note": {
+        "word": "すぐに",
+        "romaji": "suguni",
+        "example": {
+          "ja": "すぐに書かなければなりませんか。",
+          "vi": "Tôi có nên điền vào bây giờ không?",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 214855
+        },
+        "item_id": "vocab:a8722990f1",
+        "reading": "すぐに",
+        "usage_vi": "Phó từ: ngay lập tức. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "ngay lập tức",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "b62cb9ce4c",
+        "pos": [
+          "n"
+        ],
+        "word": "頭",
+        "level": "N5",
+        "romaji": "atama",
+        "reading": "あたま",
+        "examples": [
+          {
+            "en": "Alice has a flower in her hair.",
+            "ja": "アリスは頭に花をさしています。",
+            "furigana": "アリスは{頭|あたま}に{花|はな}をさしています。",
+            "tatoeba_id": 229971
+          },
+          {
+            "en": "Jill is smart as well as pretty.",
+            "ja": "ジルはかわいいだけでなく頭もよい。",
+            "furigana": "ジルはかわいいだけでなく{頭|あたま}もよい。",
+            "tatoeba_id": 215196
+          }
+        ],
+        "meanings": [
+          "head"
+        ],
+        "jmdict_id": 1582310
+      },
+      "item_id": "vocab:b62cb9ce4c",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "đầu",
+      "vocabulary_note": {
+        "word": "頭",
+        "romaji": "atama",
+        "example": {
+          "ja": "アリスは頭に花をさしています。",
+          "vi": "Alice có một bông hoa trên tóc.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 229971
+        },
+        "item_id": "vocab:b62cb9ce4c",
+        "reading": "あたま",
+        "usage_vi": "Từ vựng: đầu. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "đầu",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "ce75057c4c",
+        "pos": [
+          "adv",
+          "n"
+        ],
+        "word": "すぐ",
+        "level": "N5",
+        "romaji": "sugu",
+        "reading": "すぐ",
+        "examples": [
+          {
+            "en": "It's in plain sight.",
+            "ja": "すぐわかるところにあるよ。",
+            "tatoeba_id": 214924
+          },
+          {
+            "en": "\"Will it stop raining soon?\" \"I'm afraid not.\"",
+            "ja": "「雨がすぐあがるでしょうか」「あがらないと思うよ」",
+            "furigana": "「{雨|あめ}がすぐあがるでしょうか」「あがらないと{思|おも}うよ」",
+            "tatoeba_id": 236397
+          }
+        ],
+        "meanings": [
+          "immediately",
+          "soon",
+          "easily",
+          "right (near)",
+          "honest",
+          "upright"
+        ],
+        "jmdict_id": 1430610,
+        "other_forms": [
+          "直ぐ"
+        ]
+      },
+      "item_id": "vocab:ce75057c4c",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "ngay lập tức; sớm; dễ dàng",
+      "vocabulary_note": {
+        "word": "すぐ",
+        "romaji": "sugu",
+        "example": {
+          "ja": "すぐわかるところにあるよ。",
+          "vi": "Nó ở ngay trong tầm mắt.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 214924
+        },
+        "item_id": "vocab:ce75057c4c",
+        "reading": "すぐ",
+        "usage_vi": "Phó từ: ngay lập tức; sớm; dễ dàng. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "ngay lập tức; sớm; dễ dàng",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "dad2d16220",
+        "pos": [
+          "v1",
+          "vt"
+        ],
+        "word": "覚える",
+        "level": "N5",
+        "romaji": "oboeru",
+        "reading": "おぼえる",
+        "examples": [
+          {
+            "en": "It is hard for foreigners to learn Japanese.",
+            "ja": "日本語は外人にとって覚えにくい。",
+            "furigana": "{日本語|にほんご}は{外人|がいじん}にとって{覚|おぼ}えにくい。",
+            "tatoeba_id": 122337
+          },
+          {
+            "en": "Where did you get the idea?",
+            "ja": "どこでそんなこと覚えてきたんだ。",
+            "furigana": "どこでそんなこと{覚|おぼ}えてきたんだ。",
+            "tatoeba_id": 200989
+          }
+        ],
+        "meanings": [
+          "to remember"
+        ],
+        "jmdict_id": 1206050
+      },
+      "item_id": "vocab:dad2d16220",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "nhớ",
+      "vocabulary_note": {
+        "word": "覚える",
+        "romaji": "oboeru",
+        "example": {
+          "ja": "日本語は外人にとって覚えにくい。",
+          "vi": "Người nước ngoài học tiếng Nhật rất khó.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 122337
+        },
+        "item_id": "vocab:dad2d16220",
+        "reading": "おぼえる",
+        "usage_vi": "Động từ: nhớ. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "nhớ",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "dd1183b005",
+        "pos": [
+          "n"
+        ],
+        "word": "ペン",
+        "level": "N5",
+        "romaji": "pen",
+        "reading": "ペン",
+        "examples": [
+          {
+            "en": "There is a pen between the apple and the book.",
+            "ja": "リンゴと本の間にペンがあります。",
+            "furigana": "リンゴと{本|ほん}の{間|あいだ}にペンがあります。",
+            "tatoeba_id": 192465
+          },
+          {
+            "en": "Write with pen and ink.",
+            "ja": "ペンとインキで書きなさい。",
+            "furigana": "ペンとインキで{書|か}きなさい。",
+            "tatoeba_id": 196625
+          }
+        ],
+        "meanings": [
+          "pen"
+        ],
+        "jmdict_id": 1121380,
+        "other_forms": [
+          "ぺん"
+        ]
+      },
+      "item_id": "vocab:dd1183b005",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "bút",
+      "vocabulary_note": {
+        "word": "ペン",
+        "romaji": "pen",
+        "example": {
+          "ja": "リンゴと本の間にペンがあります。",
+          "vi": "Có một cây bút ở giữa quả táo và cuốn sách.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 192465
+        },
+        "item_id": "vocab:dd1183b005",
+        "reading": "ペン",
+        "usage_vi": "Từ vựng: bút. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "bút",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "e82727193e",
+        "pos": [
+          "v5u",
+          "vt"
+        ],
+        "word": "吸う",
+        "level": "N5",
+        "romaji": "suu",
+        "reading": "すう",
+        "examples": [
+          {
+            "en": "This paper does not absorb ink.",
+            "ja": "この紙はインクを吸わない。",
+            "furigana": "この{紙|かみ}はインクを{吸|す}わない。",
+            "tatoeba_id": 221731
+          },
+          {
+            "en": "You can smoke a pipe when you grow up.",
+            "ja": "大人になったらパイプを吸っていいよ。",
+            "furigana": "{大人|おとな}になったらパイプを{吸|す}っていいよ。",
+            "tatoeba_id": 137481
+          }
+        ],
+        "meanings": [
+          "to smoke",
+          "to suck"
+        ],
+        "jmdict_id": 1228260
+      },
+      "item_id": "vocab:e82727193e",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "hút thuốc; hút",
+      "vocabulary_note": {
+        "word": "吸う",
+        "romaji": "suu",
+        "example": {
+          "ja": "この紙はインクを吸わない。",
+          "vi": "Loại giấy này không thấm mực.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 221731
+        },
+        "item_id": "vocab:e82727193e",
+        "reading": "すう",
+        "usage_vi": "Động từ: hút thuốc; hút. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "hút thuốc; hút",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    },
+    {
+      "kind": "vocab",
+      "level": "N5",
+      "source": {
+        "id": "f16244c585",
+        "pos": [
+          "n",
+          "adv"
+        ],
+        "word": "春",
+        "level": "N5",
+        "romaji": "haru",
+        "reading": "はる",
+        "examples": [
+          {
+            "en": "Cuckoos visit here in spring.",
+            "ja": "カッコウは春にここにやってくる。",
+            "furigana": "カッコウは{春|はる}にここにやってくる。",
+            "tatoeba_id": 226353
+          },
+          {
+            "en": "Every spring the river floods here.",
+            "ja": "春になると川がここであふれる。",
+            "furigana": "{春|はる}になると{川|かわ}がここであふれる。",
+            "tatoeba_id": 147635
+          }
+        ],
+        "meanings": [
+          "spring"
+        ],
+        "jmdict_id": 1341000
+      },
+      "item_id": "vocab:f16244c585",
+      "license": "CC-BY-SA-4.0",
+      "source_file": "data/json/vocab/n5.json",
+      "translation_vi": "mùa xuân",
+      "vocabulary_note": {
+        "word": "春",
+        "romaji": "haru",
+        "example": {
+          "ja": "カッコウは春にここにやってくる。",
+          "vi": "Chim cu đến đây vào mùa xuân.",
+          "source": "tatoeba_translation",
+          "tatoeba_id": 226353
+        },
+        "item_id": "vocab:f16244c585",
+        "reading": "はる",
+        "usage_vi": "Phó từ: mùa xuân. Câu ví dụ bên dưới minh họa cách dùng trong giao tiếp.",
+        "meaning_vi": "mùa xuân",
+        "meaning_language": "vi",
+        "translation_status": "machine_translated_dictionary_requires_review"
+      },
+      "meaning_language": "vi",
+      "translation_status": "machine_translated_dictionary_requires_review"
+    }
+  ]
+}

@@ -29,9 +29,12 @@ models.txt
 api/static/uploads/
 api/debug_raw_shadowing.raw
 api/debug_converted_shadowing.wav
+api/backups/
+api/backend-local.*.log
 
 
 ~$*
 api/static/uploads/
 api/debug_raw_shadowing.raw
 api/debug_converted_shadowing.wav
+/api/.flashcard-model/

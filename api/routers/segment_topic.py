@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session, joinedload
 from typing import List
 
-from database import get_db
-from models.segment_topic import SegmentTopic
-from models.category import Category
-from models.shadowing_segment import ShadowingSegment
-from schemas.segment_topic import SegmentTopicCreate, SegmentTopic as SegTopicSchema
-from schemas.shadowing_segment import ShadowingSegment as SegSchema
+from ..database import get_db
+from ..models.segment_topic import SegmentTopic
+from ..models.category import Category
+from ..models.shadowing_segment import ShadowingSegment
+from ..schemas.segment_topic import SegmentTopicCreate, SegmentTopic as SegTopicSchema
+from ..schemas.shadowing_segment import ShadowingSegment as SegSchema
 
 router = APIRouter(prefix="/segment-topics", tags=["Segment Topics"])
 

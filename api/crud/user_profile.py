@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from models.user_profile import UserProfile
+from ..models.user_profile import UserProfile
 
 
 def get_profile(db: Session, user_firebase_id: str) -> UserProfile | None:

@@ -228,6 +228,16 @@ class AuthService {
         return 'Địa chỉ email không hợp lệ.';
       case 'network-request-failed':
         return 'Mất kết nối mạng. Vui lòng thử lại.';
+      case 'unauthorized-domain':
+        final host = Uri.base.host;
+        if (kIsWeb && host == '127.0.0.1') {
+          final localUrl = Uri.base.replace(host: 'localhost').origin;
+          return 'Firebase chưa cho phép đăng nhập Google trên $host. '
+              'Hãy thử mở $localUrl. Nếu vẫn gặp lỗi, thêm localhost '
+              'vào Authorized domains trong Firebase Authentication.';
+        }
+        return 'Firebase chưa cho phép đăng nhập Google trên tên miền này. '
+            'Hãy thêm tên miền vào Authorized domains trong Firebase Authentication.';
       case 'too-many-requests':
         return 'Quá nhiều lần thử. Vui lòng đợi một lúc.';
       default:

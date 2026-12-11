@@ -8,6 +8,8 @@ Standalone snapshot of the Flutter learning app and FastAPI backend.
 - `api/` — FastAPI backend and database code.
 - `docs/` — project assignment workbook, project map, and run guide.
 
+Unit N5 pilot: [data import, grading, progression and review API](api/CURRICULUM.vi.md).
+
 ## Team contribution
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branch, commit, ownership, and pull request rules.
@@ -20,21 +22,27 @@ Standalone snapshot of the Flutter learning app and FastAPI backend.
 ```powershell
 cd flutter_application_1
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --web-hostname localhost --web-port 8081
 ```
 
 ## Run the API
 
-Install Python 3, then from the repository root:
+Install Python 3, then run these commands from the repository root. Set
+`DATABASE_BACKEND` to `mysql` when using the MySQL credentials in `api/.env`;
+use `sqlite` for a local SQLite database.
 
 ```powershell
-cd api
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:DATABASE_BACKEND = "sqlite"
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+py -3 -m venv .\api\.venv
+.\api\.venv\Scripts\python.exe -m pip install -r .\api\requirements.txt
+$env:DATABASE_BACKEND = "mysql"
+.\api\.venv\Scripts\python.exe -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 API docs: `http://127.0.0.1:8000/docs`. Flutter Web uses `127.0.0.1:8000`; Android Emulator uses `10.0.2.2:8000`.
+
+The N5 curriculum, grading and reviews work without a Gemini key. Gemini is
+only needed for the AI features that call it. Use MySQL to access the existing
+25-unit curriculum; an empty SQLite database will show an empty learning map.
+`api/.env` is loaded from its absolute project path regardless of working directory.
 
 Firebase client configuration is in the Flutter project. Keep server API keys in local environment variables, not in Git.

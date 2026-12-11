@@ -1,12 +1,12 @@
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends
 
-from database import get_db
-from models.lesson import Lesson
-from models.roleplay import RoleplayScenario, RoleplaySession
-from models.shadowing_result import ShadowingResult
-from models.shadowing_topic import ShadowingTopic
-from models.vocabulary import Vocabulary
+from ..database import get_db
+from ..models.lesson import Lesson
+from ..models.roleplay import RoleplayScenario, RoleplaySession
+from ..models.shadowing_result import ShadowingResult
+from ..models.shadowing_topic import ShadowingTopic
+from ..models.vocabulary import Vocabulary
 
 
 router = APIRouter(prefix="/admin", tags=["Admin"])

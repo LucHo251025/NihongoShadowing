@@ -7,7 +7,7 @@ Hướng dẫn này mô tả thiết lập local. Flutter Web/API chưa được
 - Git, Flutter SDK và Android Studio nếu chạy Android Emulator.
 - Python 3 và pip để chạy FastAPI.
 - Truy cập Firebase project đã cấu hình trong `flutter_application_1/lib/firebase_options.dart`.
-- Gemini API key được chủ project cấp để backend hiện tại khởi động; Azure/Google keys chỉ cần cho các nhánh dịch vụ tương ứng.
+- Gemini API key chỉ cần cho tính năng AI gọi Gemini. Backend, lộ trình N5, chấm đáp án và ôn tập chạy được khi key trống. Azure/Google keys chỉ cần cho các dịch vụ tương ứng.
 
 ## 2. Cấu hình API lần đầu
 
@@ -23,17 +23,22 @@ notepad api\.env
 ## 3. Cài và chạy backend
 
 ```powershell
-Set-Location -LiteralPath .\api
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+Set-Location -LiteralPath "D:\duong-dan\NihongoShadowing"
+py -3 -m venv .\api\.venv
+.\api\.venv\Scripts\python.exe -m pip install -r .\api\requirements.txt
+$env:DATABASE_BACKEND = "mysql"
+.\api\.venv\Scripts\python.exe -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Nếu `py -3` không nhận diện được, thử `python -m venv .venv` sau khi cài Python và mở terminal mới. Nếu cả hai lệnh chưa có trong `PATH`, chạy lại Python installer, bật `py launcher` và `Add Python to environment variables`, rồi mở terminal mới.
+Nếu `py -3` không nhận diện được, thử `python -m venv .\api\.venv` sau khi cài Python và mở terminal mới. Nếu cả hai lệnh chưa có trong `PATH`, chạy lại Python installer, bật `py launcher` và `Add Python to environment variables`, rồi mở terminal mới.
 
 Giữ terminal backend mở. Mở `http://127.0.0.1:8000/docs`; API chỉ sẵn sàng khi Uvicorn báo ứng dụng đã startup xong và trang docs tải được.
 
-Trong cấu hình local, `DATABASE_BACKEND=sqlite` dùng database `api/nihongo_learning1.db`. Dữ liệu SQLite là dữ liệu local; không commit file database.
+Lộ trình đã nhập nằm trong MySQL `nihongo_demo`, theo cấu hình `api/.env`.
+Lệnh trên ghi đè biến `DATABASE_BACKEND=sqlite` có thể còn lưu ở terminal.
+SQLite là database riêng, không tự có dữ liệu từ MySQL. Chỉ dùng khi chủ động
+thử nghiệm với SQLite; không commit file database. Không cần nhập lại dataset
+nếu MySQL đã có đủ bài.
 
 ## 4. Chạy Flutter Web
 
@@ -42,10 +47,30 @@ Mở terminal thứ hai tại root repo:
 ```powershell
 Set-Location -LiteralPath "C:\duong-dan\NihongoShadowing-Standalone\flutter_application_1"
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --web-hostname localhost --web-port 8081
 ```
 
 Web hiện gọi API tại `http://127.0.0.1:8000`. API phải chạy trên cùng máy.
+
+Mở `http://localhost:8081` để đăng nhập Google. Nếu gặp
+`auth/unauthorized-domain`, kiểm tra **Firebase Console → Authentication →
+Settings → Authorized domains** của dự án Firebase dùng khi phát triển.
+Thêm `localhost` nếu còn thiếu. Nếu cần dùng địa chỉ IP thay cho tên máy,
+dùng `127.0.0.1` làm mục riêng. Chỉ nhập tên máy, không kèm giao thức
+hoặc cổng. Địa chỉ FastAPI ở cổng 8000 là cấu hình riêng.
+
+### Chấm phát âm flashcard trên máy local
+Để chấm phát âm flashcard bằng mô hình AI local khi chưa có Azure Speech,
+chạy hai lệnh dưới đây ở root repo rồi khởi động lại backend:
+
+```powershell
+.\api\.venv\Scripts\python.exe -m pip install -r .\api\requirements-flashcard-speech.txt
+.\api\.venv\Scripts\python.exe -m api.scripts.setup_flashcard_speech
+```
+
+Mô hình HuBERT tiếng Nhật được tải một lần vào `api/.flashcard-model`.
+Bản thu được xử lý trên backend local. Phần trăm phản ánh độ khớp chuỗi âm
+với cách đọc của thẻ và dùng làm điểm tham khảo khi luyện.
 
 ## 5. Android Emulator và thiết bị thật
 
@@ -58,7 +83,8 @@ Web hiện gọi API tại `http://127.0.0.1:8000`. API phải chạy trên cùn
 | Triệu chứng | Kiểm tra |
 |---|---|
 | `ERR_CONNECTION_REFUSED` hoặc `Failed to fetch` | Backend chưa chạy/startup thất bại, sai host/port, hoặc Flutter dùng URL không đúng môi trường. Xem terminal backend và thử `/docs`. |
-| `No API key was provided` khi startup | Chưa có `GEMINI_API_KEY` hợp lệ trong `api/.env`; cần key từ chủ project. Không dùng placeholder. |
+| Gemini key trống | Vẫn chạy backend và học N5 được. Chỉ tính năng AI gọi Gemini chưa có phản hồi AI thật; không cần key giả. |
+| Bản đồ hiện `0 / 0` bài | Kiểm tra backend có chạy với `DATABASE_BACKEND=mysql` và `MYSQL_DATABASE=nihongo_demo` trong `api/.env`. Dừng backend cũ rồi chạy lại lệnh trên; SQLite rỗng không có bài MySQL. |
 | Firebase login lỗi | Kiểm tra Firebase project, provider đăng nhập, domain Web và config platform; Firebase Auth độc lập với FastAPI. |
 | Python/pip không nhận diện | Cài Python 3, bật Python PATH/launcher, mở terminal mới; kiểm tra `py -3 --version` hoặc `python --version`. |
 

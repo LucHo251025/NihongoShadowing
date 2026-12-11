@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, Header
 from sqlalchemy.orm import Session
 from typing import Optional
 
-from database import get_db
-from schemas import user_profile as schemas
-from crud import user_profile as crud
+from ..database import get_db
+from ..schemas import user_profile as schemas
+from ..crud import user_profile as crud
 
 router = APIRouter(
     prefix="/profile",

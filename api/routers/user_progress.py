@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, Header
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
-from database import get_db
-from schemas import user_progress as schemas
-from crud import user_progress as crud
-from models.lesson import Lesson
-from models.user_progress import UserProgress as UserProgressModel
+from ..database import get_db
+from ..schemas import user_progress as schemas
+from ..crud import user_progress as crud
+from ..models.lesson import Lesson
+from ..models.user_progress import UserProgress as UserProgressModel
 
 router = APIRouter(
     prefix="/progress",

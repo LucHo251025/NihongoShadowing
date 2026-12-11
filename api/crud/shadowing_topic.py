@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 
-from models.shadowing_segment import ShadowingSegment
-from models.shadowing_topic import ShadowingTopic
-from models.vocabulary import Vocabulary
-from schemas.shadowing_topic import ShadowingTopicCreate
+from ..models.shadowing_segment import ShadowingSegment
+from ..models.shadowing_topic import ShadowingTopic
+from ..models.vocabulary import Vocabulary
+from ..schemas.shadowing_topic import ShadowingTopicCreate
 
 
 def get_topics(db: Session, skip: int = 0, limit: int = 100):

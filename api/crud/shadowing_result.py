@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from models.shadowing_result import ShadowingResult
-from schemas.shadowing_result import ShadowingResultCreate
+from ..models.shadowing_result import ShadowingResult
+from ..schemas.shadowing_result import ShadowingResultCreate
 
 def create_result(db: Session, result: ShadowingResultCreate):
     db_result = ShadowingResult(

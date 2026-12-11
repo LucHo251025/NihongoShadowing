@@ -1,0 +1,1706 @@
+{
+  "unit": {
+    "unit_id": "intro-kana",
+    "level": "N5",
+    "sequence": 0,
+    "lesson_kind": "kana_foundation",
+    "title_vi": "Bảng chữ cái Hiragana và Katakana",
+    "objective_vi": "Làm quen mặt chữ, cách đọc và các quy tắc âm cơ bản trước khi học từ vựng N5.",
+    "status": "published_foundation",
+    "prerequisite_unit_ids": [],
+    "learning_stages": [
+      "flashcards",
+      "vocab_test"
+    ],
+    "vocab_ids": [
+      "kana:hiragana:0",
+      "kana:hiragana:1",
+      "kana:hiragana:2",
+      "kana:hiragana:3",
+      "kana:hiragana:4",
+      "kana:hiragana:5",
+      "kana:hiragana:6",
+      "kana:hiragana:7",
+      "kana:hiragana:8",
+      "kana:hiragana:9",
+      "kana:katakana:0",
+      "kana:katakana:1",
+      "kana:katakana:2",
+      "kana:katakana:3",
+      "kana:katakana:4",
+      "kana:katakana:5",
+      "kana:katakana:6",
+      "kana:katakana:7",
+      "kana:katakana:8",
+      "kana:katakana:9"
+    ],
+    "grammar_ids": [],
+    "kanji_ids": [],
+    "kana_groups": [
+      {
+        "script": "Hiragana",
+        "characters": [
+          "あ",
+          "い",
+          "う",
+          "え",
+          "お"
+        ],
+        "romaji": [
+          "a",
+          "i",
+          "u",
+          "e",
+          "o"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "か",
+          "き",
+          "く",
+          "け",
+          "こ"
+        ],
+        "romaji": [
+          "ka",
+          "ki",
+          "ku",
+          "ke",
+          "ko"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "さ",
+          "し",
+          "す",
+          "せ",
+          "そ"
+        ],
+        "romaji": [
+          "sa",
+          "shi",
+          "su",
+          "se",
+          "so"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "た",
+          "ち",
+          "つ",
+          "て",
+          "と"
+        ],
+        "romaji": [
+          "ta",
+          "chi",
+          "tsu",
+          "te",
+          "to"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "な",
+          "に",
+          "ぬ",
+          "ね",
+          "の"
+        ],
+        "romaji": [
+          "na",
+          "ni",
+          "nu",
+          "ne",
+          "no"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "は",
+          "ひ",
+          "ふ",
+          "へ",
+          "ほ"
+        ],
+        "romaji": [
+          "ha",
+          "hi",
+          "fu",
+          "he",
+          "ho"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "ま",
+          "み",
+          "む",
+          "め",
+          "も"
+        ],
+        "romaji": [
+          "ma",
+          "mi",
+          "mu",
+          "me",
+          "mo"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "や",
+          "ゆ",
+          "よ"
+        ],
+        "romaji": [
+          "ya",
+          "yu",
+          "yo"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "ら",
+          "り",
+          "る",
+          "れ",
+          "ろ"
+        ],
+        "romaji": [
+          "ra",
+          "ri",
+          "ru",
+          "re",
+          "ro"
+        ]
+      },
+      {
+        "script": "Hiragana",
+        "characters": [
+          "わ",
+          "を",
+          "ん"
+        ],
+        "romaji": [
+          "wa",
+          "wo",
+          "n"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "ア",
+          "イ",
+          "ウ",
+          "エ",
+          "オ"
+        ],
+        "romaji": [
+          "a",
+          "i",
+          "u",
+          "e",
+          "o"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "カ",
+          "キ",
+          "ク",
+          "ケ",
+          "コ"
+        ],
+        "romaji": [
+          "ka",
+          "ki",
+          "ku",
+          "ke",
+          "ko"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "サ",
+          "シ",
+          "ス",
+          "セ",
+          "ソ"
+        ],
+        "romaji": [
+          "sa",
+          "shi",
+          "su",
+          "se",
+          "so"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "タ",
+          "チ",
+          "ツ",
+          "テ",
+          "ト"
+        ],
+        "romaji": [
+          "ta",
+          "chi",
+          "tsu",
+          "te",
+          "to"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "ナ",
+          "ニ",
+          "ヌ",
+          "ネ",
+          "ノ"
+        ],
+        "romaji": [
+          "na",
+          "ni",
+          "nu",
+          "ne",
+          "no"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "ハ",
+          "ヒ",
+          "フ",
+          "ヘ",
+          "ホ"
+        ],
+        "romaji": [
+          "ha",
+          "hi",
+          "fu",
+          "he",
+          "ho"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "マ",
+          "ミ",
+          "ム",
+          "メ",
+          "モ"
+        ],
+        "romaji": [
+          "ma",
+          "mi",
+          "mu",
+          "me",
+          "mo"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "ヤ",
+          "ユ",
+          "ヨ"
+        ],
+        "romaji": [
+          "ya",
+          "yu",
+          "yo"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "ラ",
+          "リ",
+          "ル",
+          "レ",
+          "ロ"
+        ],
+        "romaji": [
+          "ra",
+          "ri",
+          "ru",
+          "re",
+          "ro"
+        ]
+      },
+      {
+        "script": "Katakana",
+        "characters": [
+          "ワ",
+          "ヲ",
+          "ン"
+        ],
+        "romaji": [
+          "wa",
+          "wo",
+          "n"
+        ]
+      }
+    ],
+    "kana_extras": [
+      {
+        "section": "Âm đục và bán đục",
+        "hiragana": [
+          "が",
+          "ぎ",
+          "ぐ",
+          "げ",
+          "ご"
+        ],
+        "katakana": [
+          "ガ",
+          "ギ",
+          "グ",
+          "ゲ",
+          "ゴ"
+        ],
+        "romaji": [
+          "ga",
+          "gi",
+          "gu",
+          "ge",
+          "go"
+        ]
+      },
+      {
+        "section": "Âm đục và bán đục",
+        "hiragana": [
+          "ざ",
+          "じ",
+          "ず",
+          "ぜ",
+          "ぞ"
+        ],
+        "katakana": [
+          "ザ",
+          "ジ",
+          "ズ",
+          "ゼ",
+          "ゾ"
+        ],
+        "romaji": [
+          "za",
+          "ji",
+          "zu",
+          "ze",
+          "zo"
+        ]
+      },
+      {
+        "section": "Âm đục và bán đục",
+        "hiragana": [
+          "だ",
+          "ぢ",
+          "づ",
+          "で",
+          "ど"
+        ],
+        "katakana": [
+          "ダ",
+          "ヂ",
+          "ヅ",
+          "デ",
+          "ド"
+        ],
+        "romaji": [
+          "da",
+          "ji",
+          "zu",
+          "de",
+          "do"
+        ]
+      },
+      {
+        "section": "Âm đục và bán đục",
+        "hiragana": [
+          "ば",
+          "び",
+          "ぶ",
+          "べ",
+          "ぼ"
+        ],
+        "katakana": [
+          "バ",
+          "ビ",
+          "ブ",
+          "ベ",
+          "ボ"
+        ],
+        "romaji": [
+          "ba",
+          "bi",
+          "bu",
+          "be",
+          "bo"
+        ]
+      },
+      {
+        "section": "Âm đục và bán đục",
+        "hiragana": [
+          "ぱ",
+          "ぴ",
+          "ぷ",
+          "ぺ",
+          "ぽ"
+        ],
+        "katakana": [
+          "パ",
+          "ピ",
+          "プ",
+          "ペ",
+          "ポ"
+        ],
+        "romaji": [
+          "pa",
+          "pi",
+          "pu",
+          "pe",
+          "po"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "きゃ",
+          "きゅ",
+          "きょ"
+        ],
+        "katakana": [
+          "キャ",
+          "キュ",
+          "キョ"
+        ],
+        "romaji": [
+          "kya",
+          "kyu",
+          "kyo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "しゃ",
+          "しゅ",
+          "しょ"
+        ],
+        "katakana": [
+          "シャ",
+          "シュ",
+          "ショ"
+        ],
+        "romaji": [
+          "sha",
+          "shu",
+          "sho"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "ちゃ",
+          "ちゅ",
+          "ちょ"
+        ],
+        "katakana": [
+          "チャ",
+          "チュ",
+          "チョ"
+        ],
+        "romaji": [
+          "cha",
+          "chu",
+          "cho"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "にゃ",
+          "にゅ",
+          "にょ"
+        ],
+        "katakana": [
+          "ニャ",
+          "ニュ",
+          "ニョ"
+        ],
+        "romaji": [
+          "nya",
+          "nyu",
+          "nyo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "ひゃ",
+          "ひゅ",
+          "ひょ"
+        ],
+        "katakana": [
+          "ヒャ",
+          "ヒュ",
+          "ヒョ"
+        ],
+        "romaji": [
+          "hya",
+          "hyu",
+          "hyo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "みゃ",
+          "みゅ",
+          "みょ"
+        ],
+        "katakana": [
+          "ミャ",
+          "ミュ",
+          "ミョ"
+        ],
+        "romaji": [
+          "mya",
+          "myu",
+          "myo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "りゃ",
+          "りゅ",
+          "りょ"
+        ],
+        "katakana": [
+          "リャ",
+          "リュ",
+          "リョ"
+        ],
+        "romaji": [
+          "rya",
+          "ryu",
+          "ryo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "ぎゃ",
+          "ぎゅ",
+          "ぎょ"
+        ],
+        "katakana": [
+          "ギャ",
+          "ギュ",
+          "ギョ"
+        ],
+        "romaji": [
+          "gya",
+          "gyu",
+          "gyo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "じゃ",
+          "じゅ",
+          "じょ"
+        ],
+        "katakana": [
+          "ジャ",
+          "ジュ",
+          "ジョ"
+        ],
+        "romaji": [
+          "ja",
+          "ju",
+          "jo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "びゃ",
+          "びゅ",
+          "びょ"
+        ],
+        "katakana": [
+          "ビャ",
+          "ビュ",
+          "ビョ"
+        ],
+        "romaji": [
+          "bya",
+          "byu",
+          "byo"
+        ]
+      },
+      {
+        "section": "Âm ghép",
+        "hiragana": [
+          "ぴゃ",
+          "ぴゅ",
+          "ぴょ"
+        ],
+        "katakana": [
+          "ピャ",
+          "ピュ",
+          "ピョ"
+        ],
+        "romaji": [
+          "pya",
+          "pyu",
+          "pyo"
+        ]
+      }
+    ],
+    "kana_rules": [
+      {
+        "title": "Bắt đầu từ đâu?",
+        "text": "Học Hiragana trước, rồi Katakana. Mỗi lần học 1–2 hàng, đọc to và viết lại từng chữ. Không cần thuộc tất cả trong một buổi. Kana là chữ ghi âm, mỗi chữ không có nghĩa riêng."
+      },
+      {
+        "title": "Hai bảng chữ",
+        "text": "Hiragana dùng cho nhiều từ tiếng Nhật và đuôi ngữ pháp. Katakana thường dùng cho từ mượn và tên nước ngoài. Ví dụ: ねこ (neko, mèo), カメラ (kamera, máy ảnh)."
+      },
+      {
+        "title": "Âm đục và âm bán đục",
+        "text": "Dấu ゛ đổi k→g, s→z, t→d, h→b; dấu ゜ đổi h→p. Ví dụ か→が, は→ば→ぱ. じ/ぢ thường cùng đọc ji, ず/づ thường cùng đọc zu; không dùng chúng làm hai đáp án phân biệt cách đọc."
+      },
+      {
+        "title": "Âm ghép với chữ nhỏ",
+        "text": "き + ゃ nhỏ thành きゃ (kya), một nhịp. Phân biệt きや (ki-ya), hai nhịp. Các tổ hợp trong bảng âm ghép dùng ゃ・ゅ・ょ nhỏ."
+      },
+      {
+        "title": "Âm ngắt っ・ッ",
+        "text": "Chữ っ nhỏ tạo một nhịp ngắt trước phụ âm: きって (kitte, tem). Phân biệt つ (tsu) bình thường. Katakana dùng ッ, ví dụ ベッド (beddo, giường)."
+      },
+      {
+        "title": "Trường âm",
+        "text": "Kéo dài nguyên âm thêm một nhịp: おかあさん (okaasan, mẹ), おにいさん (oniisan, anh trai), せんせい (sensei, giáo viên), がっこう (gakkou, trường học). Katakana thường dùng ー: コーヒー (koohii, cà phê)."
+      },
+      {
+        "title": "Cách đọc trợ từ",
+        "text": "Khi làm trợ từ, は đọc wa, へ đọc e, を thường đọc o. Trong bảng chữ, tên/cách phiên tự cơ bản là ha, he, wo. Ví dụ わたしは (watashi wa). ん là một nhịp riêng; âm r tiếng Nhật là âm chạm nhẹ, không rung kéo dài."
+      }
+    ],
+    "assessment_note_vi": "20 câu làm quen, mỗi hàng một câu; tiếp tục ôn từng chữ để đọc thành thạo.",
+    "shadowing": {
+      "status": "deferred"
+    },
+    "active_exercise_ids": [
+      "intro-kana:hiragana:0:v1",
+      "intro-kana:hiragana:1:v1",
+      "intro-kana:hiragana:2:v1",
+      "intro-kana:hiragana:3:v1",
+      "intro-kana:hiragana:4:v1",
+      "intro-kana:hiragana:5:v1",
+      "intro-kana:hiragana:6:v1",
+      "intro-kana:hiragana:7:v1",
+      "intro-kana:hiragana:8:v1",
+      "intro-kana:hiragana:9:v1",
+      "intro-kana:katakana:0:v1",
+      "intro-kana:katakana:1:v1",
+      "intro-kana:katakana:2:v1",
+      "intro-kana:katakana:3:v1",
+      "intro-kana:katakana:4:v1",
+      "intro-kana:katakana:5:v1",
+      "intro-kana:katakana:6:v1",
+      "intro-kana:katakana:7:v1",
+      "intro-kana:katakana:8:v1",
+      "intro-kana:katakana:9:v1"
+    ]
+  },
+  "items": [
+    {
+      "item_id": "kana:hiragana:0",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "あ い う え お",
+        "reading": "あ い う え お",
+        "romaji": "a i u e o"
+      },
+      "translation_vi": "Hàng a · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:1",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "か き く け こ",
+        "reading": "か き く け こ",
+        "romaji": "ka ki ku ke ko"
+      },
+      "translation_vi": "Hàng ka · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:2",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "さ し す せ そ",
+        "reading": "さ し す せ そ",
+        "romaji": "sa shi su se so"
+      },
+      "translation_vi": "Hàng sa · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:3",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "た ち つ て と",
+        "reading": "た ち つ て と",
+        "romaji": "ta chi tsu te to"
+      },
+      "translation_vi": "Hàng ta · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:4",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "な に ぬ ね の",
+        "reading": "な に ぬ ね の",
+        "romaji": "na ni nu ne no"
+      },
+      "translation_vi": "Hàng na · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:5",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "は ひ ふ へ ほ",
+        "reading": "は ひ ふ へ ほ",
+        "romaji": "ha hi fu he ho"
+      },
+      "translation_vi": "Hàng ha · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:6",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ま み む め も",
+        "reading": "ま み む め も",
+        "romaji": "ma mi mu me mo"
+      },
+      "translation_vi": "Hàng ma · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:7",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "や ゆ よ",
+        "reading": "や ゆ よ",
+        "romaji": "ya yu yo"
+      },
+      "translation_vi": "Hàng ya · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:8",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ら り る れ ろ",
+        "reading": "ら り る れ ろ",
+        "romaji": "ra ri ru re ro"
+      },
+      "translation_vi": "Hàng ra · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:hiragana:9",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "わ を ん",
+        "reading": "わ を ん",
+        "romaji": "wa wo n"
+      },
+      "translation_vi": "Hàng wa · Hiragana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:0",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ア イ ウ エ オ",
+        "reading": "ア イ ウ エ オ",
+        "romaji": "a i u e o"
+      },
+      "translation_vi": "Hàng a · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:1",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "カ キ ク ケ コ",
+        "reading": "カ キ ク ケ コ",
+        "romaji": "ka ki ku ke ko"
+      },
+      "translation_vi": "Hàng ka · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:2",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "サ シ ス セ ソ",
+        "reading": "サ シ ス セ ソ",
+        "romaji": "sa shi su se so"
+      },
+      "translation_vi": "Hàng sa · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:3",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "タ チ ツ テ ト",
+        "reading": "タ チ ツ テ ト",
+        "romaji": "ta chi tsu te to"
+      },
+      "translation_vi": "Hàng ta · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:4",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ナ ニ ヌ ネ ノ",
+        "reading": "ナ ニ ヌ ネ ノ",
+        "romaji": "na ni nu ne no"
+      },
+      "translation_vi": "Hàng na · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:5",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ハ ヒ フ ヘ ホ",
+        "reading": "ハ ヒ フ ヘ ホ",
+        "romaji": "ha hi fu he ho"
+      },
+      "translation_vi": "Hàng ha · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:6",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "マ ミ ム メ モ",
+        "reading": "マ ミ ム メ モ",
+        "romaji": "ma mi mu me mo"
+      },
+      "translation_vi": "Hàng ma · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:7",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ヤ ユ ヨ",
+        "reading": "ヤ ユ ヨ",
+        "romaji": "ya yu yo"
+      },
+      "translation_vi": "Hàng ya · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:8",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ラ リ ル レ ロ",
+        "reading": "ラ リ ル レ ロ",
+        "romaji": "ra ri ru re ro"
+      },
+      "translation_vi": "Hàng ra · Katakana",
+      "meaning_language": "vi"
+    },
+    {
+      "item_id": "kana:katakana:9",
+      "unit_id": "intro-kana",
+      "level": "N5",
+      "kind": "vocab",
+      "source": {
+        "word": "ワ ヲ ン",
+        "reading": "ワ ヲ ン",
+        "romaji": "wa wo n"
+      },
+      "translation_vi": "Hàng wa · Katakana",
+      "meaning_language": "vi"
+    }
+  ],
+  "exercises": [
+    {
+      "exercise_id": "intro-kana:hiragana:0:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:0"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “a”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "あ"
+        },
+        {
+          "id": "b",
+          "text": "か"
+        },
+        {
+          "id": "c",
+          "text": "さ"
+        },
+        {
+          "id": "d",
+          "text": "た"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "あ đọc là a. Hàng này: あ (a) · い (i) · う (u) · え (e) · お (o)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 0
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:1:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:1"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “ka”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "あ"
+        },
+        {
+          "id": "b",
+          "text": "さ"
+        },
+        {
+          "id": "c",
+          "text": "た"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "か đọc là ka. Hàng này: か (ka) · き (ki) · く (ku) · け (ke) · こ (ko)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 1
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:2:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:2"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “sa”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "か"
+        },
+        {
+          "id": "b",
+          "text": "た"
+        },
+        {
+          "id": "c",
+          "text": "さ"
+        },
+        {
+          "id": "d",
+          "text": "あ"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "さ đọc là sa. Hàng này: さ (sa) · し (shi) · す (su) · せ (se) · そ (so)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 2
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:3:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:3"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “ta”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "さ"
+        },
+        {
+          "id": "b",
+          "text": "た"
+        },
+        {
+          "id": "c",
+          "text": "あ"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "た đọc là ta. Hàng này: た (ta) · ち (chi) · つ (tsu) · て (te) · と (to)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 3
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:4:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:4"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “na”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "な"
+        },
+        {
+          "id": "b",
+          "text": "あ"
+        },
+        {
+          "id": "c",
+          "text": "か"
+        },
+        {
+          "id": "d",
+          "text": "さ"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "な đọc là na. Hàng này: な (na) · に (ni) · ぬ (nu) · ね (ne) · の (no)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 4
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:5:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:5"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “ha”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "あ"
+        },
+        {
+          "id": "b",
+          "text": "か"
+        },
+        {
+          "id": "c",
+          "text": "さ"
+        },
+        {
+          "id": "d",
+          "text": "は"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "は đọc là ha. Hàng này: は (ha) · ひ (hi) · ふ (fu) · へ (he) · ほ (ho)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 5
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:6:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:6"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “ma”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "か"
+        },
+        {
+          "id": "b",
+          "text": "さ"
+        },
+        {
+          "id": "c",
+          "text": "ま"
+        },
+        {
+          "id": "d",
+          "text": "あ"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "ま đọc là ma. Hàng này: ま (ma) · み (mi) · む (mu) · め (me) · も (mo)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 6
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:7:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:7"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “ya”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "さ"
+        },
+        {
+          "id": "b",
+          "text": "や"
+        },
+        {
+          "id": "c",
+          "text": "あ"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "や đọc là ya. Hàng này: や (ya) · ゆ (yu) · よ (yo)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 7
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:8:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:8"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “ra”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ら"
+        },
+        {
+          "id": "b",
+          "text": "あ"
+        },
+        {
+          "id": "c",
+          "text": "か"
+        },
+        {
+          "id": "d",
+          "text": "さ"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "ら đọc là ra. Hàng này: ら (ra) · り (ri) · る (ru) · れ (re) · ろ (ro)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 8
+    },
+    {
+      "exercise_id": "intro-kana:hiragana:9:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:hiragana:9"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Hiragana có cách đọc “wa”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "あ"
+        },
+        {
+          "id": "b",
+          "text": "か"
+        },
+        {
+          "id": "c",
+          "text": "さ"
+        },
+        {
+          "id": "d",
+          "text": "わ"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "わ đọc là wa. Hàng này: わ (wa) · を (wo) · ん (n)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 9
+    },
+    {
+      "exercise_id": "intro-kana:katakana:0:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:0"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “a”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ア"
+        },
+        {
+          "id": "b",
+          "text": "カ"
+        },
+        {
+          "id": "c",
+          "text": "サ"
+        },
+        {
+          "id": "d",
+          "text": "タ"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "ア đọc là a. Hàng này: ア (a) · イ (i) · ウ (u) · エ (e) · オ (o)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 10
+    },
+    {
+      "exercise_id": "intro-kana:katakana:1:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:1"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “ka”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ア"
+        },
+        {
+          "id": "b",
+          "text": "サ"
+        },
+        {
+          "id": "c",
+          "text": "タ"
+        },
+        {
+          "id": "d",
+          "text": "カ"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "カ đọc là ka. Hàng này: カ (ka) · キ (ki) · ク (ku) · ケ (ke) · コ (ko)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 11
+    },
+    {
+      "exercise_id": "intro-kana:katakana:2:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:2"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “sa”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "カ"
+        },
+        {
+          "id": "b",
+          "text": "タ"
+        },
+        {
+          "id": "c",
+          "text": "サ"
+        },
+        {
+          "id": "d",
+          "text": "ア"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "サ đọc là sa. Hàng này: サ (sa) · シ (shi) · ス (su) · セ (se) · ソ (so)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 12
+    },
+    {
+      "exercise_id": "intro-kana:katakana:3:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:3"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “ta”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "サ"
+        },
+        {
+          "id": "b",
+          "text": "タ"
+        },
+        {
+          "id": "c",
+          "text": "ア"
+        },
+        {
+          "id": "d",
+          "text": "カ"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "タ đọc là ta. Hàng này: タ (ta) · チ (chi) · ツ (tsu) · テ (te) · ト (to)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 13
+    },
+    {
+      "exercise_id": "intro-kana:katakana:4:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:4"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “na”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ナ"
+        },
+        {
+          "id": "b",
+          "text": "ア"
+        },
+        {
+          "id": "c",
+          "text": "カ"
+        },
+        {
+          "id": "d",
+          "text": "サ"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "ナ đọc là na. Hàng này: ナ (na) · ニ (ni) · ヌ (nu) · ネ (ne) · ノ (no)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 14
+    },
+    {
+      "exercise_id": "intro-kana:katakana:5:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:5"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “ha”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ア"
+        },
+        {
+          "id": "b",
+          "text": "カ"
+        },
+        {
+          "id": "c",
+          "text": "サ"
+        },
+        {
+          "id": "d",
+          "text": "ハ"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "ハ đọc là ha. Hàng này: ハ (ha) · ヒ (hi) · フ (fu) · ヘ (he) · ホ (ho)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 15
+    },
+    {
+      "exercise_id": "intro-kana:katakana:6:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:6"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “ma”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "カ"
+        },
+        {
+          "id": "b",
+          "text": "サ"
+        },
+        {
+          "id": "c",
+          "text": "マ"
+        },
+        {
+          "id": "d",
+          "text": "ア"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "マ đọc là ma. Hàng này: マ (ma) · ミ (mi) · ム (mu) · メ (me) · モ (mo)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 16
+    },
+    {
+      "exercise_id": "intro-kana:katakana:7:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:7"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “ya”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "サ"
+        },
+        {
+          "id": "b",
+          "text": "ヤ"
+        },
+        {
+          "id": "c",
+          "text": "ア"
+        },
+        {
+          "id": "d",
+          "text": "カ"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "ヤ đọc là ya. Hàng này: ヤ (ya) · ユ (yu) · ヨ (yo)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 17
+    },
+    {
+      "exercise_id": "intro-kana:katakana:8:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:8"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “ra”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ラ"
+        },
+        {
+          "id": "b",
+          "text": "ア"
+        },
+        {
+          "id": "c",
+          "text": "カ"
+        },
+        {
+          "id": "d",
+          "text": "サ"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "ラ đọc là ra. Hàng này: ラ (ra) · リ (ri) · ル (ru) · レ (re) · ロ (ro)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 18
+    },
+    {
+      "exercise_id": "intro-kana:katakana:9:v1",
+      "unit_id": "intro-kana",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "kana:katakana:9"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn chữ Katakana có cách đọc “wa”.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ア"
+        },
+        {
+          "id": "b",
+          "text": "カ"
+        },
+        {
+          "id": "c",
+          "text": "サ"
+        },
+        {
+          "id": "d",
+          "text": "ワ"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "ワ đọc là wa. Hàng này: ワ (wa) · ヲ (wo) · ン (n)",
+      "review_status": "authored_kana_foundation",
+      "official_exam": false,
+      "lesson_priority": 19
+    }
+  ]
+}

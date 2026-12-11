@@ -6,7 +6,7 @@ from typing import List
 from google import genai
 from google.genai import types
 
-from schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
+from ..schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
 
 
 _main_key = os.getenv("GEMINI_API_KEY", "")
@@ -28,7 +28,7 @@ def _get_next_api_key() -> str:
     return key
 
 
-_client = genai.Client(api_key=_GEMINI_KEY_POOL[0] if _GEMINI_KEY_POOL else _main_key)
+_client = genai.Client(api_key=_GEMINI_KEY_POOL[0]) if _GEMINI_KEY_POOL else None
 
 
 def _is_quota_error(exc: Exception) -> bool:
@@ -83,6 +83,8 @@ class RoleplayAIService:
         user_message: str,
     ) -> ChatResponseResp:
         global _client
+        if _client is None:
+            return _fallback_reply(mode=mode)
         system_instruction = f"""
 You are an AI Japanese conversation partner playing a role in a roleplay scenario.
 Scenario: {scenario_title}

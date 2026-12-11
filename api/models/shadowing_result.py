@@ -2,7 +2,7 @@ import enum
 from sqlalchemy import Column, Integer, String, Float, Enum, ForeignKey, TIMESTAMP, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from database import Base
+from ..database import Base
 
 class ModeEnum(enum.Enum):
     VISIBLE = "VISIBLE"

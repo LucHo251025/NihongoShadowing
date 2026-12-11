@@ -56,35 +56,42 @@ class MainSideNavigation extends StatelessWidget {
           const SizedBox(height: 18),
           SizedBox(
             height: 56,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: expanded ? 16 : 18),
-              child: expanded
-                  ? Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: AppColors.softAccentSurface(
-                              context,
-                              AppColors.toriiRed,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final showBrand = expanded && constraints.maxWidth >= 88;
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: expanded ? 16 : 18),
+                  child: showBrand
+                      ? Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: AppColors.softAccentSurface(
+                                  context,
+                                  AppColors.toriiRed,
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: const Icon(
+                                Icons.translate_rounded,
+                                color: AppColors.toriiRed,
+                                size: 23,
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(
-                            Icons.translate_rounded,
-                            color: AppColors.toriiRed,
-                            size: 23,
+                            const Spacer(),
+                            _ToggleButton(expanded: true, onPressed: onToggle),
+                          ],
+                        )
+                      : Center(
+                          child: _ToggleButton(
+                            expanded: false,
+                            onPressed: onToggle,
                           ),
                         ),
-                        const Spacer(),
-                        _ToggleButton(expanded: true, onPressed: onToggle),
-                      ],
-                    )
-                  : Center(
-                      child:
-                          _ToggleButton(expanded: false, onPressed: onToggle),
-                    ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 28),
@@ -156,110 +163,111 @@ class _SideNavItemState extends State<_SideNavItem> {
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected;
-    final expanded = widget.expanded;
     final accent = AppColors.toriiRed;
     final showHover = _hovered && !selected;
 
-    return Padding(
-      padding:
-          EdgeInsets.fromLTRB(expanded ? 12 : 10, 4, expanded ? 12 : 10, 4),
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: Tooltip(
-          message: widget.data.label,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: widget.onTap,
-              borderRadius: BorderRadius.circular(14),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColors.softAccentSurface(context, accent)
-                      : showHover
-                          ? AppColors.divider(context).withValues(alpha: 0.55)
-                          : Colors.transparent,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final expanded = widget.expanded && constraints.maxWidth >= 232;
+
+        return Padding(
+          padding:
+              EdgeInsets.fromLTRB(expanded ? 12 : 10, 4, expanded ? 12 : 10, 4),
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: Tooltip(
+              message: widget.data.label,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: widget.onTap,
                   borderRadius: BorderRadius.circular(14),
-                ),
-                child: Stack(
-                  children: [
-                    if (selected)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 4,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: accent,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
-                    Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: expanded ? 12 : 0),
-                      child: Row(
-                        mainAxisAlignment: expanded
-                            ? MainAxisAlignment.start
-                            : MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: expanded ? 44 : 54,
-                            child: Icon(
-                              selected
-                                  ? widget.data.selectedIcon
-                                  : widget.data.icon,
-                              size: 23,
-                              color: selected
-                                  ? accent
-                                  : AppColors.secondaryText(context),
-                            ),
-                          ),
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeInOutCubic,
-                            width: expanded ? 8 : 0,
-                          ),
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeInOutCubic,
-                            width: expanded ? 132 : 0,
-                            child: ClipRect(
-                              child: AnimatedOpacity(
-                                duration: const Duration(milliseconds: 160),
-                                opacity: expanded ? 1 : 0,
-                                child: Text(
-                                  widget.data.label,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.clip,
-                                  style: TextStyle(
-                                    color: selected
-                                        ? accent
-                                        : AppColors.secondaryText(context),
-                                    fontSize: 14,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                  ),
-                                ),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.softAccentSurface(context, accent)
+                          : showHover
+                              ? AppColors.divider(context)
+                                  .withValues(alpha: 0.55)
+                              : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Stack(
+                      children: [
+                        if (selected)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              width: 4,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: accent,
+                                borderRadius: BorderRadius.circular(4),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: expanded ? 12 : 0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: expanded
+                                ? MainAxisAlignment.start
+                                : MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: expanded ? 44 : 54,
+                                child: Icon(
+                                  selected
+                                      ? widget.data.selectedIcon
+                                      : widget.data.icon,
+                                  size: 23,
+                                  color: selected
+                                      ? accent
+                                      : AppColors.secondaryText(context),
+                                ),
+                              ),
+                              SizedBox(width: expanded ? 8 : 0),
+                              SizedBox(
+                                width: expanded ? 132 : 0,
+                                child: ClipRect(
+                                  child: AnimatedOpacity(
+                                    duration: const Duration(milliseconds: 160),
+                                    opacity: expanded ? 1 : 0,
+                                    child: Text(
+                                      widget.data.label,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.clip,
+                                      style: TextStyle(
+                                        color: selected
+                                            ? accent
+                                            : AppColors.secondaryText(context),
+                                        fontSize: 14,
+                                        fontWeight: selected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

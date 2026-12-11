@@ -2,6 +2,9 @@
 cmake_minimum_required(VERSION 3.14)
 project(flutter_application_1 LANGUAGES CXX)
 
+# Firebase's Windows SDK declares CMake 3.1, which CMake 4 no longer accepts.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "flutter_application_1")

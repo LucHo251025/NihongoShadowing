@@ -1,0 +1,18 @@
+{
+  "task": "generate_question",
+  "training_completed": false,
+  "dataset_fingerprint": "e8051eba48eac84315138307ccc289685942a2915a375142e7141b2564d3c6b1",
+  "counts": {
+    "train": 706,
+    "validation": 34,
+    "test": 67
+  },
+  "input_contains_prewritten_question": false,
+  "split_by": "unit_id",
+  "quality": "unreviewed_bootstrap_candidates",
+  "limitations": [
+    "No human-reviewed language quality benchmark",
+    "Structural validation does not prove only one semantically correct option",
+    "Listening and several written JLPT item types are absent"
+  ]
+}

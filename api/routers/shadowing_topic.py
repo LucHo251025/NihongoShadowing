@@ -3,11 +3,11 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from crud import shadowing_topic as crud
-from database import get_db
-from schemas import shadowing_topic as schemas
-from schemas import vocabulary as vocab_schemas
-from models.vocabulary import Vocabulary as VocabularyModel
+from ..crud import shadowing_topic as crud
+from ..database import get_db
+from ..schemas import shadowing_topic as schemas
+from ..schemas import vocabulary as vocab_schemas
+from ..models.vocabulary import Vocabulary as VocabularyModel
 
 router = APIRouter(
     prefix="/shadowing/topics",

@@ -12,6 +12,11 @@ class LessonModel {
 
   final bool flashcardDone;
   final bool testPassed;
+  final String? curriculumUnitId;
+  final String? statusLabel;
+  final Set<String> completedStages;
+  final String? currentStage;
+  final bool reviewDue;
 
   LessonModel({
     required this.id,
@@ -24,6 +29,11 @@ class LessonModel {
     this.progress,
     this.flashcardDone = false,
     this.testPassed = false,
+    this.curriculumUnitId,
+    this.statusLabel,
+    this.completedStages = const {},
+    this.currentStage,
+    this.reviewDue = false,
   });
 }
 

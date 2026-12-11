@@ -3,10 +3,10 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from crud import roleplay as crud_roleplay
-from database import get_db
-from schemas import roleplay as schemas_roleplay
-from services.gemini_service import RoleplayAIService
+from ..crud import roleplay as crud_roleplay
+from ..database import get_db
+from ..schemas import roleplay as schemas_roleplay
+from ..services.gemini_service import RoleplayAIService
 
 
 router = APIRouter(prefix="/roleplay", tags=["Roleplay Contextual"])

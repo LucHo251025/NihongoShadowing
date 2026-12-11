@@ -1,0 +1,940 @@
+{
+  "schema_version": 1,
+  "unit": {
+    "unit_id": "n5-u001",
+    "level": "N5",
+    "title_vi": "Giới thiệu bản thân",
+    "objective_vi": "Nói và hiểu câu giới thiệu danh tính/nghề nghiệp; đặt câu hỏi đơn giản.",
+    "prerequisite_unit_ids": [
+      "intro-kana"
+    ],
+    "vocab_ids": [
+      "vocab:d5c2e69813",
+      "vocab:452102ad0a",
+      "vocab:814bdc2cec",
+      "vocab:a812b1ac7f",
+      "vocab:d91ee7a9ed",
+      "vocab:72c525f37a"
+    ],
+    "grammar_ids": [
+      "grammar:desu",
+      "grammar:wa",
+      "grammar:ka-question"
+    ],
+    "kanji_ids": [],
+    "status": "authored_pilot_requires_teacher_review",
+    "estimated_minutes": 30,
+    "stage_order": [
+      "flashcards",
+      "vocab_test",
+      "grammar_lesson",
+      "grammar_test",
+      "integration",
+      "shadowing_handoff"
+    ],
+    "notes_vi": "Học cách đọc trên flashcard. Kiểm tra từ bằng cách chọn từ đúng trong câu; vận dụng bằng bài sắp xếp câu có ô sao.",
+    "shadowing": {
+      "status": "text_only_no_audio",
+      "script": [
+        {
+          "speaker": "A",
+          "ja": "私は学生です。",
+          "vi": "Tôi là sinh viên.",
+          "reading": "わたしはがくせいです。"
+        },
+        {
+          "speaker": "B",
+          "ja": "先生ですか。",
+          "vi": "Bạn là giáo viên phải không?",
+          "reading": "せんせいですか。"
+        },
+        {
+          "speaker": "A",
+          "ja": "私は学生です。",
+          "vi": "Tôi là sinh viên.",
+          "reading": "わたしはがくせいです。"
+        }
+      ],
+      "audio_path": null,
+      "native_speed_verified": false
+    },
+    "content_revision": 2,
+    "supporting_notes_vi": [
+      "あの人 (あのひと) nghĩa là người kia.",
+      "の nối hai danh từ: 私の友達 là bạn của tôi; 友達の名前 là tên của người bạn.",
+      "花子 (はなこ) là tên riêng Hanako dùng trong ví dụ."
+    ],
+    "active_exercise_ids": [
+      "n5-u001-v2-vocab_test-1",
+      "n5-u001-v2-vocab_test-2",
+      "n5-u001-v2-vocab_test-3",
+      "n5-u001-v2-vocab_test-4",
+      "n5-u001-v2-vocab_test-5",
+      "n5-u001-v2-vocab_test-6",
+      "n5-u001-v2-grammar_test-1",
+      "n5-u001-v2-grammar_test-2",
+      "n5-u001-v2-grammar_test-3",
+      "n5-u001-v2-star-1",
+      "n5-u001-v2-star-2",
+      "n5-u001-v2-star-3"
+    ]
+  },
+  "items": [
+    {
+      "item_id": "vocab:452102ad0a",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "452102ad0a",
+        "word": "学生",
+        "reading": "がくせい",
+        "romaji": "gakusei",
+        "meanings": [
+          "student"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1206900,
+        "examples": [
+          {
+            "ja": "学生の半数が休んでいた。",
+            "furigana": "{学生|がくせい}の{半数|はんすう}が{休|やす}んでいた。",
+            "en": "Half the students were absent.",
+            "tatoeba_id": 184267
+          },
+          {
+            "ja": "ルシーはアメリカからきた学生だ。",
+            "furigana": "ルシーはアメリカからきた{学生|がくせい}だ。",
+            "en": "Lucy is a student from America.",
+            "tatoeba_id": 192389
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "học sinh; sinh viên",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:814bdc2cec",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "814bdc2cec",
+        "word": "先生",
+        "reading": "せんせい",
+        "romaji": "sensei",
+        "meanings": [
+          "teacher",
+          "doctor"
+        ],
+        "level": "N5",
+        "pos": [
+          "n",
+          "n-suf"
+        ],
+        "jmdict_id": 1387990,
+        "examples": [
+          {
+            "ja": "校長が先生の後ろから入ってきた。",
+            "furigana": "{校長|こうちょう}が{先生|せんせい}の{後|うし}ろから{入|はい}ってきた。",
+            "en": "The principal came in after the teacher.",
+            "tatoeba_id": 173570
+          },
+          {
+            "ja": "あの先生の話にはうんざりするよ。",
+            "furigana": "あの{先生|せんせい}の{話|はなし}にはうんざりするよ。",
+            "en": "That Prof.'s talk is driving me up the wall.",
+            "tatoeba_id": 230655
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "giáo viên; thầy/cô",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:72c525f37a",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "72c525f37a",
+        "word": "友達",
+        "reading": "ともだち",
+        "romaji": "tomodachi",
+        "meanings": [
+          "friend"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1540170,
+        "examples": [
+          {
+            "ja": "よい友達がたくさんいてうれしい。",
+            "furigana": "よい{友達|ともだち}がたくさんいてうれしい。",
+            "en": "I am happy to have so many good friends.",
+            "tatoeba_id": 192885
+          },
+          {
+            "ja": "友達がここにいないのでがっかりだ。",
+            "furigana": "{友達|ともだち}がここにいないのでがっかりだ。",
+            "en": "I am disappointed that my friend is not here.",
+            "tatoeba_id": 79333
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "bạn bè",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:a812b1ac7f",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "a812b1ac7f",
+        "word": "名前",
+        "reading": "なまえ",
+        "romaji": "namae",
+        "meanings": [
+          "name"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1531710,
+        "examples": [
+          {
+            "ja": "あなたの名前はリストからはずされた。",
+            "furigana": "あなたの{名前|なまえ}はリストからはずされた。",
+            "en": "Your name was dropped from the list.",
+            "tatoeba_id": 232988
+          },
+          {
+            "ja": "ここにあなたの名前を書きなさい。",
+            "furigana": "ここにあなたの{名前|なまえ}を{書|か}きなさい。",
+            "en": "Write down your name here.",
+            "tatoeba_id": 224507
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "tên",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:d91ee7a9ed",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "d91ee7a9ed",
+        "word": "人",
+        "reading": "ひと",
+        "romaji": "hito",
+        "meanings": [
+          "person"
+        ],
+        "level": "N5",
+        "pos": [
+          "n"
+        ],
+        "jmdict_id": 1580640,
+        "examples": [
+          {
+            "ja": "どんな人でもいないよりはましだ。",
+            "furigana": "どんな{人|ひと}でもいないよりはましだ。",
+            "en": "Anybody would be better than nobody.",
+            "tatoeba_id": 199395
+          },
+          {
+            "ja": "お前はすぐ人のせいにするからな。",
+            "furigana": "お{前|まえ}はすぐ{人|ひと}のせいにするからな。",
+            "en": "You always try to blame somebody else.",
+            "tatoeba_id": 226941
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "người",
+      "translation_status": "authored_requires_review"
+    },
+    {
+      "item_id": "vocab:d5c2e69813",
+      "kind": "vocab",
+      "level": "N5",
+      "source_file": "data/json/vocab/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "d5c2e69813",
+        "word": "私",
+        "reading": "わたくし",
+        "romaji": "watakushi",
+        "meanings": [
+          "(humble) I",
+          "myself"
+        ],
+        "level": "N5",
+        "pos": [
+          "pn"
+        ],
+        "jmdict_id": 2842390,
+        "examples": [
+          {
+            "ja": "私は泳げません。",
+            "furigana": "{私|わたくし}は{泳|およ}げません。",
+            "en": "I don't know how to swim.",
+            "tatoeba_id": 159334
+          },
+          {
+            "ja": "彼女は私の子供の世話をしてくれる。",
+            "en": "She takes care of my children.",
+            "tatoeba_id": 89373
+          }
+        ]
+      },
+      "meaning_language": "en",
+      "translation_vi": "tôi (cách đọc nguồn: watakushi)",
+      "translation_status": "authored_requires_review",
+      "reading_note_vi": "私 có cách đọc trang trọng わたくし và cách đọc thông dụng わたし. Hội thoại của bài dùng わたし."
+    },
+    {
+      "item_id": "grammar:wa",
+      "kind": "grammar",
+      "level": "N5",
+      "source_file": "data/json/grammar/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "wa",
+        "pattern": "〜は",
+        "romaji": "wa",
+        "level": "N5",
+        "meaning": "as for; marks the topic of the sentence",
+        "formation": "Noun + は",
+        "examples": [
+          {
+            "ja": "私は学生です。",
+            "furigana": "{私|わたし}は{学生|がくせい}です。",
+            "en": "I am a student."
+          },
+          {
+            "ja": "今日は天気がいいです。",
+            "furigana": "{今日|きょう}は{天気|てんき}がいいです。",
+            "en": "The weather is nice today."
+          },
+          {
+            "ja": "この本はおもしろいです。",
+            "furigana": "この{本|ほん}はおもしろいです。",
+            "en": "This book is interesting."
+          }
+        ],
+        "tags": [
+          "particle",
+          "topic"
+        ],
+        "notes": "Written は but pronounced 'wa'. It sets up what the sentence is about; the key information comes after it."
+      },
+      "meaning_language": "en",
+      "translation_vi": null,
+      "explanation_vi": "は nêu chủ đề của câu và được đọc là wa khi dùng làm trợ từ.",
+      "translation_status": "authored_requires_review",
+      "lesson": {
+        "meaning_vi": "Dùng は để nêu người hoặc điều mình đang nói đến.",
+        "formation_vi": "Chủ đề + は + thông tin về chủ đề",
+        "tip_vi": "は được viết là ha nhưng đọc là wa khi làm trợ từ chủ đề.",
+        "examples": [
+          {
+            "ja": "私は学生です。",
+            "reading": "わたしはがくせいです。",
+            "vi": "Tôi là sinh viên."
+          },
+          {
+            "ja": "あの人は先生です。",
+            "reading": "あのひとはせんせいです。",
+            "vi": "Người kia là giáo viên."
+          }
+        ]
+      }
+    },
+    {
+      "item_id": "grammar:ka-question",
+      "kind": "grammar",
+      "level": "N5",
+      "source_file": "data/json/grammar/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "ka-question",
+        "pattern": "〜か（question）",
+        "romaji": "ka (question)",
+        "level": "N5",
+        "meaning": "(question marker) turns a sentence into a question",
+        "formation": "Sentence + か",
+        "examples": [
+          {
+            "ja": "これはあなたのかばんですか。",
+            "en": "Is this your bag?"
+          },
+          {
+            "ja": "朝ご飯を食べましたか。",
+            "furigana": "{朝|あさ}ご{飯|はん}を{食|た}べましたか。",
+            "en": "Did you eat breakfast?"
+          },
+          {
+            "ja": "トイレはどこですか。",
+            "en": "Where is the restroom?"
+          }
+        ],
+        "tags": [
+          "particle",
+          "question"
+        ],
+        "notes": "Polite questions end in か and are usually written with 。. In casual speech か is normally dropped and rising intonation is used instead."
+      },
+      "meaning_language": "en",
+      "translation_vi": null,
+      "explanation_vi": "Đặt か ở cuối câu lịch sự để tạo câu hỏi; ví dụ 学生ですか。",
+      "translation_status": "authored_requires_review",
+      "lesson": {
+        "meaning_vi": "Đặt か ở cuối câu lịch sự để hỏi có phải như vậy không.",
+        "formation_vi": "Chủ đề + は + danh từ + ですか",
+        "tip_vi": "先生です。 là lời khẳng định; 先生ですか。 là câu hỏi.",
+        "examples": [
+          {
+            "ja": "あの人は先生ですか。",
+            "reading": "あのひとはせんせいですか。",
+            "vi": "Người kia có phải là giáo viên không?"
+          },
+          {
+            "ja": "学生ですか。",
+            "reading": "がくせいですか。",
+            "vi": "Có phải là sinh viên không?"
+          }
+        ]
+      }
+    },
+    {
+      "item_id": "grammar:desu",
+      "kind": "grammar",
+      "level": "N5",
+      "source_file": "data/json/grammar/n5.json",
+      "license": "CC-BY-SA-4.0",
+      "source": {
+        "id": "desu",
+        "pattern": "〜です",
+        "romaji": "desu",
+        "level": "N5",
+        "meaning": "is; am; are (polite copula)",
+        "formation": "Noun + です / na-Adj + です / i-Adj + です",
+        "examples": [
+          {
+            "ja": "私はマリアです。",
+            "furigana": "{私|わたし}はマリアです。",
+            "en": "I'm Maria."
+          },
+          {
+            "ja": "今日は月曜日です。",
+            "furigana": "{今日|きょう}は{月曜日|げつようび}です。",
+            "en": "Today is Monday."
+          },
+          {
+            "ja": "この部屋はとても静かです。",
+            "furigana": "この{部屋|へや}はとても{静|しず}かです。",
+            "en": "This room is very quiet."
+          }
+        ],
+        "tags": [
+          "copula",
+          "politeness"
+        ],
+        "notes": "Forms: です, ではありません, でした, ではありませんでした. After an い-adjective, です only adds politeness: 高いです."
+      },
+      "meaning_language": "en",
+      "translation_vi": null,
+      "explanation_vi": "Danh từ + です dùng để giới thiệu hoặc xác nhận danh tính một cách lịch sự.",
+      "translation_status": "authored_requires_review",
+      "lesson": {
+        "meaning_vi": "です kết thúc câu danh từ một cách lịch sự, dùng để giới thiệu danh tính hoặc nghề nghiệp.",
+        "formation_vi": "Chủ đề + は + danh từ + です",
+        "tip_vi": "Trong mẫu này, đặt です ngay sau danh từ. Không dùng ます thay cho です sau 学生.",
+        "examples": [
+          {
+            "ja": "私は学生です。",
+            "reading": "わたしはがくせいです。",
+            "vi": "Tôi là sinh viên."
+          },
+          {
+            "ja": "私の友達の名前は花子です。",
+            "reading": "わたしのともだちのなまえははなこです。",
+            "vi": "Tên bạn của tôi là Hanako."
+          }
+        ]
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-1",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:d5c2e69813"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "（　）は学生です。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "私"
+        },
+        {
+          "id": "b",
+          "text": "名前"
+        },
+        {
+          "id": "c",
+          "text": "人"
+        },
+        {
+          "id": "d",
+          "text": "友達"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "私 nghĩa là tôi, làm chủ đề của câu: 私は学生です。",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-2",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:452102ad0a"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "私は（　）です。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "先生"
+        },
+        {
+          "id": "b",
+          "text": "学生"
+        },
+        {
+          "id": "c",
+          "text": "名前"
+        },
+        {
+          "id": "d",
+          "text": "人"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "学生 nghĩa là học sinh hoặc sinh viên. Câu hoàn chỉnh là 私は学生です。",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-3",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:814bdc2cec"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "あの人は（　）です。",
+      "translation_vi": "Người kia là giáo viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "名前"
+        },
+        {
+          "id": "b",
+          "text": "友達"
+        },
+        {
+          "id": "c",
+          "text": "先生"
+        },
+        {
+          "id": "d",
+          "text": "学生"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "先生 nghĩa là giáo viên hoặc thầy/cô. あの人 là người kia.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-4",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:a812b1ac7f"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "私の（　）は花子です。",
+      "translation_vi": "Tên của tôi là Hanako.",
+      "options": [
+        {
+          "id": "a",
+          "text": "人"
+        },
+        {
+          "id": "b",
+          "text": "学生"
+        },
+        {
+          "id": "c",
+          "text": "友達"
+        },
+        {
+          "id": "d",
+          "text": "名前"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "名前 nghĩa là tên. 私の名前 là tên của tôi.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-5",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:d91ee7a9ed"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "あの（　）は先生です。",
+      "translation_vi": "Người kia là giáo viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "人"
+        },
+        {
+          "id": "b",
+          "text": "名前"
+        },
+        {
+          "id": "c",
+          "text": "先生"
+        },
+        {
+          "id": "d",
+          "text": "学生"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "人 nghĩa là người. あの人 nghĩa là người kia.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-vocab_test-6",
+      "unit_id": "n5-u001",
+      "stage": "vocab_test",
+      "target_item_ids": [
+        "vocab:72c525f37a"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn từ thích hợp điền vào chỗ trống theo nghĩa của câu.",
+      "sentence_ja": "あの人は私の（　）です。",
+      "translation_vi": "Người kia là bạn của tôi.",
+      "options": [
+        {
+          "id": "a",
+          "text": "名前"
+        },
+        {
+          "id": "b",
+          "text": "友達"
+        },
+        {
+          "id": "c",
+          "text": "私"
+        },
+        {
+          "id": "d",
+          "text": "学生"
+        }
+      ],
+      "accepted_answers": [
+        "b"
+      ],
+      "explanation_vi": "友達 nghĩa là bạn bè. 私の友達 nghĩa là bạn của tôi.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-grammar_test-1",
+      "unit_id": "n5-u001",
+      "stage": "grammar_test",
+      "target_item_ids": [
+        "grammar:wa"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn trợ từ nêu chủ đề của câu.",
+      "sentence_ja": "私（　）学生です。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "が"
+        },
+        {
+          "id": "b",
+          "text": "の"
+        },
+        {
+          "id": "c",
+          "text": "は"
+        },
+        {
+          "id": "d",
+          "text": "を"
+        }
+      ],
+      "accepted_answers": [
+        "c"
+      ],
+      "explanation_vi": "は nêu chủ đề 私; trợ từ này đọc là wa.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-grammar_test-2",
+      "unit_id": "n5-u001",
+      "stage": "grammar_test",
+      "target_item_ids": [
+        "grammar:desu"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn thành phần ngữ pháp thích hợp điền vào câu.",
+      "sentence_ja": "私は学生（　）。",
+      "translation_vi": "Tôi là sinh viên.",
+      "options": [
+        {
+          "id": "a",
+          "text": "です"
+        },
+        {
+          "id": "b",
+          "text": "ます"
+        },
+        {
+          "id": "c",
+          "text": "は"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
+      ],
+      "accepted_answers": [
+        "a"
+      ],
+      "explanation_vi": "Danh từ 学生 được theo sau bởi です để kết thúc câu giới thiệu lịch sự.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-grammar_test-3",
+      "unit_id": "n5-u001",
+      "stage": "grammar_test",
+      "target_item_ids": [
+        "grammar:ka-question"
+      ],
+      "type": "multiple_choice_cloze",
+      "prompt": "Chọn thành phần ngữ pháp thích hợp điền vào câu.",
+      "sentence_ja": "あの人は先生です（　）。",
+      "translation_vi": "Người kia có phải là giáo viên không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "の"
+        },
+        {
+          "id": "b",
+          "text": "は"
+        },
+        {
+          "id": "c",
+          "text": "です"
+        },
+        {
+          "id": "d",
+          "text": "か"
+        }
+      ],
+      "accepted_answers": [
+        "d"
+      ],
+      "explanation_vi": "か đặt ở cuối câu lịch sự để tạo câu hỏi.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-star-1",
+      "unit_id": "n5-u001",
+      "stage": "integration",
+      "target_item_ids": [
+        "vocab:d5c2e69813",
+        "vocab:452102ad0a",
+        "grammar:wa",
+        "grammar:desu"
+      ],
+      "type": "star_order",
+      "prompt": "Sắp xếp bốn mảnh để tạo câu đúng. Chú ý mảnh ở ô ★. Bắt đầu bằng 私.",
+      "prefix": "",
+      "suffix": "。",
+      "translation_vi": "Tôi là sinh viên.",
+      "star_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "です"
+        },
+        {
+          "id": "b",
+          "text": "学生"
+        },
+        {
+          "id": "c",
+          "text": "私"
+        },
+        {
+          "id": "d",
+          "text": "は"
+        }
+      ],
+      "accepted_answers": [
+        "[\"c\",\"d\",\"b\",\"a\"]"
+      ],
+      "explanation_vi": "私は学生です。 Ô ★ là 学生. Thứ tự là chủ đề 私, trợ từ は, danh từ 学生, rồi です.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-star-2",
+      "unit_id": "n5-u001",
+      "stage": "integration",
+      "target_item_ids": [
+        "vocab:814bdc2cec",
+        "vocab:d91ee7a9ed",
+        "grammar:wa",
+        "grammar:desu",
+        "grammar:ka-question"
+      ],
+      "type": "star_order",
+      "prompt": "Sắp xếp bốn mảnh để tạo câu đúng. Chú ý mảnh ở ô ★. Bắt đầu bằng あの人.",
+      "prefix": "",
+      "suffix": "ですか。",
+      "translation_vi": "Người kia có phải là giáo viên không?",
+      "star_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "は"
+        },
+        {
+          "id": "b",
+          "text": "先生"
+        },
+        {
+          "id": "c",
+          "text": "あの"
+        },
+        {
+          "id": "d",
+          "text": "人"
+        }
+      ],
+      "accepted_answers": [
+        "[\"c\",\"d\",\"a\",\"b\"]"
+      ],
+      "explanation_vi": "あの人は先生ですか。 Ô ★ là は, đứng sau chủ đề あの人.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    },
+    {
+      "exercise_id": "n5-u001-v2-star-3",
+      "unit_id": "n5-u001",
+      "stage": "integration",
+      "target_item_ids": [
+        "vocab:d5c2e69813",
+        "vocab:a812b1ac7f",
+        "vocab:72c525f37a",
+        "grammar:wa",
+        "grammar:desu"
+      ],
+      "type": "star_order",
+      "prompt": "Sắp xếp bốn mảnh để tạo câu đúng. Chú ý mảnh ở ô ★.",
+      "prefix": "",
+      "suffix": "は花子です。",
+      "translation_vi": "Tên bạn của tôi là Hanako.",
+      "star_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "名前"
+        },
+        {
+          "id": "b",
+          "text": "の"
+        },
+        {
+          "id": "c",
+          "text": "私の"
+        },
+        {
+          "id": "d",
+          "text": "友達"
+        }
+      ],
+      "accepted_answers": [
+        "[\"c\",\"d\",\"b\",\"a\"]"
+      ],
+      "explanation_vi": "私の友達の名前は花子です。 Ô ★ là の, nối 友達 với 名前.",
+      "review_status": "authored_requires_review",
+      "answer_visibility": "server_only"
+    }
+  ],
+  "attribution": "OpenJLPT; JMdict/KANJIDIC2 (EDRDG); Jonathan Waller; Tatoeba",
+  "license": "CC-BY-SA-4.0"
+}

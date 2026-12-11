@@ -2,7 +2,7 @@ import enum
 from sqlalchemy import Column, Integer, String, Text, Float, Enum, TIMESTAMP, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from database import Base
+from ..database import Base
 
 class LevelEnum(enum.Enum):
     N5 = "N5"

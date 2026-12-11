@@ -1,11 +1,9 @@
 import os
 import uuid
 from fastapi import APIRouter, File, UploadFile, HTTPException
+from ..media_paths import UPLOAD_DIR
 
 router = APIRouter(prefix="/upload", tags=["Upload"])
-
-UPLOAD_DIR = "static/uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {
     ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg",
@@ -20,7 +18,7 @@ async def upload_file(file: UploadFile = File(...)):
             raise HTTPException(status_code=400, detail=f"Dinh dang '{ext}' khong duoc ho tro.")
 
         unique_filename = f"{uuid.uuid4().hex}{ext}"
-        file_path = os.path.join(UPLOAD_DIR, unique_filename)
+        file_path = UPLOAD_DIR / unique_filename
 
         contents = await file.read()
         with open(file_path, "wb") as buffer:

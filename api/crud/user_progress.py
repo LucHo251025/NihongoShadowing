@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from models.user_progress import UserProgress
-from schemas.user_progress import UserProgressCreate, UserProgressUpdate
+from ..models.user_progress import UserProgress
+from ..schemas.user_progress import UserProgressCreate, UserProgressUpdate
 
 
 def get_progress(db: Session, user_firebase_id: str, lesson_id: int) -> UserProgress | None:
