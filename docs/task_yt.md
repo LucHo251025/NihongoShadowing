@@ -1,0 +1,60 @@
+# Kế hoạch triển khai YouTube Shadowing
+
+Kế hoạch này theo dõi các task con của YouTube Shadowing. Mã `YT-Rxx` dẫn chiếu sang [yêu cầu nghiệp vụ](req_yt.md). Task Bài học N5/N4 và nội dung Kaiwa do người phụ trách Bài học theo dõi riêng.
+
+## Tiến độ hiện tại
+
+| Mốc | Trạng thái | Đã có trong repo |
+| --- | --- | --- |
+| **Mốc 1 · Demo phát và lặp** | Đã có code, chờ nghiệm thu trên Chrome | Commit `66a6cee`. Mục YouTube trong Shadowing, nhập link, phát nhúng, chọn đoạn, bốn câu mẫu, tua và lặp câu. |
+| **Mốc 2 · Trải nghiệm học** | Đã có code, đang chỉnh UI | Commit `9374b15`. Giới hạn đoạn 10 phút, tô sáng câu, ba chế độ chữ Nhật, bật/tắt dịch, tốc độ, số lượt và khoảng nghỉ. Màn luyện có thay đổi bố cục chưa commit tại thời điểm rà soát. |
+| **Mốc 3 · Phụ đề thật** | Chưa nối luồng YouTube | Parser phía Flutter đang đọc fixture và chỉ hiện câu cho video mẫu. Cần hợp đồng API và luồng nhập SRT/VTT. |
+| **Mốc 4 · Kiểm tra và lịch sử** | Có giao diện xem trước và nền tảng dùng lại | Nút **Kiểm tra** chỉ mở hộp thoại. Lịch sử YouTube gồm dữ liệu mẫu và danh sách trong phiên. Ghi âm và chấm ở Shadowing hiện tại là nền tảng để đánh giá khả năng tích hợp. |
+| **Sổ tay và nhận dạng lời thoại** | Việc tiếp theo | Có phần tra từ điển để dùng lại. Nhận dạng từ nguồn âm thanh được phép nằm sau luồng phụ đề tải lên. |
+
+Trạng thái trên được đối chiếu từ mã nguồn và Git. Repo có test cho chọn đoạn, hiển thị lời thoại và điều khiển vòng lặp. Kết quả chạy test và phát video thật trên Chrome chưa được xác nhận trong lần rà soát này. [Module YouTube](../flutter_application_1/lib/features/shadowing/youtube) · [Test Flutter](../flutter_application_1/test) · [Fixture](../flutter_application_1/assets/shadowing/youtube_demo.json)
+
+## 1. Đang làm · Chốt UI và nghiệm thu Mốc 1–2
+
+*Phụ trách Flutter · YT-R01, YT-R02*
+
+- [ ] **YT-01.1 · Kiểm tra bố cục đang chỉnh.** Mở màn luyện ở cửa sổ rộng, hẹp và thấp. Kiểm tra vùng video, danh sách câu, cụm điều khiển và thanh cuộn. Chốt bố cục cho màn dán link và màn luyện.
+- [ ] **YT-01.2 · Nghiệm thu video và phạm vi luyện.** Thử mở demo, link hợp lệ khác, link sai và video bị chặn nhúng. Kiểm tra đầu/cuối không trùng nhau, không vượt thời lượng video và đoạn luyện không vượt 10 phút.
+- [ ] **YT-01.3 · Nghiệm thu thao tác theo câu.** Kiểm tra bấm câu, tô sáng và chế độ hiển thị. Chọn ba lượt ở cả 0.75× và 1×, kiểm tra số lượt thực tế và khoảng nghỉ. Thử đổi câu liên tục, buffering và rời màn khi đang nghỉ.
+- [ ] **YT-01.4 · Ghi kết quả kiểm thử.** Chạy lại test YouTube hiện có. Ghi kết quả thực tế trên Chrome và các lỗi còn lại theo hướng dẫn nhóm trước khi chốt mốc.
+
+Chạy Flutter từ `flutter_application_1` sau khi đã cài dependency.
+
+```powershell
+flutter run -d chrome --no-pub
+```
+
+## 2. Tiếp theo · Nhập phụ đề thật cho video khác
+
+*Phụ trách Flutter và API · YT-R03*
+
+- [ ] **YT-02.1 · Chốt hợp đồng API.** Thống nhất cách gửi `video_id`, khoảng luyện và file, giới hạn file, JSON trả về, lỗi có thể hiển thị và cách phân biệt nguồn mẫu với nguồn tải lên.
+- [ ] **YT-02.2 · Xử lý file trong FastAPI.** Đọc SRT/VTT, xác thực mốc, giữ thời gian theo video, bổ sung furigana và dịch Việt. Báo cue lỗi hoặc chồng thời gian, xử lý trường hợp đoạn không có lời thoại.
+- [ ] **YT-02.3 · Nối Flutter.** Thêm chọn file và trạng thái tải, lỗi, thiếu phụ đề. Đưa `cues` từ API vào cùng luồng hiển thị, tua và lặp đang dùng cho fixture.
+- [ ] **YT-02.4 · Nghiệm thu với video khác.** Kiểm tra file hợp lệ, mốc sai và cue chồng nhau. Với file hợp lệ, bấm câu và đối chiếu thời điểm phát với video thật.
+
+## 3. Ghi âm, nghe lại, chấm và lịch sử
+
+*Phụ trách Flutter và API · YT-R04, YT-R05*
+
+- [ ] **YT-03.1 · Ghi âm kiểm tra.** Thay hộp thoại xem trước bằng luồng xin quyền mic → phát đoạn ở 1× một lượt → dừng thu → nghe lại. Dùng lại phần ghi âm hiện có khi phù hợp. Thử mic bị từ chối, thu rỗng, rời màn, và nguy cơ mic thu lẫn tiếng video khi phát loa.
+- [ ] **YT-03.2 · Xác thực dữ liệu cá nhân.** Flutter gửi Firebase ID token. API xác minh và lấy UID từ token trước khi đọc hoặc ghi lịch sử, transcript riêng tư và bản thu lưu phía máy chủ. Kiểm tra bằng hai tài khoản và khi thiếu token hoặc token hết hạn.
+- [ ] **YT-03.3 · Nối kết quả chấm thật.** Gửi bản thu và tham chiếu đoạn cùng phiên bản transcript. Phối hợp API owner để tránh nhánh điểm ngẫu nhiên hiện có của Shadowing. Khi khâu chấm thất bại, trả trạng thái lỗi và điểm rỗng. [Mã chấm hiện tại](../api/routers/evaluation.py#L1038)
+- [ ] **YT-03.4 · Lưu và mở lại lịch sử.** Lưu video, đoạn, phiên bản transcript và kết quả hợp lệ theo tài khoản. Kiểm tra tải lại sau khi đăng nhập và mở đúng đoạn đã lưu. Phần lịch sử thật đi sau xác thực ở YT-03.2 và kết quả chấm ở YT-03.3.
+
+## 4. Sổ tay và các phần mở rộng
+
+- [ ] **YT-04.1 · Lưu từ khi đang luyện** · YT-R06. Chọn từ, dùng lại phần tra từ điển, lưu ngữ cảnh và mở danh sách đã lưu để xem hoặc xóa. Dùng xác thực ở YT-03.2. Kiểm tra lưu lặp và truy cập bằng tài khoản khác.
+- [ ] **YT-04.2 · Sửa transcript thủ công** · YT-R03. Cho sửa mốc, cách đọc và bản dịch. Lưu phiên bản mới và kiểm tra bài đã chấm vẫn mở đúng phiên bản cũ.
+- [ ] **YT-04.3 · Thử nhận dạng từ audio được phép** · YT-R03. Thử `faster-whisper` trên file người dùng được quyền cung cấp, chia nguồn dài theo đoạn và đánh giá chất lượng lời thoại cùng mốc câu trước khi đưa vào luồng chính.
+
+## Phối hợp khi triển khai
+
+- Flutter owner phụ trách UI, điều khiển phát, phụ đề và luồng mic. API owner phụ trách xử lý phụ đề, xác thực, chấm, lịch sử và lưu từ. Chốt API contract trước khi nối hai bên.
+- Ưu tiên mở rộng module YouTube và dùng lại `FuriganaText`, `ShadowingSentenceModel`, phần ghi âm và tra từ điển khi phù hợp. Nếu cần sửa file cũ ngoài module, nêu file và lý do để xác nhận với người phụ trách trước khi code.
+- Mỗi PR tập trung vào một mục tiêu. Ghi rõ mã task, cách kiểm tra và kết quả chạy thực tế để nhóm theo dõi. [Quy tắc đóng góp của nhóm](../CONTRIBUTING.md)
