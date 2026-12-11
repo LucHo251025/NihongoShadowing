@@ -58,8 +58,14 @@ class YoutubePracticePlayer extends ChangeNotifier {
     unawaited(_cue(videoId));
   }
 
-  Future<void> seek(double seconds) =>
-      controller.seekTo(seconds: seconds, allowSeekAhead: true);
+  Future<void> seek(double seconds) {
+    if (kIsWeb) {
+      // The iframe bridge can decode one JSON argument per player call.
+      return controller.webViewController
+          .runJavaScript('player.seekTo($seconds)');
+    }
+    return controller.seekTo(seconds: seconds, allowSeekAhead: true);
+  }
 
   Future<void> play() => controller.playVideo();
 

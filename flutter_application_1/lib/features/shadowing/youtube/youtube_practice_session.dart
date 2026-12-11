@@ -32,11 +32,12 @@ class YoutubePracticeSession extends StatefulWidget {
 
 class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   static const _twoColumnMinWidth = 800.0;
-  static const _twoColumnMinHeight = 540.0;
+  static const _minHeightForPanelScrolling = 540.0;
   static const _panelGap = 24.0;
   static const _playerAspectRatio = 16 / 9;
   static const _minPlayerHeight = 200.0;
   static const _desktopPlayerHeightRatio = 0.48;
+  static const _singleColumnPlayerHeightRatio = 0.64;
   static const _restDuration = Duration(seconds: 2);
 
   late final YoutubePracticePlayer _player;
@@ -233,13 +234,23 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   Widget build(BuildContext context) {
     final range = _range;
     return LayoutBuilder(builder: (context, constraints) {
-      final sideBySide = constraints.maxWidth >= _twoColumnMinWidth &&
-          constraints.maxHeight >= _twoColumnMinHeight;
+      final sideBySide = constraints.maxWidth >= _twoColumnMinWidth;
+      final scrollPanels =
+          sideBySide && constraints.maxHeight >= _minHeightForPanelScrolling;
+      final playerHeight = math.max(
+        _minPlayerHeight,
+        math.min(
+          constraints.maxWidth / _playerAspectRatio,
+          constraints.maxHeight *
+              (sideBySide
+                  ? _desktopPlayerHeightRatio
+                  : _singleColumnPlayerHeightRatio),
+        ),
+      );
       final video = _buildVideoPane(
         range,
-        playerHeight: sideBySide
-            ? constraints.maxHeight * _desktopPlayerHeightRatio
-            : null,
+        playerHeight: playerHeight,
+        scrollControls: scrollPanels,
       );
       final ready =
           _player.error == null && _player.state != PlayerState.unknown;
@@ -248,35 +259,39 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         sentences: widget.demo?.sentences,
         activeSentence: _activeSentence,
         practice: _practice,
-        scrollable: sideBySide,
+        scrollable: scrollPanels,
         hasPlayerError: _player.error != null,
         playing: _player.state == PlayerState.playing,
         canPlay: ready && _player.state != PlayerState.buffering,
         onTogglePlayback: _togglePlayback,
         onSeek: ready && _player.duration != null ? _skip : null,
       );
-      if (sideBySide) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(flex: 3, child: video),
-            const VerticalDivider(width: _panelGap),
-            Expanded(flex: 2, child: transcript),
-          ],
-        );
-      }
-      return SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [video, const SizedBox(height: _panelGap), transcript],
-        ),
-      );
+      final content = sideBySide
+          ? Row(
+              crossAxisAlignment: scrollPanels
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: video),
+                if (scrollPanels)
+                  const VerticalDivider(width: _panelGap)
+                else
+                  const SizedBox(width: _panelGap),
+                Expanded(flex: 2, child: transcript),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [video, const SizedBox(height: _panelGap), transcript],
+            );
+      return scrollPanels ? content : SingleChildScrollView(child: content);
     });
   }
 
   Widget _buildVideoPane(
     PracticeRange? range, {
-    required double? playerHeight,
+    required double playerHeight,
+    required bool scrollControls,
   }) {
     final duration = _player.duration;
     final playerError = _player.error;
@@ -326,12 +341,12 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
                 : null,
           ),
           const SizedBox(height: 16),
-          if (playerHeight == null)
-            controls
-          else
+          if (scrollControls)
             Expanded(
               child: SingleChildScrollView(primary: false, child: controls),
-            ),
+            )
+          else
+            controls,
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
