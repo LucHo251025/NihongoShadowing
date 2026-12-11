@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
@@ -20,11 +21,13 @@ class YoutubePracticeSession extends StatefulWidget {
     required this.demo,
     required this.initialRange,
     required this.onRangeConfirmed,
+    this.historyUser,
   });
 
   final String videoId;
   final YoutubeDemoLesson? demo;
   final PracticeRange? initialRange;
+  final User? historyUser;
   final void Function(String videoId, String title, PracticeRange range)
       onRangeConfirmed;
 
@@ -73,6 +76,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       widget.videoId,
       onPosition: _onPosition,
       onEnded: _practice.onVideoEnded,
+      startSeconds: widget.initialRange?.start,
     );
     _playerView = LayoutBuilder(
       key: GlobalKey(),
@@ -101,7 +105,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     }
     if (_player.state == PlayerState.ended) _activeSentence.value = null;
     setState(() {
-      if (duration != null) _range ??= _initialRange(duration);
+      if (duration != null && _range == null) {
+        _range = _initialRange(duration);
+        if (_range == widget.initialRange) _confirmedRange = _range;
+      }
     });
   }
 
@@ -278,6 +285,8 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
           range: range,
           referenceText: transcript.assessmentReference(range),
           transcriptVersion: transcript.transcriptVersion,
+          title: _player.title,
+          historyUser: widget.historyUser,
         ),
       );
     } finally {

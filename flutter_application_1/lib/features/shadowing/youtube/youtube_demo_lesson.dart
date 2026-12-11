@@ -156,6 +156,7 @@ class YoutubePracticeHistoryEntry {
     this.range, {
     this.score,
     this.sample = false,
+    this.assessment = false,
   });
 
   final String videoId;
@@ -163,6 +164,21 @@ class YoutubePracticeHistoryEntry {
   final PracticeRange range;
   final int? score;
   final bool sample;
+  final bool assessment;
 
-  (String, PracticeRange) get clipKey => (videoId, range);
+  (String, int, int) get clipKey => (
+        videoId,
+        (range.start * Duration.millisecondsPerSecond).round(),
+        (range.end * Duration.millisecondsPerSecond).round(),
+      );
+
+  factory YoutubePracticeHistoryEntry.fromAssessment(
+          Map<String, dynamic> json) =>
+      YoutubePracticeHistoryEntry(
+        json['video_id'] as String,
+        json['title'] as String,
+        _readRange(json),
+        score: json['score'] as int?,
+        assessment: true,
+      );
 }

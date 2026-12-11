@@ -18,3 +18,4 @@ janome
 
 pykakasi
 google-genai
+google-auth[requests]>=2,<3

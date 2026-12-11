@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'youtube_demo_lesson.dart';
+import 'youtube_history_api.dart';
 import 'youtube_practice_range.dart';
 import 'youtube_practice_screen.dart';
 
@@ -21,8 +25,78 @@ class YoutubePracticeLibrary extends StatefulWidget {
 class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
   late Future<YoutubeDemoLesson> _demo = YoutubeDemoLesson.load();
   final _recent = <YoutubePracticeHistoryEntry>[];
+  final _saved = <YoutubePracticeHistoryEntry>[];
+  late final StreamSubscription<User?> _authChanges;
+  User? _historyUser;
+  bool _loadingHistory = false;
+  bool _historyError = false;
+  int? _nextOffset;
+  int _historyRequest = 0;
   ({String videoId, PracticeRange? range})? _activeVideo;
   String? _lastOpenedVideoId;
+
+  @override
+  void initState() {
+    super.initState();
+    _historyUser = FirebaseAuth.instance.currentUser;
+    _authChanges = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (_historyUser?.uid == user?.uid) return;
+      setState(() {
+        _historyUser = user;
+        _activeVideo = null;
+        _lastOpenedVideoId = null;
+        _recent.clear();
+        _saved.clear();
+        _historyRequest++;
+        _loadingHistory = false;
+        _historyError = false;
+        _nextOffset = null;
+      });
+      if (widget.selected) unawaited(_loadHistory());
+    });
+    if (widget.selected) unawaited(_loadHistory());
+  }
+
+  @override
+  void didUpdateWidget(covariant YoutubePracticeLibrary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) unawaited(_loadHistory());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_authChanges.cancel());
+    super.dispose();
+  }
+
+  Future<void> _loadHistory({int offset = 0}) async {
+    final user = _historyUser;
+    if (user == null) return;
+    final request = ++_historyRequest;
+    setState(() {
+      _loadingHistory = true;
+      _historyError = false;
+    });
+    try {
+      final token = await user.getIdToken();
+      if (token == null) throw StateError('Missing Firebase ID token');
+      if (!mounted || request != _historyRequest) return;
+      final page = await loadYoutubeHistory(token: token, offset: offset);
+      if (!mounted || request != _historyRequest) return;
+      setState(() {
+        if (offset == 0) _saved.clear();
+        _saved.addAll(page.entries);
+        _nextOffset = page.nextOffset;
+        _loadingHistory = false;
+      });
+    } catch (_) {
+      if (!mounted || request != _historyRequest) return;
+      setState(() {
+        _loadingHistory = false;
+        _historyError = true;
+      });
+    }
+  }
 
   void _openVideo(String videoId, {PracticeRange? range}) {
     setState(() {
@@ -47,7 +121,11 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
         videoId: active.videoId,
         demoLesson: _demo,
         initialRange: active.range,
-        onBack: () => setState(() => _activeVideo = null),
+        historyUser: _historyUser,
+        onBack: () {
+          setState(() => _activeVideo = null);
+          unawaited(_loadHistory());
+        },
         onRangeConfirmed: _saveRange,
       );
     }
@@ -61,12 +139,14 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
       builder: (context, snapshot) {
         final theme = Theme.of(context);
         final demo = snapshot.data;
+        final clips = _saved.map((entry) => entry.clipKey).toSet();
         final history = [
-          ..._recent,
+          ..._saved,
+          for (final entry in _recent)
+            if (clips.add(entry.clipKey)) entry,
           if (demo != null)
             for (final entry in demo.history)
-              if (!_recent.any((recent) => recent.clipKey == entry.clipKey))
-                entry,
+              if (clips.add(entry.clipKey)) entry,
         ];
 
         return Material(
@@ -100,11 +180,29 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
                 const SizedBox(height: 24),
                 Text('Lịch sử', style: theme.textTheme.titleLarge),
                 const SizedBox(height: 12),
+                if (_historyError)
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text('Không tải được lịch sử tài khoản.'),
+                      TextButton(
+                        onPressed: _loadHistory,
+                        child: const Text('Thử tải lại'),
+                      ),
+                    ],
+                  ),
                 for (final entry in history)
                   _HistoryTile(
                       entry: entry,
                       onOpen: () =>
                           _openVideo(entry.videoId, range: entry.range)),
+                if (_loadingHistory)
+                  const LinearProgressIndicator()
+                else if (_nextOffset case final nextOffset?)
+                  TextButton(
+                    onPressed: () => _loadHistory(offset: nextOffset),
+                    child: const Text('Xem thêm'),
+                  ),
               ],
             ),
           ),
@@ -158,8 +256,12 @@ class _HistoryTile extends StatelessWidget {
     final minutes = duration.inMinutes;
     final length =
         minutes == 0 ? '${duration.inSeconds} giây' : '$minutes phút';
-    final status =
-        entry.score == null ? 'Đang luyện' : 'Đánh giá ${entry.score}/100';
+    final score = entry.score;
+    final status = score != null
+        ? 'Mức khớp lời đọc $score/100'
+        : entry.assessment
+            ? 'Mức khớp lời đọc —'
+            : 'Đang luyện';
     final radius = BorderRadius.circular(12);
 
     return Padding(
@@ -187,7 +289,8 @@ class _HistoryTile extends StatelessWidget {
                   children: [
                     Text(entry.title, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 4),
-                    Text('Đoạn luyện ${formatPracticeRange(entry.range)}'),
+                    Text(
+                        'Đoạn luyện ${formatPracticeRange(entry.range, precise: entry.assessment)}'),
                     Text('$length · $status${entry.sample ? ' · Mẫu' : ''}',
                         style: theme.textTheme.bodySmall),
                   ],

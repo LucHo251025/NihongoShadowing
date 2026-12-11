@@ -15,6 +15,7 @@ Future<YoutubeCheckResult> scoreYoutubeCheck(
   required PracticeRange range,
   required String referenceText,
   required ({String id, int revision})? transcriptVersion,
+  ({String id, String token, String title})? history,
 }) async {
   int milliseconds(double time) =>
       (time * Duration.millisecondsPerSecond).round();
@@ -22,11 +23,18 @@ Future<YoutubeCheckResult> scoreYoutubeCheck(
     'POST',
     Uri.parse('${ApiConfig.baseUrl}/youtube/check/score'),
   )
+    ..headers.addAll({
+      if (history != null) 'Authorization': 'Bearer ${history.token}',
+    })
     ..fields.addAll({
       'video_id': videoId,
       'start_ms': milliseconds(range.start).toString(),
       'end_ms': milliseconds(range.end).toString(),
       'reference_text': referenceText,
+      if (history != null) ...{
+        'attempt_id': history.id,
+        'title': String.fromCharCodes(history.title.runes.take(200)),
+      },
       if (transcriptVersion != null) ...{
         'transcript_id': transcriptVersion.id,
         'transcript_revision': transcriptVersion.revision.toString(),
@@ -58,6 +66,10 @@ Future<YoutubeCheckResult> scoreYoutubeCheck(
   return (
     score: null,
     recognized: null,
-    error: message is String ? message : 'Chưa chấm được. Hãy thử lại.',
+    error: response.statusCode == 401
+        ? 'Hãy đăng nhập lại để chấm và lưu lịch sử.'
+        : message is String
+            ? message
+            : 'Chưa chấm được. Hãy thử lại.',
   );
 }

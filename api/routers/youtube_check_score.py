@@ -1,12 +1,20 @@
 from difflib import SequenceMatcher
 import os
 from typing import Annotated, Literal
+from uuid import UUID
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from .evaluation import _jp_mora_split
+from ..database import get_db
+from ..models.youtube_check_history import YoutubeCheckAttempt
 from ..services.youtube_check_speech import MAX_AUDIO_BYTES, read_recording, recognize_japanese
+from ..services.youtube_identity import require_youtube_account, youtube_bearer
 from ..services.youtube_subtitles import MAX_PRACTICE_MS
 
 
@@ -31,13 +39,51 @@ def score_check(
     video_id: Annotated[str, Form(pattern=r"^[A-Za-z0-9_-]{11}$")],
     start_ms: Annotated[int, Form(ge=0)],
     end_ms: Annotated[int, Form(gt=0)],
+    db: Annotated[Session, Depends(get_db)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(youtube_bearer)],
     transcript_id: Annotated[str | None, Form(max_length=128)] = None,
     transcript_revision: Annotated[int | None, Form(ge=1)] = None,
+    attempt_id: Annotated[UUID | None, Form()] = None,
+    title: Annotated[str | None, Form(max_length=200)] = None,
 ) -> YoutubeCheckScore:
     if not 0 < end_ms - start_ms <= MAX_PRACTICE_MS:
         return _not_scored("Đoạn kiểm tra không hợp lệ.")
     if (transcript_id is None) != (transcript_revision is None):
         return _not_scored("Thông tin phiên bản phụ đề không đầy đủ.")
+    if attempt_id is not None:
+        account = require_youtube_account(credentials)
+        saved_id = str(attempt_id)
+        attempt = YoutubeCheckAttempt(
+            account=account, attempt_id=saved_id, video_id=video_id,
+            title=(title or "").strip() or "Video YouTube",
+            start_ms=start_ms, end_ms=end_ms,
+            transcript_id=transcript_id, transcript_revision=transcript_revision,
+        )
+        db.add(attempt)
+        try:
+            # Save the pending attempt before contacting the speech provider.
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            if db.get(YoutubeCheckAttempt, (account, saved_id)) is None:
+                raise
+            raise HTTPException(409, "Lần kiểm tra này đã được gửi.") from None
+
+    result = _assess(audio, reference_text)
+    if attempt_id is not None and result.score is not None:
+        db.execute(
+            update(YoutubeCheckAttempt)
+            .where(
+                YoutubeCheckAttempt.account == account,
+                YoutubeCheckAttempt.attempt_id == saved_id,
+            )
+            .values(score=result.score)
+        )
+        db.commit()
+    return result
+
+
+def _assess(audio: UploadFile, reference_text: str) -> YoutubeCheckScore:
     if not any(char.isalnum() for char in reference_text):
         return _not_scored("Đoạn kiểm tra thiếu lời thoại.")
     contents = audio.file.read(MAX_AUDIO_BYTES + 1)

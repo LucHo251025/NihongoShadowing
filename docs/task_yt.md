@@ -47,7 +47,7 @@ Flutter gửi multipart đến `POST /youtube/transcript` với `video_id`, `sta
 - [ ] **YT-03.1 · Ghi âm kiểm tra.** Thay hộp thoại xem trước bằng luồng xin quyền mic → phát đoạn ở 1× một lượt → dừng thu → nghe lại. Dùng lại phần ghi âm hiện có khi phù hợp. Thử mic bị từ chối, thu rỗng, rời màn, và nguy cơ mic thu lẫn tiếng video khi phát loa.
 - [ ] **YT-03.2 · Xác thực dữ liệu cá nhân.** Flutter gửi Firebase ID token. API xác minh và lấy UID từ token trước khi đọc hoặc ghi lịch sử, transcript riêng tư và bản thu lưu phía máy chủ. Kiểm tra bằng hai tài khoản và khi thiếu token hoặc token hết hạn.
 - [ ] **YT-03.3 · Nối kết quả chấm thật.** Flutter gửi WAV, lời thoại, mốc đoạn và phiên bản phụ đề nếu có đến `POST /youtube/check/score`. FastAPI dùng Azure Speech tiếng Nhật để nhận dạng và tính mức khớp lời đọc. Cấu hình `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` ở máy chủ để nghiệm thu với dịch vụ thật. Khi nhận dạng thất bại, kết quả trả về có điểm rỗng.
-- [ ] **YT-03.4 · Lưu và mở lại lịch sử.** Lưu video, đoạn, phiên bản transcript và kết quả hợp lệ theo tài khoản. Kiểm tra tải lại sau khi đăng nhập và mở đúng đoạn đã lưu. Phần lịch sử thật đi sau xác thực ở YT-03.2 và kết quả chấm ở YT-03.3.
+- [x] **YT-03.4 · Lưu và mở lại lịch sử.** Mỗi lượt gửi **Chấm bài** của người đã đăng nhập lưu video, tiêu đề, mốc đoạn tới mili giây, phiên bản phụ đề nếu có và điểm FastAPI trả về. Máy chủ xác minh Firebase ID token trước khi ghi và đọc lịch sử. Khi chấm lỗi, lịch sử vẫn lưu lượt với điểm trống. Bấm lịch sử để mở lại video tại đầu đoạn. Với phụ đề SRT/VTT tự tải, người học có thể tải lại file khi mở đoạn.
 
 ## 4. Sổ tay và các phần mở rộng
 

@@ -44,6 +44,7 @@ class YoutubePracticePlayer extends ChangeNotifier {
     String videoId, {
     required void Function(double position, {required bool playing}) onPosition,
     required VoidCallback onEnded,
+    double? startSeconds,
   }) {
     _playerEvents = controller.listen((value) {
       _onPlayerState(value);
@@ -58,7 +59,7 @@ class YoutubePracticePlayer extends ChangeNotifier {
         playing: playing,
       );
     });
-    unawaited(_cue(videoId));
+    unawaited(_cue(videoId, startSeconds));
   }
 
   Future<void> seek(double seconds) {
@@ -78,9 +79,10 @@ class YoutubePracticePlayer extends ChangeNotifier {
 
   void reportControlError() => _setError('Không điều khiển được video.');
 
-  Future<void> _cue(String videoId) async {
+  Future<void> _cue(String videoId, double? startSeconds) async {
     try {
-      await controller.cueVideoById(videoId: videoId);
+      await controller.cueVideoById(
+          videoId: videoId, startSeconds: startSeconds);
     } catch (_) {
       _setError('Không mở được video YouTube.');
     }

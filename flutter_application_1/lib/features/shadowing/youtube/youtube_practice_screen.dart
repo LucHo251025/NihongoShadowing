@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
@@ -13,11 +14,13 @@ class YoutubePracticeScreen extends StatefulWidget {
     required this.onBack,
     required this.onRangeConfirmed,
     this.initialRange,
+    this.historyUser,
   });
 
   final String videoId;
   final Future<YoutubeDemoLesson> demoLesson;
   final PracticeRange? initialRange;
+  final User? historyUser;
   final VoidCallback onBack;
   final void Function(String videoId, String title, PracticeRange range)
       onRangeConfirmed;
@@ -68,6 +71,7 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
                         videoId: _videoId,
                         demo: demo?.videoId == _videoId ? demo : null,
                         initialRange: _initialRange,
+                        historyUser: widget.historyUser,
                         onRangeConfirmed: widget.onRangeConfirmed,
                       ),
                     ),

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart' show AudioPlayer, BytesSource;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:record/record.dart';
@@ -19,12 +21,16 @@ class YoutubeCheckDialog extends StatefulWidget {
     required this.range,
     required this.referenceText,
     required this.transcriptVersion,
+    required this.title,
+    this.historyUser,
   });
 
   final String videoId;
   final PracticeRange range;
   final String? referenceText;
   final ({String id, int revision})? transcriptVersion;
+  final String title;
+  final User? historyUser;
 
   @override
   State<YoutubeCheckDialog> createState() => _YoutubeCheckDialogState();
@@ -97,6 +103,15 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
     });
     YoutubeCheckResult result;
     try {
+      final user = widget.historyUser;
+      final token = await user?.getIdToken();
+      if (!mounted) return;
+      if (user != null &&
+          (token == null ||
+              FirebaseAuth.instance.currentUser?.uid != user.uid)) {
+        throw const YoutubeCheckException('Hãy đăng nhập lại để lưu lịch sử.');
+      }
+      final random = Random.secure();
       result = await scoreYoutubeCheck(
         client,
         recording: recording,
@@ -104,12 +119,26 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
         range: widget.range,
         referenceText: reference,
         transcriptVersion: widget.transcriptVersion,
+        history: token == null
+            ? null
+            : (
+                id: List.generate(
+                    16,
+                    (_) => random
+                        .nextInt(256)
+                        .toRadixString(16)
+                        .padLeft(2, '0')).join(),
+                token: token,
+                title: widget.title,
+              ),
       );
-    } catch (_) {
+    } catch (error) {
       result = (
         score: null,
         recognized: null,
-        error: 'Chưa chấm được. Hãy kiểm tra kết nối và thử lại.',
+        error: error is YoutubeCheckException
+            ? error.message
+            : 'Chưa chấm được. Hãy kiểm tra kết nối và thử lại.',
       );
     } finally {
       if (mounted) client.close();
