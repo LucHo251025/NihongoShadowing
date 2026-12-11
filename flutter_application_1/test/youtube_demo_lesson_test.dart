@@ -2,10 +2,18 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_demo_lesson.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_range.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('cue labels preserve milliseconds without rounding to another second',
+      () {
+    const range = (start: 16.5, end: 20.0);
+    expect(formatPracticeRange(range, precise: true), '00:16.500–00:20');
+    expect(formatPracticeRange(range), '00:17–00:20');
+  });
 
   test('uploaded subtitles play only within the selected range', () {
     const range = (start: 1.0, end: 3.0);

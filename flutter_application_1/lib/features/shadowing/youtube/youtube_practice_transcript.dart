@@ -160,7 +160,7 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
                   children: [
                     if (_showTranslation && sentence.meaning.isNotEmpty)
                       Text(sentence.meaning),
-                    Text(formatPracticeRange(time)),
+                    Text(formatPracticeRange(time, precise: true)),
                   ],
                 ),
                 selected: selected,
