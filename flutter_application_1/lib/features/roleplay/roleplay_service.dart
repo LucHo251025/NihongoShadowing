@@ -1,12 +1,79 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
-import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
+import 'package:flutter_application_1/core/network/app_http_client.dart'
+    as http;
+
+class RoleplayRequestException implements Exception {
+  final int statusCode;
+  final int? retryAfterSeconds;
+
+  RoleplayRequestException(this.statusCode, {this.retryAfterSeconds});
+
+  factory RoleplayRequestException.fromResponse(http.Response response) {
+    return RoleplayRequestException(
+      response.statusCode,
+      retryAfterSeconds: int.tryParse(response.headers['retry-after'] ?? ''),
+    );
+  }
+}
 
 class RoleplayService {
+  final Future<String?> Function() _getIdToken;
+
+  RoleplayService({Future<String?> Function()? getIdToken})
+      : _getIdToken = getIdToken ?? _currentUserToken;
+
+  static Future<String?> _currentUserToken() async {
+    return FirebaseAuth.instance.currentUser?.getIdToken();
+  }
+
+  Future<Map<String, String>> _sessionHeaders() async {
+    final token = await _getIdToken();
+    if (token == null || token.isEmpty) {
+      throw RoleplayRequestException(401);
+    }
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+  }
+
   static String get baseUrl => '${ApiConfig.baseUrl}/roleplay';
 
+  static Future<List<int>> fetchVoice(String text) async {
+    final response = await http
+        .post(
+          Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(
+              {'text': text, 'speed': 0.9, 'voice_gender': 'female'}),
+        )
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200 ||
+        response.bodyBytes.isEmpty ||
+        !(response.headers['content-type'] ?? '').startsWith('audio/')) {
+      throw RoleplayRequestException.fromResponse(response);
+    }
+    return response.bodyBytes;
+  }
 
   Future<int> getOrCreateScenario(String title, String description) async {
+    final existingResponse = await http.get(
+      Uri.parse('$baseUrl/scenarios'),
+      headers: {'Content-Type': 'application/json'},
+    );
+    if (existingResponse.statusCode == 200) {
+      final scenarios = jsonDecode(existingResponse.body) as List<dynamic>;
+      for (final rawScenario in scenarios) {
+        if (rawScenario is Map<String, dynamic> &&
+            rawScenario['title'] == title &&
+            rawScenario['description'] == description) {
+          return rawScenario['id'] as int;
+        }
+      }
+    }
+
     final response = await http.post(
       Uri.parse('$baseUrl/scenarios'),
       headers: {'Content-Type': 'application/json'},
@@ -23,14 +90,12 @@ class RoleplayService {
     }
   }
 
-
   Future<int> createSession(int scenarioId, String mode) async {
     final response = await http.post(
       Uri.parse('$baseUrl/session'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _sessionHeaders(),
       body: jsonEncode({
         'scenario_id': scenarioId,
-        'user_id': 1,
         'mode': mode,
       }),
     );
@@ -38,55 +103,58 @@ class RoleplayService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body)['id'];
     } else {
-      throw Exception('Failed to create session');
+      throw RoleplayRequestException.fromResponse(response);
     }
   }
 
-
-  Future<Map<String, dynamic>> chatWithAI(int sessionId, String message) async {
+  Future<Map<String, dynamic>> chatWithAI(
+    int sessionId,
+    String message, {
+    String conversationStyle = 'learning',
+  }) async {
     final response = await http.post(
       Uri.parse('$baseUrl/chat'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _sessionHeaders(),
       body: jsonEncode({
         'session_id': sessionId,
         'message': message,
+        'conversation_style': conversationStyle,
       }),
     );
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw Exception('Failed to chat with AI');
+      throw RoleplayRequestException.fromResponse(response);
     }
   }
 
-  Future<List<Map<String, dynamic>>> getChatHistory({int userId = 1}) async {
+  Future<List<Map<String, dynamic>>> getChatHistory() async {
     final response = await http.get(
-      Uri.parse('$baseUrl/history?user_id=$userId'),
-      headers: {'Content-Type': 'application/json'},
+      Uri.parse('$baseUrl/history'),
+      headers: await _sessionHeaders(),
     );
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
       return data.cast<Map<String, dynamic>>();
     } else {
-      throw Exception('Failed to load chat history');
+      throw RoleplayRequestException.fromResponse(response);
     }
   }
 
   Future<Map<String, dynamic>> getChatHistoryDetail(
-    int sessionId, {
-    int userId = 1,
-  }) async {
+    int sessionId,
+  ) async {
     final response = await http.get(
-      Uri.parse('$baseUrl/history/$sessionId?user_id=$userId'),
-      headers: {'Content-Type': 'application/json'},
+      Uri.parse('$baseUrl/history/$sessionId'),
+      headers: await _sessionHeaders(),
     );
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw Exception('Failed to load chat history detail');
+      throw RoleplayRequestException.fromResponse(response);
     }
   }
 }
