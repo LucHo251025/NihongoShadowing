@@ -28,6 +28,7 @@ class YoutubePracticeTranscript extends StatefulWidget {
     required this.canPlay,
     required this.onTogglePlayback,
     required this.onSeek,
+    this.onLookup,
     this.subtitleControls,
   });
 
@@ -41,6 +42,7 @@ class YoutubePracticeTranscript extends StatefulWidget {
   final bool canPlay;
   final VoidCallback onTogglePlayback;
   final ValueChanged<Duration>? onSeek;
+  final ValueChanged<YoutubePracticeSentence>? onLookup;
   final Widget? subtitleControls;
 
   @override
@@ -155,6 +157,13 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
               child: ListTile(
                 leading: const Icon(Icons.play_arrow),
                 title: title,
+                trailing: widget.onLookup == null
+                    ? null
+                    : IconButton(
+                        tooltip: 'Tra từ trong câu',
+                        onPressed: () => widget.onLookup!(sentence),
+                        icon: const Icon(Icons.translate),
+                      ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

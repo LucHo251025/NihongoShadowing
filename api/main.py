@@ -37,6 +37,7 @@ from .routers import (
     youtube_subtitles as router_youtube_subtitles,
     youtube_check_score as router_youtube_check_score,
     youtube_check_history as router_youtube_check_history,
+    youtube_notebook as router_youtube_notebook,
 )
 
 app = FastAPI(
@@ -84,6 +85,7 @@ app.include_router(router_curriculum.router)
 app.include_router(router_youtube_subtitles.router)
 app.include_router(router_youtube_check_score.router)
 app.include_router(router_youtube_check_history.router)
+app.include_router(router_youtube_notebook.router)
 
 @app.get("/")
 def read_root():

@@ -17,7 +17,8 @@ from sqlalchemy.pool import StaticPool
 
 from api.database import get_db
 from api.models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
-from api.routers import youtube_check_history, youtube_check_score, youtube_subtitles
+from api.models.youtube_notebook import YoutubeNotebookEntry
+from api.routers import youtube_check_history, youtube_check_score, youtube_notebook, youtube_subtitles
 from api.services import youtube_identity
 from api.services.youtube_subtitles import BilingualCues
 from api.tests.test_youtube_check_score import wav
@@ -44,6 +45,7 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         self.addCleanup(engine.dispose)
         YoutubeCheckAttempt.__table__.create(engine)
         YoutubeTranscriptSnapshot.__table__.create(engine)
+        YoutubeNotebookEntry.__table__.create(engine)
         self.engine = engine
 
         def open_db():
@@ -54,13 +56,15 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         app.include_router(youtube_check_history.router)
         app.include_router(youtube_check_score.router)
         app.include_router(youtube_subtitles.router)
+        app.include_router(youtube_notebook.router)
         app.dependency_overrides[get_db] = open_db
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
-        request_mock = patch.object(youtube_identity, "Request")
-        mock = request_mock.start()
-        mock.return_value.return_value = SimpleNamespace(status=200, data=self.certs)
-        self.addCleanup(request_mock.stop)
+        self.enterContext(patch.object(youtube_identity, "_cert_cache", None))
+        self.cert_request = self.enterContext(patch.object(youtube_identity, "Request"))
+        self.cert_request.return_value.return_value = SimpleNamespace(
+            status=200, data=self.certs, headers={},
+        )
 
     def auth(self, uid="person-A", **overrides):
         now = int(time.time())
@@ -97,6 +101,47 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
 
     def history(self, headers):
         return self.client.get("/youtube/check/history", headers=headers)
+
+    def test_notebook_deduplicates_preserves_context_and_scopes_delete(self):
+        alice, bob = self.auth(), self.auth("person-B")
+        path = "/youtube/notebook"
+        draft = {
+            "word": "勉強", "reading": "べんきょう", "meaning": "học",
+            "sentence": "日本語を勉強します。", "translation": "Tôi học tiếng Nhật.",
+            "video_id": "9FTKDAXKpKY", "start_ms": 24011,
+        }
+        self.assertEqual(self.client.get(path).status_code, 401)
+        self.assertEqual(self.client.post(path, json=draft).status_code, 401)
+        saved = self.client.post(path, headers=alice, json=draft)
+        self.assertEqual(saved.status_code, 201)
+        entry = saved.json()
+        self.assertEqual(entry, {**draft, "id": entry["id"]})
+        self.assertEqual(self.client.post(
+            path, headers=alice, json={**draft, "start_ms": 29000}
+        ).status_code, 409)
+        self.assertEqual(self.client.get(path, headers=bob).json()["entries"], [])
+        item_path = f"{path}/{entry['id']}"
+        self.assertEqual(self.client.delete(item_path, headers=bob).status_code, 404)
+        self.assertEqual(self.client.get(path, headers=alice).json()["entries"], [entry])
+        self.assertEqual(self.client.post(path, headers=bob, json=draft).status_code, 201)
+        self.assertEqual(self.client.delete(item_path, headers=alice).status_code, 204)
+        self.assertEqual(self.client.get(path, headers=alice).json()["entries"], [])
+        self.assertEqual(len(self.client.get(path, headers=bob).json()["entries"]), 1)
+
+    def test_notebook_tokenizes_inflected_subtitles_without_losing_text(self):
+        sentence = "昨日、本を読みました。\n面白い。"
+        words = self.client.post("/youtube/notebook/words", json={"sentence": sentence}).json()
+        self.assertEqual("".join(word["text"] for word in words), sentence)
+        self.assertIn({"text": "読み", "lookup": "読む"}, words)
+        self.assertIn({"text": "。", "lookup": None}, words)
+
+    def test_cached_firebase_certificates_still_validate_every_token(self):
+        self.cert_request.return_value.return_value.headers = {"Cache-Control": "public, max-age=60"}
+        self.assertEqual(self.history(self.auth()).status_code, 200)
+        expired = self.auth(iat=10, auth_time=9, exp=11)
+        self.assertEqual(self.history(expired).status_code, 401)
+        self.assertEqual(self.history(self.auth("person-B")).status_code, 200)
+        self.cert_request.assert_called_once()
 
     def test_history_is_account_scoped_and_preserves_null_scores_and_milliseconds(self):
         alice, bob = self.auth(), self.auth("person-B")

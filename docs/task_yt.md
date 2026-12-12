@@ -8,9 +8,9 @@ Kế hoạch này theo dõi các task con của YouTube Shadowing. Mã `YT-Rxx` 
 | --- | --- | --- |
 | **Mốc 1 · Demo phát và lặp** | Đã chạy Demo trên Chrome | Mục YouTube trong Shadowing, nhập link, phát nhúng, chọn đoạn, bốn câu mẫu, tua và lặp câu. |
 | **Mốc 2 · Trải nghiệm học** | Đã triển khai và có test | Có giới hạn 10 phút, tô sáng câu, ba chế độ chữ Nhật, bật/tắt dịch có sẵn, tốc độ, số lượt và khoảng nghỉ. Cần nghiệm thu thêm cửa sổ thấp/hẹp và các tình huống gián đoạn. |
-| **Mốc 3 · Phụ đề Nhật–Việt** | Đã triển khai tạo và sửa phụ đề, chờ thử Gemini với video thật | FastAPI dùng URL YouTube công khai để tạo lời Nhật, bản dịch Việt và mốc từng câu. Người học tải JSON về sửa và tải lại thành phiên bản mới. Luồng SRT/VTT thông thường vẫn dùng được. |
+| **Mốc 3 · Phụ đề Nhật–Việt** | Đã thử Gemini với video công khai ngoài demo | FastAPI dùng URL YouTube công khai để tạo lời Nhật, bản dịch Việt và mốc từng câu. Người học tải JSON về sửa và tải lại thành phiên bản mới. Luồng SRT/VTT thông thường vẫn dùng được. |
 | **Mốc 4 · Kiểm tra và lịch sử** | Đã nghiệm thu trên Chrome với hai tài khoản Firebase thử và mic vật lý | Hai tài khoản lưu và mở lại đúng mốc và phụ đề riêng. Chrome thu và nghe lại bằng mic vật lý. Azure để điểm trống khi không nhận ra lời. Mẫu tiếng Nhật rõ đã được chấm trước đó bằng mic giả lập. |
-| **Sổ tay và nhận dạng lời thoại** | Chưa triển khai trong YouTube | Sổ tay từ vựng là yêu cầu bản đầu. Chỉnh phiên bản phụ đề và nhận dạng từ audio được phép được theo dõi riêng. |
+| **Sổ tay từ vựng** | Đã triển khai | Tra từng từ trong phụ đề, lưu nghĩa và câu nguồn, mở và xóa mục đã lưu theo tài khoản. |
 
 Kết quả kiểm thử và cách chạy được ghi trong [PR #5](https://github.com/LucHo251025/NihongoShadowing/pull/5). [Module YouTube](../flutter_application_1/lib/features/shadowing/youtube) · [Test Flutter](../flutter_application_1/test) · [Fixture](../flutter_application_1/assets/shadowing/youtube_demo.json)
 
@@ -61,9 +61,11 @@ Nghiệm thu trên Chrome ở chiều rộng 508 px. Tài khoản A lưu và m�
 
 ## 4. Sổ tay và các phần mở rộng
 
-- [ ] **YT-04.1 · Lưu từ khi đang luyện** · YT-R06. Chọn từ, dùng lại phần tra từ điển, lưu ngữ cảnh và mở danh sách đã lưu để xem hoặc xóa. Dùng xác thực ở YT-03.2. Kiểm tra lưu lặp và truy cập bằng tài khoản khác.
+- [x] **YT-04.1 · Lưu từ khi đang luyện** · YT-R06. Bấm **Tra từ trong câu**, chọn một từ rồi bấm **Lưu vào sổ tay** cạnh nghĩa phù hợp. Mở **Sổ tay từ vựng** trong tab YouTube để xem hoặc xóa. FastAPI xác thực bằng Firebase ID token và giữ một mục cho mỗi từ trên mỗi tài khoản. Mục lưu chứa cách đọc, nghĩa, câu nguồn, bản dịch nếu có, video và mốc đầu câu.
 - [ ] **YT-04.2 · Sửa transcript thủ công** · YT-R03. Có tải JSON để sửa mốc, lời Nhật và bản dịch Việt, sau đó lưu phiên bản mới. Furigana được tạo lại từ lời Nhật. Sửa tay cách đọc trong app là phần mở rộng.
 - [ ] **YT-04.3 · Thử nhận dạng từ audio được phép** · YT-R03. Thử `faster-whisper` trên file người dùng được quyền cung cấp, chia nguồn dài theo đoạn và đánh giá chất lượng lời thoại cùng mốc câu trước khi đưa vào luồng chính.
+
+Đã kiểm tra YT-R06 trên Chrome với hai tài khoản Firebase thử. Tài khoản A tra từ trong câu mẫu, lưu đúng nghĩa và câu nguồn, thử lưu trùng, mở lại danh sách rồi xóa. Tài khoản B mở sổ tay ở chiều rộng 508 px và không thấy mục của A. FastAPI cũng trả 404 khi B gửi yêu cầu xóa mục của A.
 
 ## Phối hợp khi triển khai
 

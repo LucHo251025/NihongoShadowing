@@ -8,6 +8,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'youtube_demo_lesson.dart';
 import 'youtube_check_dialog.dart';
 import 'youtube_history_api.dart';
+import 'youtube_notebook.dart';
 import 'youtube_practice_controller.dart';
 import 'youtube_practice_controls.dart';
 import 'youtube_practice_player.dart';
@@ -501,6 +502,8 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         canPlay: ready && _player.state != PlayerState.buffering,
         onTogglePlayback: _togglePlayback,
         onSeek: ready && _player.duration != null ? _skip : null,
+        onLookup: (sentence) =>
+            lookupYoutubeSubtitle(context, widget.videoId, sentence),
       );
       final content = sideBySide
           ? Row(

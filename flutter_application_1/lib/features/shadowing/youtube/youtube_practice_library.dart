@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'youtube_demo_lesson.dart';
 import 'youtube_history_api.dart';
+import 'youtube_notebook.dart';
 import 'youtube_practice_range.dart';
 import 'youtube_practice_screen.dart';
 
@@ -161,6 +162,14 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
                   initialVideoId: _lastOpenedVideoId,
                   demoVideoId: demo?.videoId,
                   onOpen: _openVideo,
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => openYoutubeNotebook(context),
+                    icon: const Icon(Icons.bookmarks_outlined),
+                    label: const Text('Sổ tay từ vựng'),
+                  ),
                 ),
                 if (snapshot.connectionState == ConnectionState.done &&
                     snapshot.hasError)
