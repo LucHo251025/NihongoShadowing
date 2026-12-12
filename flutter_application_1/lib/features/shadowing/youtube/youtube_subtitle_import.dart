@@ -13,6 +13,8 @@ typedef YoutubeSubtitleImport = ({
   bool hasOverlaps,
 });
 
+const _maxSubtitleBytes = 512 * 1024;
+
 class YoutubeSubtitleException implements Exception {
   const YoutubeSubtitleException(this.message);
 
@@ -33,13 +35,29 @@ Future<YoutubeSubtitleImport?> importYoutubeSubtitles(
   );
   if (selection == null) return null;
   final file = selection.files.single;
-  if (file.size > 512 * 1024) {
+  if (file.size > _maxSubtitleBytes) {
     throw const YoutubeSubtitleException('File phụ đề vượt quá 512 KiB.');
   }
   if (file.size == 0 || (file.readStream == null && file.path == null)) {
     throw const YoutubeSubtitleException('Không đọc được file phụ đề.');
   }
   final stream = file.readStream ?? file.xFile.openRead();
+  final rangeMs = _subtitleRange(range);
+  final http.MultipartFile upload;
+  if (edited) {
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in stream) {
+      if (bytes.length + chunk.length > _maxSubtitleBytes) {
+        throw const YoutubeSubtitleException('File phụ đề vượt quá 512 KiB.');
+      }
+      bytes.add(chunk);
+    }
+    final content = bytes.takeBytes();
+    _validateRevisionClip(content, videoId, rangeMs);
+    upload = http.MultipartFile.fromBytes('file', content, filename: file.name);
+  } else {
+    upload = http.MultipartFile('file', stream, file.size, filename: file.name);
+  }
 
   final request = http.MultipartRequest(
     'POST',
@@ -48,10 +66,9 @@ Future<YoutubeSubtitleImport?> importYoutubeSubtitles(
     ..headers.addAll({if (token != null) 'Authorization': 'Bearer $token'})
     ..fields.addAll({
       'video_id': videoId,
-      ..._subtitleRange(range).map((key, value) => MapEntry(key, '$value')),
+      ...rangeMs.map((key, value) => MapEntry(key, '$value')),
     })
-    ..files.add(
-        http.MultipartFile('file', stream, file.size, filename: file.name));
+    ..files.add(upload);
   final client = http.Client();
   try {
     final response = await client
@@ -62,6 +79,43 @@ Future<YoutubeSubtitleImport?> importYoutubeSubtitles(
   } finally {
     client.close();
   }
+}
+
+void _validateRevisionClip(
+  Uint8List bytes,
+  String videoId,
+  Map<String, int> rangeMs,
+) {
+  final Object? data;
+  try {
+    data = jsonDecode(utf8.decode(bytes));
+  } on FormatException {
+    throw const YoutubeSubtitleException(
+        'File JSON không hợp lệ. Hãy giữ cấu trúc của file đã tải xuống.');
+  }
+  if (data
+      case {
+        'video_id': String fileVideoId,
+        'range': {'start_ms': int start, 'end_ms': int end},
+      }) {
+    if (fileVideoId != videoId) {
+      throw const YoutubeSubtitleException('File JSON thuộc video khác.');
+    }
+    if (start != rangeMs['start_ms'] || end != rangeMs['end_ms']) {
+      final fileRange = formatPracticeRange(
+          (start: start / 1000, end: end / 1000),
+          precise: true);
+      final selectedRange = formatPracticeRange(
+        (start: rangeMs['start_ms']! / 1000, end: rangeMs['end_ms']! / 1000),
+        precise: true,
+      );
+      throw YoutubeSubtitleException(
+          'File JSON thuộc đoạn $fileRange. Đoạn đang mở là $selectedRange.');
+    }
+    return;
+  }
+  throw const YoutubeSubtitleException(
+      'File JSON thiếu mã video hoặc mốc đoạn. Hãy dùng file đã tải từ app.');
 }
 
 Future<YoutubeSubtitleImport?> fetchCurrentYoutubeSubtitles(
@@ -100,9 +154,10 @@ Future<YoutubeSubtitleImport> generateYoutubeSubtitles(
 
 Future<void> exportYoutubeSubtitles(YoutubeDemoLesson lesson) async {
   final version = lesson.transcriptVersion!;
+  final rangeMs = _subtitleRange(lesson.range);
   final file = const JsonEncoder.withIndent('  ').convert({
     'video_id': lesson.videoId,
-    'range': _subtitleRange(lesson.range),
+    'range': rangeMs,
     'transcript': {'id': version.id, 'revision': version.revision},
     'cues': [
       for (final cue in lesson.sentences)
@@ -114,7 +169,8 @@ Future<void> exportYoutubeSubtitles(YoutubeDemoLesson lesson) async {
     ],
   });
   await FilePicker.saveFile(
-    fileName: 'youtube-${lesson.videoId}-v${version.revision}.json',
+    fileName: 'youtube-${lesson.videoId}-${rangeMs['start_ms']}-'
+        '${rangeMs['end_ms']}-v${version.revision}.json',
     bytes: Uint8List.fromList(utf8.encode(file)),
   );
 }
