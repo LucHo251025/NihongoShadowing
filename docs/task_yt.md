@@ -39,6 +39,10 @@ Luồng **Tạo phụ đề Nhật–Việt** gửi JSON gồm `video_id`, `star
 
 `GET /youtube/transcript/current` dùng cùng ba trường ở query để mở bản mới nhất cho đoạn đã xác nhận. File JSON tải xuống giữ thông tin video, đoạn và phiên bản. Người học sửa `start_ms`, `end_ms`, `text_ja` và `translation_vi` bên trong `cues`, rồi tải lên `POST /youtube/transcript/revisions`. API chỉ lưu bản sửa dựa trên phiên bản mới nhất của cùng tài khoản. Lượt chấm cũ vẫn mở bản đã dùng lúc chấm.
 
+Nếu nhóm dùng chung một FastAPI để kiểm thử, chỉ môi trường máy chủ cần giữ khóa Gemini và cấu hình Azure Speech. Flutter của nhóm trỏ về URL của máy chủ đó. Bản Web chạy cục bộ hiện mặc định gọi `127.0.0.1:8000`.
+
+Đã thử Gemini thật với đoạn 00:10–00:45 của video YouTube công khai ngoài demo. Gemini trả về 10 câu có lời Nhật và bản dịch Việt, mọi mốc nằm trong đoạn đã chọn. Bộ test FastAPI kiểm tra tải bản đã sửa, mở lại phiên bản mới nhất và giữ phiên bản cũ cho lịch sử.
+
 - [ ] **YT-02.1 · Chốt hợp đồng API.** Thống nhất cách gửi `video_id`, khoảng luyện và file, giới hạn file, JSON trả về, lỗi có thể hiển thị và cách phân biệt nguồn mẫu với nguồn tải lên.
 - [ ] **YT-02.2 · Xử lý file trong FastAPI.** Đọc SRT/VTT, xác thực mốc, giữ thời gian theo video, bổ sung furigana và dịch Việt. Báo cue lỗi hoặc chồng thời gian, xử lý trường hợp đoạn không có lời thoại.
 - [ ] **YT-02.3 · Nối Flutter.** Thêm chọn file và trạng thái tải, lỗi, thiếu phụ đề. Đưa `cues` từ API vào cùng luồng hiển thị, tua và lặp đang dùng cho fixture.

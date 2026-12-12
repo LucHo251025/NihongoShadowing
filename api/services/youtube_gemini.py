@@ -8,6 +8,28 @@ from pydantic import ValidationError
 from .youtube_subtitles import BilingualCues
 
 
+# Gemini's schema compiler limits the number of states. Enforce bounds locally.
+_RESPONSE_SCHEMA = types.Schema(
+    type=types.Type.OBJECT,
+    required=["cues"],
+    properties={
+        "cues": types.Schema(
+            type=types.Type.ARRAY,
+            items=types.Schema(
+                type=types.Type.OBJECT,
+                required=["start_ms", "end_ms", "text_ja", "translation_vi"],
+                properties={
+                    "start_ms": types.Schema(type=types.Type.INTEGER),
+                    "end_ms": types.Schema(type=types.Type.INTEGER),
+                    "text_ja": types.Schema(type=types.Type.STRING),
+                    "translation_vi": types.Schema(type=types.Type.STRING),
+                },
+            ),
+        ),
+    },
+)
+
+
 class YoutubeGenerationError(Exception):
     def __init__(self, status: int, message: str):
         super().__init__(message)
@@ -51,7 +73,7 @@ def generate_youtube_cues(video_id: str, start_ms: int, end_ms: int) -> Bilingua
                 contents=[types.Content(role="user", parts=[video, types.Part(text=prompt)])],
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
-                    response_schema=BilingualCues,
+                    response_schema=_RESPONSE_SCHEMA,
                     temperature=0.1,
                 ),
             )
