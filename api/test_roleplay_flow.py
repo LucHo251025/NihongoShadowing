@@ -2,10 +2,18 @@ import urllib.request
 import urllib.parse
 import json
 import time
+import os
 
 BASE_URL = "http://localhost:8000"
 
 def test_api():
+    token = os.environ.get("ROLEPLAY_TEST_FIREBASE_TOKEN")
+    if not token:
+        raise SystemExit("Set ROLEPLAY_TEST_FIREBASE_TOKEN to a current Firebase ID token.")
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
     print("="*50)
     print("🚀 BẮT ĐẦU TEST LUỒNG API ROLEPLAY 🚀")
     print("="*50 + "\n")
@@ -33,13 +41,12 @@ def test_api():
     print("👉 Bước 2: Gọi POST /roleplay/session ... (Chế độ KEIGO)")
     session_data = {
         "scenario_id": scenario['id'],
-        "user_id": 1,
         "mode": "keigo"
     }
     req = urllib.request.Request(
         f"{BASE_URL}/roleplay/session",
         data=json.dumps(session_data).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST"
     )
     with urllib.request.urlopen(req) as response:
@@ -61,7 +68,7 @@ def test_api():
     req = urllib.request.Request(
         f"{BASE_URL}/roleplay/chat",
         data=json.dumps(chat_data).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST"
     )
 

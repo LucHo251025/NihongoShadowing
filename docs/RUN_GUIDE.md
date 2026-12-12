@@ -1,4 +1,4 @@
-# Hướng dẫn chạy NihongoShadowing trên máy cá nhân
+![alt text](image.png)# Hướng dẫn chạy NihongoShadowing trên máy cá nhân
 
 Hướng dẫn này mô tả thiết lập local. Flutter Web/API chưa được xác nhận trên mọi máy; ghi kết quả thực tế vào tab `Checklist kiểm thử` trong workbook. Không dùng dữ liệu thật của người dùng khi thử local.
 
@@ -7,7 +7,7 @@ Hướng dẫn này mô tả thiết lập local. Flutter Web/API chưa được
 - Git, Flutter SDK và Android Studio nếu chạy Android Emulator.
 - Python 3 và pip để chạy FastAPI.
 - Truy cập Firebase project đã cấu hình trong `flutter_application_1/lib/firebase_options.dart`.
-- Gemini API key được chủ project cấp để backend hiện tại khởi động; Azure/Google keys chỉ cần cho các nhánh dịch vụ tương ứng.
+- Gemini API key được chủ project cấp để dùng Roleplay. Azure/Google keys dùng cho các tính năng giọng nói tương ứng.
 
 ## 2. Cấu hình API lần đầu
 
@@ -34,6 +34,8 @@ Nếu `py -3` không nhận diện được, thử `python -m venv .venv` sau kh
 Giữ terminal backend mở. Mở `http://127.0.0.1:8000/docs`; API chỉ sẵn sàng khi Uvicorn báo ứng dụng đã startup xong và trang docs tải được.
 
 Trong cấu hình local, `DATABASE_BACKEND=sqlite` dùng database `api/nihongo_learning1.db`. Dữ liệu SQLite là dữ liệu local; không commit file database.
+
+Roleplay yêu cầu đăng nhập Firebase khi tạo phiên, gửi tin và xem lịch sử. Nếu dùng Firebase project riêng, đặt danh sách project được phép trong `FIREBASE_PROJECT_IDS` ở `api/.env`. Backend tự tạo bảng quyền sở hữu khi khởi động. Các phiên cũ dùng chung ID số được giữ trong cơ sở dữ liệu và không xuất hiện trong lịch sử của tài khoản.
 
 ## 4. Chạy Flutter Web
 

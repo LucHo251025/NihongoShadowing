@@ -5,6 +5,7 @@ from typing import List
 
 from google import genai
 from google.genai import types
+from pykakasi import kakasi
 
 from schemas.roleplay import ChatResponseResp, GrammarCorrectionSchema
 
@@ -16,61 +17,13 @@ _GEMINI_KEY_POOL = [key.strip() for key in _raw_keys.split(",") if key.strip()]
 if _main_key and _main_key not in _GEMINI_KEY_POOL:
     _GEMINI_KEY_POOL.insert(0, _main_key)
 
-_current_key_index = 0
+_reading_converter = kakasi()
 
 
-def _get_next_api_key() -> str:
-    global _current_key_index
-    if not _GEMINI_KEY_POOL:
-        return ""
-    key = _GEMINI_KEY_POOL[_current_key_index % len(_GEMINI_KEY_POOL)]
-    _current_key_index += 1
-    return key
-
-
-_client = genai.Client(api_key=_GEMINI_KEY_POOL[0] if _GEMINI_KEY_POOL else _main_key)
-
-
-def _is_quota_error(exc: Exception) -> bool:
-    message = str(exc).lower()
-    return (
-        "resource_exhausted" in message
-        or "429" in message
-        or "quota" in message
-        or "credits are depleted" in message
-        or "prepayment credits" in message
-        or "too many requests" in message
-    )
-
-
-def _fallback_reply(mode: str, quota_limited: bool = False) -> ChatResponseResp:
-    if mode == "plain":
-        ai_reply = (
-            "今はAI接続が混み合っているみたい。練習は続けよう。"
-            "まず、もう少し詳しく話してくれる？"
-        )
-        suggestions = [
-            "うん、もう少し説明するね。",
-            "例えば、こんな状況なんだ。",
-            "あなたならどう思う？",
-        ]
-    else:
-        ai_reply = (
-            "現在AIサービスに接続できませんが、練習は続けられます。"
-            "恐れ入りますが、もう少し詳しくお話しいただけますか。"
-        )
-        suggestions = [
-            "はい、もう少し詳しくご説明いたします。",
-            "例えば、このような状況でございます。",
-            "ご意見を伺ってもよろしいでしょうか。",
-        ]
-
-    return ChatResponseResp(
-        ai_reply=ai_reply,
-        suggestions=suggestions,
-        grammar_correction=None,
-        retry_after_seconds=60 if quota_limited else None,
-    )
+class RoleplayAIUnavailable(Exception):
+    def __init__(self, retry_after_seconds: int):
+        super().__init__("Roleplay AI is temporarily unavailable.")
+        self.retry_after_seconds = retry_after_seconds
 
 
 class RoleplayAIService:
@@ -81,25 +34,41 @@ class RoleplayAIService:
         mode: str,
         chat_history: List[dict],
         user_message: str,
+        conversation_style: str = "learning",
     ) -> ChatResponseResp:
-        global _client
+        learning_instructions = (
+            "Check the learner's latest sentence for grammar, word choice and the "
+            "required politeness. For a clear mistake, provide one correction with "
+            "the original Japanese fragment, the corrected Japanese and a brief "
+            "Vietnamese explanation. For example, "
+            "くださいでした in a request should be corrected to ください. "
+            "Return null for grammar_correction when the sentence is already appropriate. "
+            "Provide exactly 3 short Japanese suggestions for the next turn."
+            if conversation_style == "learning"
+            else "Do not correct or evaluate the learner during the conversation. "
+            "Do not provide suggestions. Stay in character, react to the latest answer, "
+            "and ask one natural follow-up question that can move the conversation forward."
+        )
         system_instruction = f"""
 You are an AI Japanese conversation partner playing a role in a roleplay scenario.
 Scenario: {scenario_title}
 Context: {scenario_desc}
 Politeness Mode: {mode.upper()}
 (If mode is KEIGO, you and the user MUST communicate in formal Keigo/Teineigo. If mode is PLAIN, you both MUST communicate in casual/plain form.)
+Practice Style: {conversation_style.upper()}
 
 Your tasks:
-1. Reply naturally to the user in character.
-2. Evaluate the user's LATEST message. If they make a grammatical error, use unnatural phrasing, or violate the requested {mode.upper()} mode, provide a correction. If it is perfectly fine, return null.
-3. Provide exactly 3 suggestions for what the user could realistically say next to continue the conversation.
+1. Reply naturally in character. Carry forward facts from earlier turns (order,
+   size, takeaway or dine-in). Ask only for information that is still missing.
+2. {learning_instructions}
 
-You MUST completely adhere to the following JSON structure. Output only valid JSON without any markdown block formatting code.
+You MUST completely adhere to the following JSON structure. Output only valid JSON without any markdown block formatting code. For natural style, suggestions must be an empty array and grammar_correction must be null. For learning style, suggestions must have exactly 3 items; grammar_correction must be null or an object.
 {{
     "ai_reply": "Your in-character conversational response in Japanese.",
-    "suggestions": ["Next thing user could say 1", "Next thing user could say 2", "Next thing user could say 3"],
-    "grammar_correction": null OR {{
+    "reply_translation": "A concise Vietnamese translation of ai_reply.",
+    "suggestion_translations": ["Vietnamese translations in the same order as suggestions; empty for natural style"],
+    "suggestions": ["Next sentence 1", "Next sentence 2", "Next sentence 3"],
+    "grammar_correction": {{
         "error": "The wrongly phrased part of the user's sentence",
         "correction": "The corrected Japanese phrase",
         "explanation": "Short explanation in Vietnamese of why it was wrong."
@@ -121,40 +90,44 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
             contents.append(types.Content(role=role, parts=[types.Part(text=msg["content"])]))
         contents.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
 
-        max_retries = max(len(_GEMINI_KEY_POOL), 1)
-        for attempt in range(max_retries):
+        if not _GEMINI_KEY_POOL:
+            raise RoleplayAIUnavailable(15)
+
+        for index, key in enumerate(_GEMINI_KEY_POOL):
             try:
-                response = await _client.aio.models.generate_content(
-                    model=model_name,
-                    contents=contents,
-                    config=_config,
-                )
+                async with genai.Client(api_key=key).aio as client:
+                    response = await asyncio.wait_for(
+                        client.models.generate_content(
+                            model=model_name,
+                            contents=contents,
+                            config=_config,
+                        ),
+                        timeout=20,
+                    )
                 parsed = json.loads(response.text)
+                reply = parsed["ai_reply"]
+                if not isinstance(reply, str) or not reply.strip():
+                    raise ValueError("Empty roleplay reply")
 
                 grammar = None
-                if parsed.get("grammar_correction"):
-                    grammar = GrammarCorrectionSchema(**parsed["grammar_correction"])
+                suggestions = []
+                if conversation_style == "learning":
+                    suggestions = parsed.get("suggestions") or []
+                    if parsed.get("grammar_correction"):
+                        grammar = GrammarCorrectionSchema(**parsed["grammar_correction"])
 
+                reading = "".join(part["hira"] for part in _reading_converter.convert(reply))
                 return ChatResponseResp(
-                    ai_reply=parsed.get(
-                        "ai_reply",
-                        "すみません、もう一度お願いします。",
-                    ),
-                    suggestions=parsed.get("suggestions", []),
+                    ai_reply=reply,
+                    reading=reading if reading != reply else None,
+                    reply_translation=parsed.get("reply_translation"),
+                    suggestion_translations=parsed.get("suggestion_translations") or [] if suggestions else [],
+                    suggestions=suggestions,
                     grammar_correction=grammar,
                 )
             except Exception as exc:
-                quota_limited = _is_quota_error(exc)
-                if quota_limited and attempt < max_retries - 1:
-                    next_key = _get_next_api_key()
-                    suffix = next_key[-6:] if next_key else "empty"
-                    print(f"[roleplay] Gemini quota hit. Retrying with key ...{suffix}")
-                    _client = genai.Client(api_key=next_key)
-                    await asyncio.sleep(1)
+                code = getattr(exc, "code", None)
+                if code == 429 and index + 1 < len(_GEMINI_KEY_POOL):
                     continue
-
-                safe_error = str(exc).encode("ascii", "ignore").decode("ascii")
-                print(f"[roleplay] Gemini API error: {type(exc).__name__}: {safe_error}")
-                return _fallback_reply(mode=mode, quota_limited=quota_limited)
-
-        return _fallback_reply(mode=mode, quota_limited=True)
+                print(f"[roleplay] Gemini failure: {type(exc).__name__} ({code})")
+                raise RoleplayAIUnavailable(60 if code == 429 else 10) from exc

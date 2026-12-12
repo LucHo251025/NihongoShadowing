@@ -1,12 +1,13 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from crud import roleplay as crud_roleplay
 from database import get_db
 from schemas import roleplay as schemas_roleplay
-from services.gemini_service import RoleplayAIService
+from services.firebase_auth import require_firebase_owner
+from services.gemini_service import RoleplayAIService, RoleplayAIUnavailable
 
 
 router = APIRouter(prefix="/roleplay", tags=["Roleplay Contextual"])
@@ -57,13 +58,19 @@ def delete_scenario(scenario_id: int, db: Session = Depends(get_db)):
 def create_session(
     session_req: schemas_roleplay.SessionCreateReq,
     db: Session = Depends(get_db),
+    owner: str = Depends(require_firebase_owner),
 ):
-    return crud_roleplay.create_session(db, session_req)
+    if crud_roleplay.get_scenario(db, session_req.scenario_id) is None:
+        raise HTTPException(status_code=404, detail="Scenario not found")
+    return crud_roleplay.create_session(db, session_req, owner)
 
 
 @router.get("/history", response_model=List[schemas_roleplay.SessionHistoryResp])
-def get_chat_history(user_id: int = Query(1), db: Session = Depends(get_db)):
-    sessions = crud_roleplay.get_user_sessions(db, user_id)
+def get_chat_history(
+    db: Session = Depends(get_db),
+    owner: str = Depends(require_firebase_owner),
+):
+    sessions = crud_roleplay.get_user_sessions(db, owner)
     history = []
 
     for session in sessions:
@@ -77,7 +84,6 @@ def get_chat_history(user_id: int = Query(1), db: Session = Depends(get_db)):
             {
                 "id": session.id,
                 "scenario_id": session.scenario_id,
-                "user_id": session.user_id,
                 "mode": session.mode,
                 "scenario_title": scenario.title if scenario else "Roleplay",
                 "scenario_description": scenario.description if scenario else None,
@@ -95,11 +101,11 @@ def get_chat_history(user_id: int = Query(1), db: Session = Depends(get_db)):
 @router.get("/history/{session_id}", response_model=schemas_roleplay.SessionHistoryDetailResp)
 def get_chat_history_detail(
     session_id: int,
-    user_id: int = Query(1),
     db: Session = Depends(get_db),
+    owner: str = Depends(require_firebase_owner),
 ):
-    session = crud_roleplay.get_session(db, session_id)
-    if not session or session.user_id != user_id:
+    session = crud_roleplay.get_session(db, session_id, owner)
+    if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
     scenario = session.scenario
@@ -108,7 +114,6 @@ def get_chat_history_detail(
     return {
         "id": session.id,
         "scenario_id": session.scenario_id,
-        "user_id": session.user_id,
         "mode": session.mode,
         "scenario_title": scenario.title if scenario else "Roleplay",
         "scenario_description": scenario.description if scenario else None,
@@ -122,8 +127,9 @@ def update_mode(
     session_id: int,
     mode_req: schemas_roleplay.SessionModeUpdateReq,
     db: Session = Depends(get_db),
+    owner: str = Depends(require_firebase_owner),
 ):
-    session = crud_roleplay.update_session_mode(db, session_id, mode_req.mode)
+    session = crud_roleplay.update_session_mode(db, session_id, mode_req.mode, owner)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
@@ -133,8 +139,9 @@ def update_mode(
 async def chat_with_ai(
     chat_req: schemas_roleplay.ChatRequestReq,
     db: Session = Depends(get_db),
+    owner: str = Depends(require_firebase_owner),
 ):
-    session = crud_roleplay.get_session(db, chat_req.session_id)
+    session = crud_roleplay.get_session(db, chat_req.session_id, owner)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
@@ -145,19 +152,29 @@ async def chat_with_ai(
     db_messages = crud_roleplay.get_session_messages(db, chat_req.session_id)
     chat_history = [{"role": msg.role, "content": msg.content} for msg in db_messages]
 
+    scenario_title, scenario_desc, mode = scenario.title, scenario.description, session.mode.value
+    db.rollback()
+    try:
+        ai_response = await RoleplayAIService.generate_reply(
+            scenario_title=scenario_title,
+            scenario_desc=scenario_desc or "",
+            mode=mode,
+            conversation_style=chat_req.conversation_style.value,
+            chat_history=chat_history,
+            user_message=chat_req.message,
+        )
+    except RoleplayAIUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Roleplay AI is temporarily unavailable.",
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        ) from exc
+
     crud_roleplay.create_message(
         db=db,
         session_id=chat_req.session_id,
         role="user",
         content=chat_req.message,
-    )
-
-    ai_response = await RoleplayAIService.generate_reply(
-        scenario_title=scenario.title,
-        scenario_desc=scenario.description or "",
-        mode=session.mode.value,
-        chat_history=chat_history,
-        user_message=chat_req.message,
     )
 
     grammar_dict = (
@@ -175,4 +192,5 @@ async def chat_with_ai(
         suggestions=ai_response.suggestions,
     )
 
+    db.commit()
     return ai_response

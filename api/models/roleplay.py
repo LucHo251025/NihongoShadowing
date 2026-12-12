@@ -28,6 +28,14 @@ class RoleplaySession(Base):
     scenario = relationship("RoleplayScenario", back_populates="sessions")
     messages = relationship("RoleplayMessage", back_populates="session", cascade="all, delete-orphan")
 
+class RoleplaySessionOwner(Base):
+    __tablename__ = "roleplay_session_owner"
+    session_id = Column(
+        Integer, ForeignKey("roleplay_session.id", ondelete="CASCADE"), primary_key=True
+    )
+    firebase_owner = Column(String(64), nullable=False, index=True)
+
+
 class RoleplayMessage(Base):
     __tablename__ = "roleplay_message"
     id = Column(Integer, primary_key=True, index=True)

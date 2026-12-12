@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from models.roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession
+from models.roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession, RoleplaySessionOwner
 from schemas.roleplay import RoleplayScenarioBase, SessionCreateReq
 
 
@@ -45,24 +45,31 @@ def delete_scenario(db: Session, scenario_id: int):
     return db_scenario
 
 
-def create_session(db: Session, session_req: SessionCreateReq):
+def create_session(db: Session, session_req: SessionCreateReq, owner: str):
     db_session = RoleplaySession(
         scenario_id=session_req.scenario_id,
-        user_id=session_req.user_id,
         mode=session_req.mode,
     )
     db.add(db_session)
+    db.flush()
+    db.add(RoleplaySessionOwner(session_id=db_session.id, firebase_owner=owner))
     db.commit()
     db.refresh(db_session)
     return db_session
 
 
-def get_session(db: Session, session_id: int):
-    return db.query(RoleplaySession).filter(RoleplaySession.id == session_id).first()
+def _owned_sessions(db: Session, owner: str):
+    return db.query(RoleplaySession).join(RoleplaySessionOwner).filter(
+        RoleplaySessionOwner.firebase_owner == owner
+    )
 
 
-def update_session_mode(db: Session, session_id: int, mode: str):
-    db_session = get_session(db, session_id)
+def get_session(db: Session, session_id: int, owner: str):
+    return _owned_sessions(db, owner).filter(RoleplaySession.id == session_id).first()
+
+
+def update_session_mode(db: Session, session_id: int, mode: str, owner: str):
+    db_session = get_session(db, session_id, owner)
     if db_session:
         db_session.mode = mode
         db.commit()
@@ -74,15 +81,14 @@ def get_session_messages(db: Session, session_id: int):
     return (
         db.query(RoleplayMessage)
         .filter(RoleplayMessage.session_id == session_id)
-        .order_by(RoleplayMessage.created_at.asc())
+        .order_by(RoleplayMessage.created_at.asc(), RoleplayMessage.id.asc())
         .all()
     )
 
 
-def get_user_sessions(db: Session, user_id: int):
+def get_user_sessions(db: Session, owner: str):
     return (
-        db.query(RoleplaySession)
-        .filter(RoleplaySession.user_id == user_id)
+        _owned_sessions(db, owner)
         .order_by(RoleplaySession.created_at.desc())
         .all()
     )
@@ -92,7 +98,7 @@ def get_last_session_message(db: Session, session_id: int):
     return (
         db.query(RoleplayMessage)
         .filter(RoleplayMessage.session_id == session_id)
-        .order_by(RoleplayMessage.created_at.desc())
+        .order_by(RoleplayMessage.created_at.desc(), RoleplayMessage.id.desc())
         .first()
     )
 
@@ -121,6 +127,3 @@ def create_message(
         suggestions=suggestions,
     )
     db.add(db_msg)
-    db.commit()
-    db.refresh(db_msg)
-    return db_msg

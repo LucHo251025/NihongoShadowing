@@ -1,5 +1,5 @@
-﻿import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
+import '../roleplay_theme.dart';
+import 'package:flutter/material.dart';
 
 class SuggestionChips extends StatelessWidget {
   final List<String> suggestions;
@@ -14,16 +14,17 @@ class SuggestionChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
+      alignment: WrapAlignment.end,
       spacing: 8.0,
       runSpacing: 4.0,
       children: suggestions.map((suggestion) {
         return ActionChip(
           label: Text(suggestion),
           onPressed: () => onSelect(suggestion),
-          backgroundColor: AppColors.lightPinkBackground,
-          side: BorderSide(color: AppColors.toriiRed.withValues(alpha: 0.16)),
-          labelStyle: const TextStyle(
-            color: AppColors.toriiRed,
+          backgroundColor: RoleplayTheme.inset(context),
+          side: BorderSide(color: RoleplayTheme.accent.withValues(alpha: 0.16)),
+          labelStyle: TextStyle(
+            color: RoleplayTheme.accentInk(context),
             fontWeight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(

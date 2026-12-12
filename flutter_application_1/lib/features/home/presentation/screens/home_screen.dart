@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/home_header.dart';
@@ -147,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: AppColors.learningBackground,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -155,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
             HomeHeader(user: dummyUser),
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFFFF4D6D),
+                color: AppColors.learningAccent,
                 onRefresh: _loadProgress,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -167,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               height: 180,
                               child: Center(
                                 child: CircularProgressIndicator(
-                                  color: Color(0xFFFF4D6D),
+                                  color: AppColors.learningAccent,
                                 ),
                               ),
                             )
@@ -248,14 +249,14 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 children: [
                   const Icon(Icons.menu_book_rounded,
-                      color: Color(0xFFFF4D6D), size: 20),
+                      color: AppColors.learningAccent, size: 20),
                   const SizedBox(width: 8),
                   const Text(
                     'Tiến độ lộ trình',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFFFF4D6D),
+                      color: AppColors.learningAccent,
                     ),
                   ),
                 ],
@@ -284,12 +285,12 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: const BoxDecoration(
-                    color: Color(0xFFFFEBF0), shape: BoxShape.circle),
+                    color: AppColors.learningAccentSurface, shape: BoxShape.circle),
                 child: const Text('N5',
                     style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFFF4D6D))),
+                        color: AppColors.learningAccent)),
               ),
               const SizedBox(width: 8),
               Container(
@@ -340,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: Color(0xFFFF4D6D)),
+                    color: AppColors.learningAccent),
                 children: [
                   TextSpan(
                       text: ' / $total bài',
@@ -356,7 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: LinearProgressIndicator(
             value: pct,
             backgroundColor: const Color(0xFFF1F5F9),
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFF4D6D)),
+            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.learningAccent),
             minHeight: 6,
           ),
         ),
@@ -388,12 +389,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 child: const Icon(Icons.check_circle_outline_rounded,
-                    color: Color(0xFFFF4D6D), size: 24),
+                    color: AppColors.learningAccent, size: 24),
               ),
               const Text('ĐANG HỌC',
                   style: TextStyle(
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFFFF4D6D),
+                      color: AppColors.learningAccent,
                       fontSize: 12)),
             ],
           ),

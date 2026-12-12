@@ -1,8 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../roleplay_service.dart';
+import '../roleplay_theme.dart';
+import '../widgets/roleplay_listen_button.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/grammar_feedback_box.dart';
 
@@ -68,7 +70,7 @@ class _RoleplayHistoryScreenState extends State<RoleplayHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground(context),
+      backgroundColor: RoleplayTheme.canvas(context),
       appBar: AppBar(
         backgroundColor: AppColors.surface(context),
         foregroundColor: AppColors.primaryText(context),
@@ -79,7 +81,7 @@ class _RoleplayHistoryScreenState extends State<RoleplayHistoryScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.toriiRed),
+              child: CircularProgressIndicator(color: RoleplayTheme.accent),
             );
           }
 
@@ -135,11 +137,19 @@ class _RoleplayHistoryScreenState extends State<RoleplayHistoryScreen> {
 class RoleplayHistoryDetailScreen extends StatefulWidget {
   final int sessionId;
   final String fallbackTitle;
+  final bool showSummary;
+  final Duration? duration;
+  final List<(String, String, String)> reviewWords;
+  final RoleplayService? roleplayService;
 
   const RoleplayHistoryDetailScreen({
     super.key,
     required this.sessionId,
     required this.fallbackTitle,
+    this.showSummary = false,
+    this.duration,
+    this.reviewWords = const [],
+    this.roleplayService,
   });
 
   @override
@@ -149,7 +159,8 @@ class RoleplayHistoryDetailScreen extends StatefulWidget {
 
 class _RoleplayHistoryDetailScreenState
     extends State<RoleplayHistoryDetailScreen> {
-  final RoleplayService _apiService = RoleplayService();
+  late final RoleplayService _apiService =
+      widget.roleplayService ?? RoleplayService();
   late Future<Map<String, dynamic>> _detailFuture;
 
   @override
@@ -172,6 +183,9 @@ class _RoleplayHistoryDetailScreenState
       items.add(ChatBubble(
         text: rawMessage['content']?.toString() ?? '',
         isUser: isUser,
+        canListen: !isUser,
+        timestamp: DateTime.tryParse(rawMessage['created_at']?.toString() ?? '')
+            ?.toLocal(),
       ));
 
       final feedback = rawMessage['grammar_correction'];
@@ -187,15 +201,142 @@ class _RoleplayHistoryDetailScreenState
     return items;
   }
 
+  Widget _buildSummary(BuildContext context, List<dynamic> messages) {
+    final turns = messages.whereType<Map<String, dynamic>>().toList();
+    final completed = turns.where((item) => item['role'] == 'assistant').length;
+    final feedback = [
+      for (final turn in turns)
+        if (turn['grammar_correction']
+            case final Map<String, dynamic> correction)
+          correction,
+    ];
+    final duration = widget.duration;
+    final elapsed = duration == null
+        ? null
+        : '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+    final headings = Theme.of(context).textTheme;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(children: [
+              const Icon(Icons.check_circle_outline, color: Color(0xff14623d)),
+              const SizedBox(width: 8),
+              Flexible(
+                  child: Text(completed > 0
+                      ? 'Hoàn thành buổi luyện tập'
+                      : 'Đã kết thúc phiên')),
+            ]),
+            const SizedBox(height: 12),
+            Text(widget.fallbackTitle, style: headings.headlineMedium),
+            const SizedBox(height: 16),
+            Card(
+              shape: RoleplayTheme.cardShape,
+              color: AppColors.surface(context),
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Wrap(
+                  spacing: 28,
+                  runSpacing: 10,
+                  children: [
+                    Text('Đối đáp: $completed lượt'),
+                    if (elapsed != null) Text('Thời lượng: $elapsed'),
+                    Text('Góp ý: ${feedback.length}'),
+                  ],
+                ),
+              ),
+            ),
+            if (feedback.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text('Có thể nói tự nhiên hơn', style: headings.titleLarge),
+              for (final item in feedback)
+                GrammarFeedbackBox(
+                  error: item['error']?.toString() ?? '',
+                  correction: item['correction']?.toString() ?? '',
+                  explanation: item['explanation']?.toString() ?? '',
+                ),
+            ],
+            if (widget.reviewWords.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text('Từ vựng nên xem lại', style: headings.titleLarge),
+              const SizedBox(height: 8),
+              for (final (word, reading, meaning) in widget.reviewWords)
+                Card(
+                  shape: RoleplayTheme.cardShape,
+                  color: AppColors.surface(context),
+                  child: ListTile(
+                    title: Text('$word · $reading'),
+                    subtitle: Text(meaning),
+                    trailing: RoleplayListenButton(text: word, compact: true),
+                  ),
+                ),
+            ],
+            if (turns.isNotEmpty)
+              ExpansionTile(
+                title: const Text('Xem lại hội thoại'),
+                children: _buildHistoryItems(messages),
+              ),
+            const SizedBox(height: 16),
+            LayoutBuilder(builder: (context, constraints) {
+              final replay = FilledButton.icon(
+                style: RoleplayTheme.primaryButton,
+                onPressed: () => Navigator.pop(context, 'replay'),
+                icon: const Icon(Icons.replay_rounded),
+                label: const Text('Luyện lại'),
+              );
+              final swap = OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryText(context),
+                  minimumSize:
+                      const Size(0, RoleplayTheme.primaryControlHeight),
+                  side: BorderSide(color: AppColors.border(context)),
+                  shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16))),
+                ),
+                onPressed: () => Navigator.pop(context, 'swap'),
+                icon: const Icon(Icons.swap_horiz_rounded),
+                label: const Text('Đổi vai'),
+              );
+              if (constraints.maxWidth >= 480) {
+                return Row(children: [
+                  Expanded(child: replay),
+                  const SizedBox(width: 12),
+                  Expanded(child: swap),
+                ]);
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [replay, const SizedBox(height: 10), swap],
+              );
+            }),
+            const SizedBox(height: 8),
+            Center(
+                child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primaryText(context),
+                minimumSize: const Size(0, RoleplayTheme.controlSize),
+              ),
+              onPressed: () => Navigator.pop(context, 'list'),
+              child: const Text('Về danh sách'),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground(context),
+      backgroundColor: RoleplayTheme.canvas(context),
       appBar: AppBar(
         backgroundColor: AppColors.surface(context),
         foregroundColor: AppColors.primaryText(context),
         title: Text(
-          widget.fallbackTitle,
+          widget.showSummary ? 'Tổng kết Roleplay' : widget.fallbackTitle,
           overflow: TextOverflow.ellipsis,
         ),
       ),
@@ -204,7 +345,7 @@ class _RoleplayHistoryDetailScreenState
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.toriiRed),
+              child: CircularProgressIndicator(color: RoleplayTheme.accent),
             );
           }
 
@@ -220,6 +361,7 @@ class _RoleplayHistoryDetailScreenState
 
           final detail = snapshot.data!;
           final messages = detail['messages'] as List<dynamic>? ?? [];
+          if (widget.showSummary) return _buildSummary(context, messages);
           final items = _buildHistoryItems(messages);
 
           return Column(
@@ -238,14 +380,14 @@ class _RoleplayHistoryDetailScreenState
                     Icon(
                       Icons.auto_fix_high,
                       size: 16,
-                      color: AppColors.toriiRed.withValues(alpha: 0.75),
+                      color: RoleplayTheme.accent.withValues(alpha: 0.75),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _modeLabel(detail['mode']?.toString()),
-                        style: const TextStyle(
-                          color: AppColors.toriiRed,
+                        style: TextStyle(
+                          color: RoleplayTheme.accentInk(context),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -320,9 +462,9 @@ class _HistorySessionTile extends StatelessWidget {
                           context, AppColors.toriiRed),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.forum_rounded,
-                      color: AppColors.toriiRed,
+                      color: RoleplayTheme.accentInk(context),
                       size: 20,
                     ),
                   ),
@@ -486,8 +628,8 @@ class _HistoryStatus extends StatelessWidget {
             FilledButton(
               onPressed: onPressed,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.toriiRed,
-                foregroundColor: Colors.white,
+                backgroundColor: RoleplayTheme.actionBackground,
+                foregroundColor: RoleplayTheme.onAction,
               ),
               child: Text(actionLabel),
             ),
