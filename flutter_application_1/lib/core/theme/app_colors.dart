@@ -1,6 +1,9 @@
 ﻿import 'package:flutter/material.dart';
 
 class AppColors {
+  static const learningAccent = Color(0xFFFF4D6D);
+  static const learningBackground = Color(0xFFF8F9FE);
+  static const learningAccentSurface = Color(0xFFFFEBF0);
 
   static const Color primary = Color(
     0xFFFF9EB1,

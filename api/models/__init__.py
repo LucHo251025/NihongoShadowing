@@ -9,3 +9,4 @@ from .user_profile import UserProfile
 from .youtube_check_history import YoutubeCheckAttempt
 from .youtube_notebook import YoutubeNotebookEntry
 from . import curriculum
+from .roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession

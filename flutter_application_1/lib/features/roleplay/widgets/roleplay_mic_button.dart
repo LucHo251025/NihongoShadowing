@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../roleplay_theme.dart';
+import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
 class RoleplayMicButton extends StatefulWidget {
@@ -62,7 +63,6 @@ class _RoleplayMicButtonState extends State<RoleplayMicButton>
       child: Stack(
         alignment: Alignment.center,
         children: [
-
           if (widget.isRecording)
             ScaleTransition(
               scale: _pulseAnimation,
@@ -71,40 +71,30 @@ class _RoleplayMicButtonState extends State<RoleplayMicButton>
                 height: 60,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.toriiRed.withValues(alpha: 0.24),
+                  color: RoleplayTheme.accent.withValues(alpha: 0.24),
                 ),
               ),
             ),
-
-
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             width: widget.isRecording ? 64 : 56,
             height: widget.isRecording ? 64 : 56,
             decoration: BoxDecoration(
-              gradient: widget.isRecording
-                  ? const LinearGradient(
-                      colors: [AppColors.errorRed, AppColors.toriiRed],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    )
-                  : const LinearGradient(
-                      colors: [AppColors.toriiRed, AppColors.toriiRedLight],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+              color: widget.isRecording
+                  ? AppColors.errorRed
+                  : RoleplayTheme.actionBackground,
               shape: BoxShape.circle,
               boxShadow: widget.isRecording
                   ? [
                       BoxShadow(
-                        color: AppColors.toriiRed.withValues(alpha: 0.34),
+                        color: RoleplayTheme.accent.withValues(alpha: 0.34),
                         blurRadius: 15,
                         spreadRadius: 2,
                       )
                     ]
                   : [
                       BoxShadow(
-                        color: AppColors.toriiRed.withValues(alpha: 0.26),
+                        color: RoleplayTheme.accent.withValues(alpha: 0.26),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       )
@@ -112,7 +102,7 @@ class _RoleplayMicButtonState extends State<RoleplayMicButton>
             ),
             child: Icon(
               widget.isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-              color: Colors.white,
+              color: RoleplayTheme.onAction,
               size: widget.isRecording ? 32 : 28,
             ),
           ),
