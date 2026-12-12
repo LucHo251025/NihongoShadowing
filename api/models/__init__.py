@@ -6,5 +6,7 @@ from .shadowing_result import ShadowingResult
 from .vocabulary import Vocabulary
 from .segment_topic import SegmentTopic, segment_topic_category_table
 from .user_profile import UserProfile
+from .youtube_check_history import YoutubeCheckAttempt
+from .youtube_notebook import YoutubeNotebookEntry
 from . import curriculum
 from .roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession
