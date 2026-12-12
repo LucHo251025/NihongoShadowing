@@ -22,6 +22,7 @@ class YoutubeDemoLesson {
   final List<YoutubePracticeSentence> sentences;
   final List<YoutubePracticeHistoryEntry> history;
   final ({String id, int revision})? transcriptVersion;
+  bool get canEdit => transcriptVersion?.id.startsWith('ai_') ?? false;
 
   static Future<YoutubeDemoLesson> load() async {
     final contents = await rootBundle.loadString(assetPath, cache: false);
@@ -70,11 +71,17 @@ class YoutubeDemoLesson {
   }
 
   String? assessmentReference(PracticeRange range) {
+    int milliseconds(double time) =>
+        (time * Duration.millisecondsPerSecond).round();
+    final start = milliseconds(range.start);
+    final end = milliseconds(range.end);
     final text = <String>[];
     for (final sentence in sentences) {
       final source = sentence.sourceRange;
-      if (source.end <= range.start || source.start >= range.end) continue;
-      if (source.start < range.start || source.end > range.end) return null;
+      final cueStart = milliseconds(source.start);
+      final cueEnd = milliseconds(source.end);
+      if (cueEnd <= start || cueStart >= end) continue;
+      if (cueStart < start || cueEnd > end) return null;
       text.add(sentence.kanji.trim());
     }
     final reference = text.join('\n').trim();

@@ -1,6 +1,9 @@
 from hashlib import sha256
 from html import unescape
 import re
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints
 
 from .furigana import annotate_text
 
@@ -10,6 +13,37 @@ MAX_PRACTICE_MS = 10 * 60 * 1000
 _SRT_TIME = re.compile(r"(\d{2,}):(\d{2}):(\d{2}),(\d{3})")
 _VTT_TIME = re.compile(r"(?:(\d{2,}):)?(\d{2}):(\d{2})\.(\d{3})")
 _TIMING = re.compile(r"(\S+)\s+-->\s+(\S+)(?:[ \t]+.*)?")
+SubtitleText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+Timestamp = Annotated[int, Field(strict=True, ge=0, le=2_147_483_647)]
+
+
+class ClipRange(BaseModel):
+    start_ms: Timestamp
+    end_ms: Timestamp
+
+
+class BilingualCue(ClipRange):
+    text_ja: SubtitleText
+    translation_vi: SubtitleText
+
+
+class BilingualCues(BaseModel):
+    cues: list[BilingualCue] = Field(max_length=500)
+
+
+class EditableVersion(BaseModel):
+    id: str = Field(pattern=r"^ai_[0-9a-f]{64}$")
+    revision: int = Field(strict=True, ge=1, le=2_147_483_646)
+
+
+class EditedTranscript(BilingualCues):
+    video_id: str = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
+    range: ClipRange
+    transcript: EditableVersion
+
+
+def generated_transcript_id(video_id: str, start_ms: int, end_ms: int) -> str:
+    return "ai_" + sha256(f"{video_id}:{start_ms}:{end_ms}".encode()).hexdigest()
 
 
 def _milliseconds(value: str, *, vtt: bool) -> int:
@@ -65,24 +99,50 @@ def build_transcript(contents: bytes, extension: str, video_id: str,
         raise ValueError("Đoạn luyện không có lời thoại. Hãy chọn đoạn hoặc file khác.")
     if len(cues) > 500:
         raise ValueError("Đoạn luyện có hơn 500 câu. Hãy chọn đoạn ngắn hơn.")
-    overlap = any(second["start_ms"] < first["end_ms"]
-                  for first, second in zip(cues, cues[1:]))
+    return _annotated_transcript(cues, video_id, start_ms, end_ms, {
+        "id": sha256(video_id.encode() + contents).hexdigest(),
+        "revision": 1,
+        "source": f"uploaded_{extension}",
+        "review_status": "unreviewed",
+    })
+
+
+def build_bilingual_transcript(
+    content: BilingualCues, video_id: str, start_ms: int, end_ms: int,
+    revision: int, *, edited: bool = False,
+) -> dict:
+    if not content.cues:
+        raise ValueError("Không có lời thoại tiếng Nhật trong đoạn đã chọn.")
+    cues = []
+    for index, cue in enumerate(content.cues, 1):
+        if not start_ms <= cue.start_ms < cue.end_ms <= end_ms:
+            raise ValueError(f"Câu {index} có mốc nằm ngoài đoạn luyện hoặc thời lượng không hợp lệ.")
+        cues.append({"id": f"cue_{index}", **cue.model_dump()})
+    cues.sort(key=lambda cue: cue["start_ms"])
+    return _annotated_transcript(cues, video_id, start_ms, end_ms, {
+        "id": generated_transcript_id(video_id, start_ms, end_ms),
+        "revision": revision,
+        "source": "edited" if edited else "gemini_youtube",
+        "review_status": "user_edited" if edited else "unreviewed",
+    })
+
+
+def _annotated_transcript(cues: list[dict], video_id: str, start_ms: int,
+                          end_ms: int, metadata: dict) -> dict:
+    overlap = False
+    latest_end = 0
     for cue in cues:
+        overlap |= cue["start_ms"] < latest_end
+        latest_end = max(latest_end, cue["end_ms"])
         cue["tokens"] = [
             {key: token[key] for key in ("text", "reading") if key in token}
             for token in annotate_text(cue["text_ja"], "N5")
         ]
-        cue["translation_vi"] = None
+        cue.setdefault("translation_vi", None)
     return {
         "video_id": video_id,
         "range": {"start_ms": start_ms, "end_ms": end_ms},
-        "transcript": {
-            "id": sha256(video_id.encode() + contents).hexdigest(),
-            "revision": 1,
-            "source": f"uploaded_{extension}",
-            "language": "ja",
-            "review_status": "unreviewed",
-        },
+        "transcript": {**metadata, "language": "ja"},
         "cues": cues,
         "has_overlaps": overlap,
     }

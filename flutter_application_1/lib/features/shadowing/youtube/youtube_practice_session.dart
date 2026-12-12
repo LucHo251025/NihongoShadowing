@@ -57,7 +57,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   bool _editingRange = false;
   YoutubeDemoLesson? _importedTranscript;
   String? _subtitleMessage;
-  bool _importingSubtitles = false;
+  String? _subtitleProgress;
   bool _openingCheck = false;
   int _rangeRevision = 0;
 
@@ -116,6 +116,9 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
 
   void _onPlayerChanged() {
     final duration = _player.duration;
+    final openingSavedRange = duration != null &&
+        _range == null &&
+        widget.initialHistory?.attemptId == null;
     if (_player.error != null) {
       if (_practice.hasSelection) _practice.cancel();
       _activeSentence.value = null;
@@ -131,6 +134,9 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         }
       }
     });
+    if (openingSavedRange && _confirmedRange != null) {
+      unawaited(_loadLatestSubtitles());
+    }
   }
 
   void _onPosition(double position, {required bool playing}) {
@@ -219,7 +225,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     YoutubePracticeHistoryEntry entry,
     String attemptId,
   ) async {
-    _importingSubtitles = true;
+    _subtitleProgress = 'Đang mở phụ đề của lượt đã lưu…';
     try {
       final token = await _historyToken();
       if (!mounted || token == null || _rangeRevision != 0) return;
@@ -243,66 +249,130 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       setState(() => _subtitleMessage =
           'Không tải được phụ đề của lượt này. Hãy mở lại lịch sử để thử lại.');
     } finally {
-      if (mounted) setState(() => _importingSubtitles = false);
+      if (mounted) setState(() => _subtitleProgress = null);
     }
   }
 
-  Future<void> _importSubtitles() async {
+  Future<void> _runSubtitleAction(
+    String progress,
+    Future<YoutubeSubtitleImport?> Function(PracticeRange, String?) action, {
+    required String success,
+  }) async {
     final range = _confirmedRange;
-    if (range == null || _importingSubtitles) return;
+    if (range == null || _subtitleProgress != null) return;
     final revision = _rangeRevision;
     setState(() {
-      _importingSubtitles = true;
+      _subtitleProgress = progress;
       _subtitleMessage = null;
     });
     try {
       final token = await _historyToken();
       if (!mounted || revision != _rangeRevision) return;
-      final imported =
-          await importYoutubeSubtitles(widget.videoId, range, token: token);
+      final imported = await action(range, token);
       if (!mounted || revision != _rangeRevision || imported == null) return;
       _practice.stopPlayback(onError: _showControlError);
       _activeSentence.value = null;
       setState(() {
         _importedTranscript = imported.transcript;
         _subtitleMessage = imported.hasOverlaps
-            ? 'Đã tải phụ đề. Có các câu chồng mốc thời gian.'
-            : 'Đã tải phụ đề. Bấm một câu để bắt đầu luyện.';
+            ? '$success Có các câu chồng mốc thời gian.'
+            : success;
       });
     } catch (error) {
       if (!mounted || revision != _rangeRevision) return;
       setState(() {
         _subtitleMessage = error is YoutubeSubtitleException
             ? error.message
-            : 'Không tải được phụ đề. Hãy kiểm tra kết nối API và thử lại.';
+            : 'Không xử lý được phụ đề. Hãy kiểm tra kết nối API và thử lại.';
       });
     } finally {
-      if (mounted) setState(() => _importingSubtitles = false);
+      if (mounted) setState(() => _subtitleProgress = null);
     }
   }
 
-  Widget _buildSubtitleControls() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              onPressed: _confirmedRange == null || _importingSubtitles
-                  ? null
-                  : _importSubtitles,
-              icon: const Icon(Icons.upload_file),
-              label: Text(_importingSubtitles
-                  ? 'Đang tải phụ đề…'
-                  : 'Tải phụ đề SRT/VTT'),
-            ),
-            if (_subtitleMessage case final message?) Text(message),
-            if (_confirmedRange == null)
-              const Text('Xác nhận đoạn luyện trước khi tải file.'),
-          ],
-        ),
+  Future<void> _importSubtitles({bool edited = false}) => _runSubtitleAction(
+        edited ? 'Đang lưu bản sửa…' : 'Đang tải phụ đề…',
+        (range, token) => importYoutubeSubtitles(widget.videoId, range,
+            token: token, edited: edited),
+        success: edited ? 'Đã lưu phiên bản phụ đề mới.' : 'Đã tải phụ đề.',
       );
+
+  Future<void> _generateSubtitles() => _runSubtitleAction(
+        'Gemini đang tạo phụ đề Nhật–Việt…',
+        (range, token) {
+          if (token == null) {
+            throw const YoutubeSubtitleException(
+                'Hãy đăng nhập để tạo phụ đề.');
+          }
+          return generateYoutubeSubtitles(widget.videoId, range, token: token);
+        },
+        success:
+            'Đã có phụ đề Nhật–Việt. Hãy đối chiếu lời và mốc trước khi chấm.',
+      );
+
+  Future<void> _loadLatestSubtitles() async {
+    if (widget.historyUser == null) return;
+    await _runSubtitleAction(
+      'Đang tìm phụ đề đã lưu…',
+      (range, token) =>
+          fetchCurrentYoutubeSubtitles(widget.videoId, range, token: token!),
+      success: 'Đã mở bản phụ đề gần nhất.',
+    );
+  }
+
+  Future<void> _exportSubtitles(YoutubeDemoLesson transcript) async {
+    try {
+      await exportYoutubeSubtitles(transcript);
+    } catch (_) {
+      if (mounted)
+        setState(() => _subtitleMessage = 'Không tải xuống được file phụ đề.');
+    }
+  }
+
+  Widget _buildSubtitleControls() {
+    final transcript = _transcript;
+    final editable = transcript?.canEdit ?? false;
+    final ready = _confirmedRange != null && _subtitleProgress == null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (editable) ...[
+            Text(
+                'Phụ đề Nhật–Việt · Bản ${transcript!.transcriptVersion!.revision}'),
+            OutlinedButton(
+              onPressed: ready ? _loadLatestSubtitles : null,
+              child: const Text('Mở bản mới nhất'),
+            ),
+            OutlinedButton(
+              onPressed: ready ? () => _exportSubtitles(transcript) : null,
+              child: const Text('Tải JSON để sửa'),
+            ),
+            OutlinedButton(
+              onPressed: ready ? () => _importSubtitles(edited: true) : null,
+              child: const Text('Tải bản sửa JSON'),
+            ),
+          ] else
+            FilledButton(
+              onPressed: ready ? _generateSubtitles : null,
+              child: const Text('Tạo phụ đề Nhật–Việt'),
+            ),
+          OutlinedButton.icon(
+            onPressed: ready ? _importSubtitles : null,
+            icon: const Icon(Icons.upload_file),
+            label: const Text('Tải phụ đề SRT/VTT'),
+          ),
+          if (_subtitleProgress case final progress?) Text(progress),
+          if (_subtitleMessage case final message?) Text(message),
+          if (_confirmedRange == null)
+            const Text('Xác nhận đoạn luyện trước khi tạo phụ đề.'),
+        ],
+      ),
+    );
+  }
 
   void _confirmRange() {
     final range = _range;
@@ -317,6 +387,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     final title = _player.title;
     widget.onRangeConfirmed(
         widget.videoId, title.isEmpty ? 'Video YouTube' : title, range);
+    unawaited(_loadLatestSubtitles());
   }
 
   bool get _canCheck {

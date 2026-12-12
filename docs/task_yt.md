@@ -8,7 +8,7 @@ Kế hoạch này theo dõi các task con của YouTube Shadowing. Mã `YT-Rxx` 
 | --- | --- | --- |
 | **Mốc 1 · Demo phát và lặp** | Đã chạy Demo trên Chrome | Mục YouTube trong Shadowing, nhập link, phát nhúng, chọn đoạn, bốn câu mẫu, tua và lặp câu. |
 | **Mốc 2 · Trải nghiệm học** | Đã triển khai và có test | Có giới hạn 10 phút, tô sáng câu, ba chế độ chữ Nhật, bật/tắt dịch có sẵn, tốc độ, số lượt và khoảng nghỉ. Cần nghiệm thu thêm cửa sổ thấp/hẹp và các tình huống gián đoạn. |
-| **Mốc 3 · Phụ đề thật** | Đã chạy SRT và VTT ngoài Demo trên Chrome | Flutter gọi FastAPI, giữ mốc gốc và tạo furigana. Tự dịch phụ đề tải lên chưa được triển khai. |
+| **Mốc 3 · Phụ đề Nhật–Việt** | Đã triển khai tạo và sửa phụ đề, chờ thử Gemini với video thật | FastAPI dùng URL YouTube công khai để tạo lời Nhật, bản dịch Việt và mốc từng câu. Người học tải JSON về sửa và tải lại thành phiên bản mới. Luồng SRT/VTT thông thường vẫn dùng được. |
 | **Mốc 4 · Kiểm tra và lịch sử** | Đã nghiệm thu trên Chrome với hai tài khoản Firebase thử và mic vật lý | Hai tài khoản lưu và mở lại đúng mốc và phụ đề riêng. Chrome thu và nghe lại bằng mic vật lý. Azure để điểm trống khi không nhận ra lời. Mẫu tiếng Nhật rõ đã được chấm trước đó bằng mic giả lập. |
 | **Sổ tay và nhận dạng lời thoại** | Chưa triển khai trong YouTube | Sổ tay từ vựng là yêu cầu bản đầu. Chỉnh phiên bản phụ đề và nhận dạng từ audio được phép được theo dõi riêng. |
 
@@ -29,11 +29,15 @@ Chạy Flutter từ `flutter_application_1` sau khi đã cài dependency.
 flutter run -d chrome --no-pub
 ```
 
-## 2. Tiếp theo · Nhập phụ đề thật cho video khác
+## 2. Tạo và chỉnh phụ đề cho video YouTube
 
 *Phụ trách Flutter và API · YT-R03*
 
 Flutter gửi multipart đến `POST /youtube/transcript` với `video_id`, `start_ms`, `end_ms` và `file` SRT/VTT UTF-8 tối đa 512 KiB. API giữ mốc gốc và báo khi các câu chồng nhau. Player giới hạn phát trong đoạn đã xác nhận. Sau khi đổi đoạn, người học xác nhận đoạn mới rồi tải lại file. Bản này tạo furigana trên máy chủ và để trống trường bản dịch Việt.
+
+Luồng **Tạo phụ đề Nhật–Việt** gửi JSON gồm `video_id`, `start_ms` và `end_ms` đến `POST /youtube/transcript/generate` bằng Firebase ID token. Cấu hình `GEMINI_API_KEY` trong `api/.env` rồi khởi động lại FastAPI. Có thể đặt `GEMINI_YOUTUBE_MODEL` nếu cần dùng model video khác. API gửi URL video công khai trực tiếp cho Gemini và chỉ lưu dữ liệu phụ đề. Người học cần đối chiếu lời Nhật và mốc vì kết quả nhận dạng có thể sai lệch.
+
+`GET /youtube/transcript/current` dùng cùng ba trường ở query để mở bản mới nhất cho đoạn đã xác nhận. File JSON tải xuống giữ thông tin video, đoạn và phiên bản. Người học sửa `start_ms`, `end_ms`, `text_ja` và `translation_vi` bên trong `cues`, rồi tải lên `POST /youtube/transcript/revisions`. API chỉ lưu bản sửa dựa trên phiên bản mới nhất của cùng tài khoản. Lượt chấm cũ vẫn mở bản đã dùng lúc chấm.
 
 - [ ] **YT-02.1 · Chốt hợp đồng API.** Thống nhất cách gửi `video_id`, khoảng luyện và file, giới hạn file, JSON trả về, lỗi có thể hiển thị và cách phân biệt nguồn mẫu với nguồn tải lên.
 - [ ] **YT-02.2 · Xử lý file trong FastAPI.** Đọc SRT/VTT, xác thực mốc, giữ thời gian theo video, bổ sung furigana và dịch Việt. Báo cue lỗi hoặc chồng thời gian, xử lý trường hợp đoạn không có lời thoại.
@@ -54,7 +58,7 @@ Nghiệm thu trên Chrome ở chiều rộng 508 px. Tài khoản A lưu và m�
 ## 4. Sổ tay và các phần mở rộng
 
 - [ ] **YT-04.1 · Lưu từ khi đang luyện** · YT-R06. Chọn từ, dùng lại phần tra từ điển, lưu ngữ cảnh và mở danh sách đã lưu để xem hoặc xóa. Dùng xác thực ở YT-03.2. Kiểm tra lưu lặp và truy cập bằng tài khoản khác.
-- [ ] **YT-04.2 · Sửa transcript thủ công** · YT-R03. Cho sửa mốc, cách đọc và bản dịch. Lưu phiên bản mới và kiểm tra bài đã chấm vẫn mở đúng phiên bản cũ.
+- [ ] **YT-04.2 · Sửa transcript thủ công** · YT-R03. Có tải JSON để sửa mốc, lời Nhật và bản dịch Việt, sau đó lưu phiên bản mới. Furigana được tạo lại từ lời Nhật. Sửa tay cách đọc trong app là phần mở rộng.
 - [ ] **YT-04.3 · Thử nhận dạng từ audio được phép** · YT-R03. Thử `faster-whisper` trên file người dùng được quyền cung cấp, chia nguồn dài theo đoạn và đánh giá chất lượng lời thoại cùng mốc câu trước khi đưa vào luồng chính.
 
 ## Phối hợp khi triển khai

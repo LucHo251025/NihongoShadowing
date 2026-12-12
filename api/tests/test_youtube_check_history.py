@@ -19,6 +19,7 @@ from api.database import get_db
 from api.models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
 from api.routers import youtube_check_history, youtube_check_score, youtube_subtitles
 from api.services import youtube_identity
+from api.services.youtube_subtitles import BilingualCues
 from api.tests.test_youtube_check_score import wav
 
 
@@ -171,3 +172,62 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         self.score(alice, old_entry, audio=wav(b"\0\0")).raise_for_status()
         old_path = f"/youtube/check/history/{old_entry}/transcript"
         self.assertEqual(self.client.get(old_path, headers=alice).status_code, 204)
+
+    def test_generation_and_edits_keep_the_version_used_in_history(self):
+        alice, bob = self.auth(), self.auth("person-B")
+        clip = {"video_id": "9FTKDAXKpKY", "start_ms": 24011, "end_ms": 36789}
+        cues = [{
+            "start_ms": 25123, "end_ms": 28002, "text_ja": "こんにちは。",
+            "translation_vi": "Xin chào.",
+        }]
+        path = "/youtube/transcript/generate"
+        with patch.object(youtube_subtitles, "generate_youtube_cues",
+                          return_value=BilingualCues.model_validate({"cues": cues})) as generate:
+            self.assertEqual(self.client.post(path, json=clip).status_code, 401)
+            initial = self.client.post(path, headers=alice, json=clip).raise_for_status().json()
+            self.assertEqual(initial["cues"][0]["translation_vi"], "Xin chào.")
+            self.assertEqual(initial["transcript"]["revision"], 1)
+            self.assertEqual(self.client.post(path, headers=alice, json=clip).json(), initial)
+            generate.assert_called_once_with("9FTKDAXKpKY", 24011, 36789)
+
+        current = "/youtube/transcript/current"
+        self.assertEqual(self.client.get(current, headers=alice, params=clip).json(), initial)
+        self.assertEqual(self.client.get(current, headers=bob, params=clip).status_code, 204)
+
+        attempt = uuid4()
+        version = initial["transcript"]
+        self.score(alice, attempt, audio=wav(b"\0\0"), transcript={
+            "transcript_id": version["id"], "transcript_revision": 1,
+        }).raise_for_status()
+        edit = {
+            "video_id": clip["video_id"], "range": initial["range"],
+            "transcript": version,
+            "cues": [{**cues[0], "translation_vi": "Chào bạn nhé."}],
+        }
+
+        def save(headers, draft):
+            contents = json.dumps(draft, ensure_ascii=False).encode("utf-8-sig")
+            return self.client.post("/youtube/transcript/revisions", headers=headers, data=clip,
+                                    files={"file": ("edit.json", contents)})
+
+        self.assertEqual(save(bob, edit).status_code, 404)
+        wrong_clip = {**edit, "range": {"start_ms": 23000, "end_ms": 36789}}
+        self.assertEqual(save(alice, wrong_clip).status_code, 422)
+        invalid_cue = {**edit, "cues": [{**cues[0], "end_ms": 40000}]}
+        self.assertEqual(save(alice, invalid_cue).status_code, 422)
+        saved = save(alice, edit).raise_for_status().json()
+        self.assertEqual(saved["transcript"]["id"], version["id"])
+        self.assertEqual(saved["transcript"]["revision"], 2)
+        self.assertEqual(saved["cues"][0]["translation_vi"], "Chào bạn nhé.")
+        self.assertEqual(save(alice, edit).status_code, 409)
+        self.assertEqual(self.client.get(current, headers=alice, params=clip).json(), saved)
+        original_path = f"/youtube/check/history/{attempt}/transcript"
+        self.assertEqual(self.client.get(original_path, headers=alice).json(), initial)
+
+    def test_generation_without_a_key_leaves_no_snapshot(self):
+        clip = {"video_id": "9FTKDAXKpKY", "start_ms": 24011, "end_ms": 36789}
+        with patch.dict(os.environ, GEMINI_API_KEY="", GEMINI_API_KEYS=""):
+            result = self.client.post("/youtube/transcript/generate", headers=self.auth(), json=clip)
+        self.assertEqual(result.status_code, 503)
+        self.assertEqual(self.client.get("/youtube/transcript/current",
+                                         headers=self.auth(), params=clip).status_code, 204)

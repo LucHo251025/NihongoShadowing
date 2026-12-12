@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_check_api.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_demo_lesson.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_history_api.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_subtitle_import.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -86,6 +87,45 @@ void main() {
     expect(entry.assessment, isTrue);
     expect(entry.score, isNull);
     expect(entry.transcriptVersion, (id: 'original-subtitle', revision: 1));
+  });
+
+  test('generates a bilingual transcript for the selected video clip',
+      () async {
+    const range = (start: 24.011, end: 36.789);
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/youtube/transcript/generate');
+      expect(request.headers['authorization'], 'Bearer test-id-token');
+      expect(jsonDecode(request.body), {
+        'video_id': 'M7lc1UVf-VE',
+        'start_ms': 24011,
+        'end_ms': 36789,
+      });
+      return http.Response.bytes(
+          utf8.encode(jsonEncode({
+            'video_id': 'M7lc1UVf-VE',
+            'range': {'start_ms': 24011, 'end_ms': 36789},
+            'transcript': {'id': 'ai_example', 'revision': 1},
+            'cues': [
+              {
+                'start_ms': 25001,
+                'end_ms': 30012,
+                'text_ja': 'こんにちは。',
+                'translation_vi': 'Xin chào.',
+              },
+            ],
+          })),
+          200);
+    });
+    addTearDown(client.close);
+    final result = await http.runWithClient(
+      () => generateYoutubeSubtitles('M7lc1UVf-VE', range,
+          token: 'test-id-token'),
+      () => client,
+    );
+    expect(result.transcript.canEdit, isTrue);
+    expect(result.transcript.sentences.single.meaning, 'Xin chào.');
+    expect(result.transcript.assessmentReference(range), 'こんにちは。');
   });
 
   test('uses the account token and the saved version to reopen subtitles',
