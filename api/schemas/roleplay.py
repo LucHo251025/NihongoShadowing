@@ -7,6 +7,10 @@ class RoleplayMode(str, Enum):
     keigo = "keigo"
     plain = "plain"
 
+class ConversationStyle(str, Enum):
+    natural = "natural"
+    learning = "learning"
+
 class GrammarCorrectionSchema(BaseModel):
     error: str
     correction: str
@@ -25,7 +29,6 @@ class RoleplayScenarioResp(RoleplayScenarioBase):
 
 class SessionCreateReq(BaseModel):
     scenario_id: int
-    user_id: int
     mode: RoleplayMode = RoleplayMode.keigo
 
 class SessionModeUpdateReq(BaseModel):
@@ -34,7 +37,6 @@ class SessionModeUpdateReq(BaseModel):
 class SessionResp(BaseModel):
     id: int
     scenario_id: int
-    user_id: int
     mode: RoleplayMode
     created_at: datetime
 
@@ -44,12 +46,15 @@ class SessionResp(BaseModel):
 class ChatRequestReq(BaseModel):
     session_id: int
     message: str
+    conversation_style: ConversationStyle = ConversationStyle.learning
 
 class ChatResponseResp(BaseModel):
     ai_reply: str
+    reading: Optional[str] = None
+    reply_translation: Optional[str] = None
+    suggestion_translations: List[str] = []
     suggestions: List[str] = []
     grammar_correction: Optional[GrammarCorrectionSchema] = None
-    retry_after_seconds: Optional[int] = None
 
 class RoleplayMessageResp(BaseModel):
     id: int
@@ -66,7 +71,6 @@ class RoleplayMessageResp(BaseModel):
 class SessionHistoryResp(BaseModel):
     id: int
     scenario_id: int
-    user_id: int
     mode: RoleplayMode
     scenario_title: str
     scenario_description: Optional[str] = None
@@ -79,7 +83,6 @@ class SessionHistoryResp(BaseModel):
 class SessionHistoryDetailResp(BaseModel):
     id: int
     scenario_id: int
-    user_id: int
     mode: RoleplayMode
     scenario_title: str
     scenario_description: Optional[str] = None

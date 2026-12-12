@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS `shadowing_results`;
 DROP TABLE IF EXISTS `vocabularies`;
 DROP TABLE IF EXISTS `user_progress`;
 DROP TABLE IF EXISTS `roleplay_message`;
+DROP TABLE IF EXISTS `roleplay_session_owner`;
 DROP TABLE IF EXISTS `roleplay_session`;
 DROP TABLE IF EXISTS `roleplay_scenario`;
 DROP TABLE IF EXISTS `shadowing_topics`;
@@ -181,6 +182,15 @@ CREATE TABLE `roleplay_session` (
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_roleplay_session_scenario` FOREIGN KEY (`scenario_id`) REFERENCES `roleplay_scenario` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Bảng roleplay_session_owner
+CREATE TABLE `roleplay_session_owner` (
+    `session_id` INT NOT NULL,
+    `firebase_owner` VARCHAR(64) NOT NULL,
+    PRIMARY KEY (`session_id`),
+    INDEX `ix_roleplay_session_owner_firebase_owner` (`firebase_owner`),
+    CONSTRAINT `fk_roleplay_session_owner_session` FOREIGN KEY (`session_id`) REFERENCES `roleplay_session` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Bảng roleplay_message

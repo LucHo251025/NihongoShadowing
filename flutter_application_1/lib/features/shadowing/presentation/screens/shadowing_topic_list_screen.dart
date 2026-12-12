@@ -9,11 +9,11 @@ import 'package:flutter_application_1/core/network/app_http_client.dart'
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 
-const _kBg = Color(0xFFF8F9FE);
+const _kBg = AppColors.learningBackground;
 const _kSurface = Colors.white;
 const _kOnSurface = Color(0xFF2D3142);
 const _kSubtext = Color(0xFF9098A9);
-const _kPrimary = Color(0xFFFF4D6D);
+const _kPrimary = AppColors.learningAccent;
 
 class ShadowingTopicListScreen extends StatefulWidget {
   const ShadowingTopicListScreen({super.key});
