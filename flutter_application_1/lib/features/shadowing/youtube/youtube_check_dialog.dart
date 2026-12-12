@@ -272,29 +272,35 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(working ? 'Hủy' : 'Đóng'),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          children: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(working ? 'Hủy' : 'Đóng'),
+            ),
+            if (!working && _recording != null)
+              OutlinedButton(
+                onPressed: _listening ? null : _listenBack,
+                child: Text(_listening ? 'Đang nghe…' : 'Nghe lại'),
+              ),
+            if (!working && _recording != null && widget.referenceText != null)
+              OutlinedButton(
+                onPressed: scoring ? null : _scoreRecording,
+                child: Text(scoring
+                    ? 'Đang chấm…'
+                    : result?.error != null
+                        ? 'Thử chấm lại'
+                        : 'Chấm bài'),
+              ),
+            if (!working)
+              FilledButton(
+                onPressed: ready && !_listening && !scoring ? _start : null,
+                child: Text(_recording == null ? 'Bắt đầu thu' : 'Thu lại'),
+              ),
+          ],
         ),
-        if (!working && _recording != null)
-          OutlinedButton(
-            onPressed: _listening ? null : _listenBack,
-            child: Text(_listening ? 'Đang nghe…' : 'Nghe lại'),
-          ),
-        if (!working && _recording != null && widget.referenceText != null)
-          OutlinedButton(
-            onPressed: scoring ? null : _scoreRecording,
-            child: Text(scoring
-                ? 'Đang chấm…'
-                : result?.error != null
-                    ? 'Thử chấm lại'
-                    : 'Chấm bài'),
-          ),
-        if (!working)
-          FilledButton(
-            onPressed: ready && !_listening && !scoring ? _start : null,
-            child: Text(_recording == null ? 'Bắt đầu thu' : 'Thu lại'),
-          ),
       ],
     );
   }

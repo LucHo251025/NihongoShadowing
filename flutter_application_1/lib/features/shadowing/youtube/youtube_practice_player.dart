@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import 'youtube_practice_range.dart';
+
 class YoutubePracticePlayer extends ChangeNotifier {
   YoutubePracticePlayer({bool assessment = false}) {
     controller = YoutubePlayerController(
@@ -44,7 +46,7 @@ class YoutubePracticePlayer extends ChangeNotifier {
     String videoId, {
     required void Function(double position, {required bool playing}) onPosition,
     required VoidCallback onEnded,
-    double? startSeconds,
+    PracticeRange? initialRange,
   }) {
     _playerEvents = controller.listen((value) {
       _onPlayerState(value);
@@ -59,7 +61,7 @@ class YoutubePracticePlayer extends ChangeNotifier {
         playing: playing,
       );
     });
-    unawaited(_cue(videoId, startSeconds));
+    unawaited(_cue(videoId, initialRange));
   }
 
   Future<void> seek(double seconds) {
@@ -79,10 +81,13 @@ class YoutubePracticePlayer extends ChangeNotifier {
 
   void reportControlError() => _setError('Không điều khiển được video.');
 
-  Future<void> _cue(String videoId, double? startSeconds) async {
+  Future<void> _cue(String videoId, PracticeRange? range) async {
     try {
       await controller.cueVideoById(
-          videoId: videoId, startSeconds: startSeconds);
+        videoId: videoId,
+        startSeconds: range?.start,
+        endSeconds: range?.end,
+      );
     } catch (_) {
       _setError('Không mở được video YouTube.');
     }

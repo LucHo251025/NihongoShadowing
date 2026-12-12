@@ -85,7 +85,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       widget.videoId,
       onPosition: _onPosition,
       onEnded: _practice.onVideoEnded,
-      startSeconds: widget.initialRange?.start,
+      initialRange: widget.initialRange,
     );
     _playerView = LayoutBuilder(
       key: GlobalKey(),

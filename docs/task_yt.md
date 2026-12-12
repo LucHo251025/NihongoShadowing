@@ -9,7 +9,7 @@ Kế hoạch này theo dõi các task con của YouTube Shadowing. Mã `YT-Rxx` 
 | **Mốc 1 · Demo phát và lặp** | Đã chạy Demo trên Chrome | Mục YouTube trong Shadowing, nhập link, phát nhúng, chọn đoạn, bốn câu mẫu, tua và lặp câu. |
 | **Mốc 2 · Trải nghiệm học** | Đã triển khai và có test | Có giới hạn 10 phút, tô sáng câu, ba chế độ chữ Nhật, bật/tắt dịch có sẵn, tốc độ, số lượt và khoảng nghỉ. Cần nghiệm thu thêm cửa sổ thấp/hẹp và các tình huống gián đoạn. |
 | **Mốc 3 · Phụ đề thật** | Đã chạy SRT và VTT ngoài Demo trên Chrome | Flutter gọi FastAPI, giữ mốc gốc và tạo furigana. Tự dịch phụ đề tải lên chưa được triển khai. |
-| **Mốc 4 · Kiểm tra và lịch sử** | Đã chạy chấm Azure trên Chrome với mic giả lập | Có thu/nghe lại, chấm mức khớp lời đọc, lưu lịch sử theo tài khoản và mở lại đoạn. Lượt dùng SRT/VTT tải khi đăng nhập có thể mở lại bản phụ đề đã lưu. Cần nghiệm thu lịch sử với hai tài khoản Firebase thật trên Chrome. |
+| **Mốc 4 · Kiểm tra và lịch sử** | Đã nghiệm thu trên Chrome với hai tài khoản Firebase thử và mic vật lý | Hai tài khoản lưu và mở lại đúng mốc và phụ đề riêng. Chrome thu và nghe lại bằng mic vật lý. Azure để điểm trống khi không nhận ra lời. Mẫu tiếng Nhật rõ đã được chấm trước đó bằng mic giả lập. |
 | **Sổ tay và nhận dạng lời thoại** | Chưa triển khai trong YouTube | Sổ tay từ vựng là yêu cầu bản đầu. Chỉnh phiên bản phụ đề và nhận dạng từ audio được phép được theo dõi riêng. |
 
 Kết quả kiểm thử và cách chạy được ghi trong [PR #5](https://github.com/LucHo251025/NihongoShadowing/pull/5). [Module YouTube](../flutter_application_1/lib/features/shadowing/youtube) · [Test Flutter](../flutter_application_1/test) · [Fixture](../flutter_application_1/assets/shadowing/youtube_demo.json)
@@ -48,6 +48,8 @@ Flutter gửi multipart đến `POST /youtube/transcript` với `video_id`, `sta
 - [ ] **YT-03.2 · Xác thực dữ liệu cá nhân.** Flutter gửi Firebase ID token. API xác minh và lấy UID từ token trước khi đọc hoặc ghi lịch sử, transcript riêng tư và bản thu lưu phía máy chủ. Kiểm tra bằng hai tài khoản và khi thiếu token hoặc token hết hạn.
 - [ ] **YT-03.3 · Nối kết quả chấm thật.** Flutter gửi WAV, lời thoại, mốc đoạn và phiên bản phụ đề nếu có đến `POST /youtube/check/score`. FastAPI dùng Azure Speech tiếng Nhật để nhận dạng và tính mức khớp lời đọc. Cấu hình `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` ở máy chủ để nghiệm thu với dịch vụ thật. Khi nhận dạng thất bại, kết quả trả về có điểm rỗng.
 - [x] **YT-03.4 · Lưu và mở lại lịch sử.** Mỗi lượt gửi **Chấm bài** của người đã đăng nhập lưu video, tiêu đề, mốc đoạn tới mili giây, phiên bản phụ đề nếu có và điểm FastAPI trả về. Máy chủ xác minh Firebase ID token trước khi ghi và đọc lịch sử. Khi chấm lỗi, lịch sử vẫn lưu lượt với điểm trống. Bấm lịch sử để mở lại video tại đầu đoạn và lấy bản phụ đề riêng tư theo mã phiên bản đã dùng. Lượt tạo trước khi lưu nội dung phụ đề có thể cần tải lại file.
+
+Nghiệm thu trên Chrome ở chiều rộng 508 px. Tài khoản A lưu và mở lại đoạn 00:24–00:36 với SRT đã tải. Tài khoản B lưu và mở lại đoạn 00:28–00:34 với bản phụ đề riêng. API từ chối đọc phụ đề qua mã lượt của tài khoản khác. Sau khi sửa, nút phát nhúng kết thúc lượt tại ranh giới đoạn đã lưu và các nút kiểm tra tự xuống dòng trong cửa sổ hẹp.
 
 ## 4. Sổ tay và các phần mở rộng
 
