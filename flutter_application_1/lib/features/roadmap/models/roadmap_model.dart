@@ -17,6 +17,9 @@ class LessonModel {
   final Set<String> completedStages;
   final String? currentStage;
   final bool reviewDue;
+  final bool started;
+  final Set<String> learningStages;
+  final bool isDraft;
 
   LessonModel({
     required this.id,
@@ -34,6 +37,9 @@ class LessonModel {
     this.completedStages = const {},
     this.currentStage,
     this.reviewDue = false,
+    this.started = false,
+    this.learningStages = const {},
+    this.isDraft = false,
   });
 }
 
@@ -49,6 +55,7 @@ class ChapterModel {
   final String? statusBadge;
   final bool isLocked;
   final List<LessonModel> lessons;
+  final IconData? stampIcon;
 
   ChapterModel({
     required this.id,
@@ -56,7 +63,13 @@ class ChapterModel {
     this.statusBadge,
     required this.isLocked,
     required this.lessons,
+    this.stampIcon,
   });
+
+  int get completed =>
+      lessons.where((lesson) => lesson.status == LessonStatus.completed).length;
+
+  bool get isComplete => lessons.isNotEmpty && completed == lessons.length;
 }
 
 class RoadmapModel {

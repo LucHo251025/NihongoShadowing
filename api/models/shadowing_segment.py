@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Text, Float, ForeignKey, Table, String
+from sqlalchemy import Boolean, Column, DateTime, Integer, Text, Float, ForeignKey, String
 from sqlalchemy.orm import relationship
 from ..database import Base
 
@@ -21,3 +21,15 @@ class ShadowingSegment(Base):
 
     topic = relationship("ShadowingTopic", back_populates="segments")
     segment_topic = relationship("SegmentTopic", back_populates="segments")
+
+
+class ShadowingSegmentProgress(Base):
+    __tablename__ = "shadowing_segment_progress"
+
+    uid = Column(String(128), primary_key=True)
+    segment_id = Column(Integer, ForeignKey("shadowing_segments.id", ondelete="CASCADE"), primary_key=True)
+    accuracy = Column(Integer, nullable=False)
+    fluency = Column(Integer, nullable=False)
+    prosody = Column(Integer, nullable=False)
+    passed = Column(Boolean, nullable=False)
+    practiced_at = Column(DateTime, nullable=False)

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -17,6 +18,7 @@ import 'package:flutter_application_1/features/shadowing/presentation/components
 import 'package:flutter_application_1/features/roadmap/presentation/screens/lesson_summary_screen.dart';
 import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_summary_screen.dart';
+import 'package:flutter_application_1/features/shadowing/services/shadowing_progress_api.dart';
 
 class ShadowingScreen extends StatefulWidget {
   final int? segmentId;
@@ -62,11 +64,18 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   ShadowingFeedbackModel? _dynamicFeedback;
   String _errorWord = "";
   ActionPlan? _lastActionPlan;
-  final List<SentenceResult> _sentenceResults = [];
+  final Map<int, SentenceResult> _sentenceResults = {};
+  final Set<int> _restoredSentences = {};
+  List<int> _segmentIds = [];
+  ShadowingProgressApi? _progressApi;
 
   @override
   void initState() {
     super.initState();
+    if (widget.segmentTopicId != null) {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) _progressApi = ShadowingProgressApi(user);
+    }
     _fetchTopicData();
   }
 
@@ -101,48 +110,62 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         }
       } else if (widget.segmentTopicId != null) {
 
-        apiUrl = '${_baseUrl()}/segment-topics/${widget.segmentTopicId}';
+        final topicId = widget.segmentTopicId!;
+        apiUrl = '${_baseUrl()}/segment-topics/$topicId';
         final response = await http.get(Uri.parse(apiUrl));
-        if (response.statusCode == 200) {
-          final data = json.decode(utf8.decode(response.bodyBytes));
-          final List<dynamic> segmentsData = data['segments'] ?? [];
-          segmentsData.sort((a, b) =>
-              (a['id'] ?? 0).compareTo(b['id'] ?? 0));
-
-          List<ShadowingSentenceModel> parsed = segmentsData.map((seg) {
-            return ShadowingSentenceModel(
-              title: seg['title'] ?? '',
-              kanji: seg['kanji_content'] ?? '',
-              furiganaHtml: seg['furigana'] ?? '',
-              romaji: seg['romaji'] ?? '',
-              hanViet: seg['sino_vietnamese'] ?? '',
-              meaning: seg['translation_vi'] ?? '',
-              startTime: (seg['start_time'] as num?)?.toDouble() ?? 0.0,
-              endTime: (seg['end_time'] as num?)?.toDouble() ?? 0.0,
-            );
-          }).toList();
-
-          _topicAudioUrl = '';
-
-          if (parsed.isEmpty) {
-            parsed.add(ShadowingSentenceModel(
-              kanji: 'ごめんなさい！',
-              furiganaHtml: '',
-              romaji: 'Gomen nasai',
-              hanViet: '',
-              meaning: 'Chủ đề này chưa được nhập liệu câu nào!',
-            ));
-          }
-          setState(() {
-            _sentences = parsed;
-            _isLoading = false;
-          });
-        } else {
-          setState(() {
-            _errorMessage = 'Lỗi tải dữ liệu. HTTP ${response.statusCode}';
-            _isLoading = false;
-          });
+        if (response.statusCode != 200) {
+          throw StateError('Chưa tải được bài Shadowing.');
         }
+        final data = json.decode(utf8.decode(response.bodyBytes));
+        final segments = (data['segments'] as List).cast<Map<String, dynamic>>()
+          ..sort((a, b) => (a['id'] as int).compareTo(b['id'] as int));
+        if (segments.isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _errorMessage = 'Chủ đề này chưa có câu luyện tập.';
+            _isLoading = false;
+          });
+          return;
+        }
+
+        final saved = await _progressApi?.segments(topicId) ?? {};
+        final ids = segments.map((segment) => segment['id'] as int).toList();
+        final sentences = segments.map((segment) {
+          return ShadowingSentenceModel(
+            title: segment['title'] ?? '',
+            kanji: segment['kanji_content'] ?? '',
+            furiganaHtml: segment['furigana'] ?? '',
+            romaji: segment['romaji'] ?? '',
+            hanViet: segment['sino_vietnamese'] ?? '',
+            meaning: segment['translation_vi'] ?? '',
+            startTime: (segment['start_time'] as num?)?.toDouble() ?? 0,
+            endTime: (segment['end_time'] as num?)?.toDouble() ?? 0,
+          );
+        }).toList();
+        final next = ids.indexWhere((id) => !saved.containsKey(id));
+        if (!mounted) return;
+        setState(() {
+          _sentences = sentences;
+          _segmentIds = ids;
+          if (next >= 0) {
+            _currentIndex = next;
+            for (final (index, id) in ids.indexed) {
+              final result = saved[id];
+              if (result == null) continue;
+              final sentence = sentences[index];
+              _restoredSentences.add(index);
+              _sentenceResults[index] = SentenceResult(
+                kanji: sentence.kanji.isNotEmpty ? sentence.kanji : sentence.romaji,
+                accuracy: result['accuracy'],
+                fluency: result['fluency'],
+                prosody: result['prosody'],
+                passed: result['passed'],
+              );
+              if (result['passed'] != true) _failedSentences.add(index);
+            }
+          }
+          _isLoading = false;
+        });
       } else {
 
         apiUrl = '${_baseUrl()}/shadowing/topics/${widget.topicId}';
@@ -192,8 +215,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         }
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _errorMessage = 'Không thể kết nối API: $e';
+        _errorMessage = 'Không tải được bài hoặc tiến độ. Vui lòng thử lại.';
         _isLoading = false;
       });
     }
@@ -210,7 +234,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       child: Row(
         children: List.generate(_sentences.length, (index) {
           Color color;
-          if (index < _currentIndex) {
+          if (index < _currentIndex || _restoredSentences.contains(index)) {
             if (_failedSentences.contains(index)) {
               color = Colors.orange;
             } else {
@@ -365,8 +389,10 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   Future<void> _uploadToAIAndGetResult() async {
+     if (_isEvaluating) return;
      setState(() => _isEvaluating = true);
      final sentence = _sentences[_currentIndex];
+     final isBlindMode = _isBlindMode;
      String apiUrl = '${ApiConfig.baseUrl}/evaluate/shadowing';
 
       try {
@@ -409,18 +435,44 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
         if (response.statusCode == 200) {
            final data = json.decode(utf8.decode(response.bodyBytes));
+           final accuracy = (data['accuracy'] as num?)?.round().clamp(0, 100) ?? 0;
+           final fluency = (data['fluency'] as num?)?.round().clamp(0, 100) ?? 0;
+           final prosody = (data['prosody'] as num?)?.round().clamp(0, 100) ?? 0;
+           final words = (data['words_analysis'] as List<dynamic>?)
+                   ?.map((word) => WordAnalysisModel.fromJson(word as Map<String, dynamic>))
+                   .toList() ??
+               [];
+           final errorWord = data['error_word'] as String? ?? '';
+           final passed = accuracy >= 50 && words.every((word) => word.isCorrect) && errorWord.isEmpty;
+           if (isBlindMode && accuracy >= 50 && _progressApi != null) {
+             try {
+               await _progressApi!.save(
+                 widget.segmentTopicId!,
+                 _segmentIds[_currentIndex],
+                 accuracy: accuracy,
+                 fluency: fluency,
+                 prosody: prosody,
+                 passed: passed,
+               );
+             } catch (_) {
+               if (!mounted) return;
+               setState(() => _isEvaluating = false);
+               ScaffoldMessenger.of(context).showSnackBar(
+                 const SnackBar(content: Text('Chưa lưu được tiến độ. Hãy chấm lại câu này.')),
+               );
+               return;
+             }
+           }
+           if (!mounted) return;
            setState(() {
               _dynamicFeedback = ShadowingFeedbackModel(
-                accuracy: data['accuracy'] ?? 0,
-                fluency: data['fluency'] ?? 0,
-                prosody: data['prosody'] ?? 0,
+                accuracy: accuracy,
+                fluency: fluency,
+                prosody: prosody,
                 rhythm: data['rhythm'] ?? 0,
                 feedbackHtml: data['recognized_text'] ?? '',
                 tip: data['tip'] ?? '',
-                wordsAnalysis: (data['words_analysis'] as List<dynamic>?)
-                        ?.map((e) => WordAnalysisModel.fromJson(e as Map<String, dynamic>))
-                        .toList() ??
-                    [],
+                wordsAnalysis: words,
                 misprnouncedWords: List<String>.from(
                   data['mispronounced_words'] ?? [],
                 ),
@@ -431,43 +483,29 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                   data['action_plan'] as Map<String, dynamic>?,
                 ),
               );
-              _errorWord = data['error_word'] ?? '';
+              _errorWord = errorWord;
               _lastActionPlan = _dynamicFeedback!.actionPlan;
-
-
-              bool hasWordError = _dynamicFeedback!.wordsAnalysis.any((w) => !w.isCorrect);
-              final acc = data['accuracy'] ?? 0;
-              final passed = acc >= 50 && !hasWordError && _errorWord.isEmpty;
-              if (!passed) {
-                _failedSentences.add(_currentIndex);
-              } else {
+              if (passed) {
                 _failedSentences.remove(_currentIndex);
+              } else {
+                _failedSentences.add(_currentIndex);
               }
-
-
-              final sentence = _sentences[_currentIndex];
-              final resultEntry = SentenceResult(
+              _sentenceResults[_currentIndex] = SentenceResult(
                 kanji: sentence.kanji.isNotEmpty ? sentence.kanji : sentence.romaji,
-                accuracy: acc,
-                fluency: data['fluency'] ?? 0,
-                prosody: data['prosody'] ?? 0,
+                accuracy: accuracy,
+                fluency: fluency,
+                prosody: prosody,
                 passed: passed,
               );
-
-              if (_currentIndex < _sentenceResults.length) {
-                _sentenceResults[_currentIndex] = resultEntry;
-              } else {
-                while (_sentenceResults.length < _currentIndex) {
-                  _sentenceResults.add(SentenceResult(kanji: '', accuracy: 0, fluency: 0, prosody: 0, passed: false));
-                }
-                _sentenceResults.add(resultEntry);
-              }
 
               _isEvaluating = false;
               _showFeedback = true;
            });
+        } else {
+           throw StateError('Chưa chấm được bản ghi âm. Hãy thử lại.');
         }
       } catch (e) {
+         if (!mounted) return;
          String errorMsg;
          final errStr = e.toString();
          if (errStr.contains('Hết thời gian')) {
@@ -486,6 +524,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   void _toggleMode(bool isBlind) {
+    if (_isEvaluating) return;
     setState(() {
       _isBlindMode = isBlind;
       _showFeedback = false;
@@ -493,10 +532,13 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   void _nextSentence() {
-    if (_currentIndex < _sentences.length - 1) {
-
+    var next = _currentIndex + 1;
+    while (_restoredSentences.contains(next)) {
+      next++;
+    }
+    if (next < _sentences.length) {
       setState(() {
-        _currentIndex++;
+        _currentIndex = next;
         _isBlindMode = false;
         _showFeedback = false;
       });
@@ -576,8 +618,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
     final double shadowingScore;
     if (_sentenceResults.isNotEmpty) {
-      final avgAcc = _sentenceResults
-          .map((r) => r.accuracy as num)
+      final avgAcc = _sentenceResults.values
+          .map((result) => result.accuracy)
           .reduce((a, b) => a + b) / _sentenceResults.length;
       shadowingScore = avgAcc.toDouble().clamp(0.0, 100.0);
     } else if (totalSentences == 0) {
@@ -596,17 +638,21 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     if (widget.lessonId == 0) {
 
 
-      while (_sentenceResults.length < _sentences.length) {
-        _sentenceResults.add(SentenceResult(
-          kanji: _sentences[_sentenceResults.length].kanji,
-          accuracy: 0, fluency: 0, prosody: 0, passed: false,
-        ));
-      }
+      final results = [
+        for (final (index, sentence) in _sentences.indexed)
+          _sentenceResults[index] ?? SentenceResult(
+            kanji: sentence.kanji,
+            accuracy: 0,
+            fluency: 0,
+            prosody: 0,
+            passed: false,
+          ),
+      ];
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => ShadowingSummaryScreen(
-            results: _sentenceResults,
+            results: results,
             topicTitle: _sentences.isNotEmpty ? _sentences[0].title : 'Shadowing',
           ),
         ),
@@ -637,10 +683,26 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
     if (_errorMessage != null) {
        return Scaffold(
+         appBar: AppBar(),
          body: Center(
            child: Padding(
              padding: const EdgeInsets.all(20.0),
-             child: Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red, fontSize: 16)),
+             child: Column(
+               mainAxisSize: MainAxisSize.min,
+               children: [
+                 Text(_errorMessage!, textAlign: TextAlign.center),
+                 TextButton(
+                   onPressed: () {
+                     setState(() {
+                       _errorMessage = null;
+                       _isLoading = true;
+                     });
+                     _fetchTopicData();
+                   },
+                   child: const Text('Tải lại'),
+                 ),
+               ],
+             ),
            ),
          ),
        );

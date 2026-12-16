@@ -134,10 +134,11 @@ def list_units(level: str | None = None, uid: str = Depends(learner), db: Sessio
         current = next((s for s in required if s not in stages), None)
         label = ('Đang biên soạn' if draft else 'Chưa mở' if not unlocked else
                  'Có bài ôn đến hạn' if unit.id in due else 'Hoàn thành' if current is None else
-                 'Học tiếp' if state else 'Bắt đầu')
+                 'Học tiếp' if unit.id in states else 'Bắt đầu')
         result.append({'unit_id': unit.id, 'title_vi': content['title_vi'], 'level': content['level'],
                        'status': content['status'], 'unlocked': unlocked, 'status_label': label,
-                       'completed_stages': stages, 'current_stage': current, 'review_due': unit.id in due})
+                       'completed_stages': stages, 'current_stage': current,
+                       'started': unit.id in states, 'review_due': unit.id in due})
         result[-1].update(learning_stages=list(required), lesson_kind=content.get('lesson_kind', 'thematic'), sequence=content.get('sequence'))
     return result
 

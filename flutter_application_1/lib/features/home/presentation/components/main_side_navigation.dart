@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 
-class MainSideNavigation extends StatelessWidget {
+class MainSideNavigation extends StatefulWidget {
   final int currentIndex;
   final bool expanded;
   final ValueChanged<int> onTap;
@@ -15,267 +15,131 @@ class MainSideNavigation extends StatelessWidget {
     required this.onToggle,
   });
 
+  @override
+  State<MainSideNavigation> createState() => _MainSideNavigationState();
+}
+
+class _MainSideNavigationState extends State<MainSideNavigation> {
   static const _items = [
-    _SideNavData(Icons.home_outlined, Icons.home_rounded, 'Trang ch\u1ee7'),
-    _SideNavData(Icons.menu_book_outlined, Icons.menu_book_rounded,
-        'L\u1ed9 tr\u00ecnh'),
-    _SideNavData(Icons.record_voice_over_outlined,
-        Icons.record_voice_over_rounded, 'Shadowing'),
-    _SideNavData(
-        Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'Chat'),
-    _SideNavData(
-        Icons.person_outline_rounded, Icons.person_rounded, 'H\u1ed3 s\u01a1'),
+    (Icons.home_outlined, Icons.home_rounded, 'Trang chủ'),
+    (Icons.menu_book_outlined, Icons.menu_book_rounded, 'Lộ trình'),
+    (
+      Icons.record_voice_over_outlined,
+      Icons.record_voice_over_rounded,
+      'Shadowing'
+    ),
+    (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'Chat'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'Hồ sơ'),
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    final width = expanded ? 248.0 : 84.0;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeInOutCubic,
-      width: width,
-      decoration: BoxDecoration(
-        color: AppColors.surface(context),
-        border: Border(
-          right: BorderSide(
-            color: AppColors.border(context).withValues(alpha: 0.55),
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow(context, opacity: 0.045),
-            blurRadius: 16,
-            offset: const Offset(5, 0),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 18),
-          SizedBox(
-            height: 56,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final showBrand = expanded && constraints.maxWidth >= 88;
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: expanded ? 16 : 18),
-                  child: showBrand
-                      ? Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: AppColors.softAccentSurface(
-                                  context,
-                                  AppColors.toriiRed,
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Icon(
-                                Icons.translate_rounded,
-                                color: AppColors.toriiRed,
-                                size: 23,
-                              ),
-                            ),
-                            const Spacer(),
-                            _ToggleButton(expanded: true, onPressed: onToggle),
-                          ],
-                        )
-                      : Center(
-                          child: _ToggleButton(
-                            expanded: false,
-                            onPressed: onToggle,
-                          ),
-                        ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 28),
-          for (var i = 0; i < _items.length; i++)
-            _SideNavItem(
-              data: _items[i],
-              selected: currentIndex == i,
-              expanded: expanded,
-              onTap: () => onTap(i),
-            ),
-          const Spacer(),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToggleButton extends StatelessWidget {
-  final bool expanded;
-  final VoidCallback onPressed;
-
-  const _ToggleButton({required this.expanded, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message:
-          expanded ? 'Thu g\u1ecdn thanh b\u00ean' : 'M\u1edf thanh b\u00ean',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Icon(
-              expanded ? Icons.chevron_left_rounded : Icons.menu_rounded,
-              color: AppColors.secondaryText(context),
-              size: 24,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SideNavItem extends StatefulWidget {
-  final _SideNavData data;
-  final bool selected;
-  final bool expanded;
-  final VoidCallback onTap;
-
-  const _SideNavItem({
-    required this.data,
-    required this.selected,
-    required this.expanded,
-    required this.onTap,
-  });
-
-  @override
-  State<_SideNavItem> createState() => _SideNavItemState();
-}
-
-class _SideNavItemState extends State<_SideNavItem> {
   bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final selected = widget.selected;
-    final accent = AppColors.toriiRed;
-    final showHover = _hovered && !selected;
+    final expanded = widget.expanded || _hovered;
+    final accent = AppColors.isDark(context)
+        ? AppColors.toriiRed
+        : AppColors.learningAccent;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final expanded = widget.expanded && constraints.maxWidth >= 232;
-
-        return Padding(
-          padding:
-              EdgeInsets.fromLTRB(expanded ? 12 : 10, 4, expanded ? 12 : 10, 4),
-          child: MouseRegion(
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: Tooltip(
-              message: widget.data.label,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: widget.onTap,
-                  borderRadius: BorderRadius.circular(14),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? AppColors.softAccentSurface(context, accent)
-                          : showHover
-                              ? AppColors.divider(context)
-                                  .withValues(alpha: 0.55)
-                              : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOutCubic,
+        width: expanded ? 232 : 84,
+        decoration: BoxDecoration(
+          color: AppColors.surface(context),
+          border: Border(right: BorderSide(color: AppColors.border(context))),
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final showLabels = constraints.maxWidth >= 166;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(15, 18, 16, 18),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: 52,
+                    child: IconButton(
+                      tooltip: widget.expanded ? 'Thu gọn menu' : 'Giữ menu mở',
+                      onPressed: () {
+                        setState(() => _hovered = false);
+                        widget.onToggle();
+                      },
+                      icon: Icon(
+                        widget.expanded
+                            ? Icons.chevron_left_rounded
+                            : Icons.menu_rounded,
+                      ),
                     ),
-                    child: Stack(
-                      children: [
-                        if (selected)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Container(
-                              width: 4,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: accent,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: expanded ? 12 : 0,
-                          ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                for (final (index, (icon, selectedIcon, label))
+                    in _items.indexed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Semantics(
+                      selected: widget.currentIndex == index,
+                      label: showLabels ? null : label,
+                      child: Material(
+                        color: widget.currentIndex == index
+                            ? AppColors.softAccentSurface(context, accent)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: () => widget.onTap(index),
+                          borderRadius: BorderRadius.circular(14),
+                          hoverColor:
+                              AppColors.softAccentSurface(context, accent),
                           child: Row(
-                            mainAxisAlignment: expanded
-                                ? MainAxisAlignment.start
-                                : MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                width: expanded ? 44 : 54,
+                                width: 52,
+                                height: 52,
                                 child: Icon(
-                                  selected
-                                      ? widget.data.selectedIcon
-                                      : widget.data.icon,
-                                  size: 23,
-                                  color: selected
+                                  widget.currentIndex == index
+                                      ? selectedIcon
+                                      : icon,
+                                  color: widget.currentIndex == index
                                       ? accent
                                       : AppColors.secondaryText(context),
+                                  size: 23,
                                 ),
                               ),
-                              SizedBox(width: expanded ? 8 : 0),
-                              SizedBox(
-                                width: expanded ? 132 : 0,
-                                child: ClipRect(
-                                  child: AnimatedOpacity(
-                                    duration: const Duration(milliseconds: 160),
-                                    opacity: expanded ? 1 : 0,
+                              if (showLabels)
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 14),
                                     child: Text(
-                                      widget.data.label,
+                                      label,
                                       maxLines: 1,
-                                      softWrap: false,
-                                      overflow: TextOverflow.clip,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        color: selected
+                                        color: widget.currentIndex == index
                                             ? accent
-                                            : AppColors.secondaryText(context),
+                                            : AppColors.primaryText(context),
                                         fontSize: 14,
-                                        fontWeight: selected
+                                        fontWeight: widget.currentIndex == index
                                             ? FontWeight.w700
                                             : FontWeight.w500,
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
-}
-
-class _SideNavData {
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-
-  const _SideNavData(this.icon, this.selectedIcon, this.label);
 }

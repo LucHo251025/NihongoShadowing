@@ -1,15 +1,12 @@
-import 'dart:convert';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/config/api_config.dart';
-import 'package:flutter_application_1/core/network/app_http_client.dart'
-    as http;
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
-import 'package:flutter_application_1/features/curriculum/presentation/curriculum_screen.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/open_curriculum_unit.dart';
 import 'package:flutter_application_1/features/curriculum/presentation/study_theme.dart';
-import 'package:flutter_application_1/features/curriculum/services/curriculum_api.dart';
+import 'package:flutter_application_1/features/roadmap/services/roadmap_catalog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/roadmap_chapters.dart';
 import '../../models/roadmap_model.dart';
 import '../components/chapter_section.dart';
 import '../components/roadmap_header.dart';
@@ -25,7 +22,9 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   static const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
   late Future<RoadmapModel> _roadmap;
   String _level = 'N5';
-  String? _levelPrompted;
+  final _stamps = SharedPreferencesAsync();
+  final _claimed = <String>{};
+  bool _claiming = false;
 
   @override
   void initState() {
@@ -47,76 +46,42 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final level =
         uid == null ? 'N5' : await UserPrefsService().getLevel(uid) ?? 'N5';
-    final response = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}/curriculum/units?level=$level'),
-      headers: {'X-Firebase-UID': uid ?? 'mock_user_id'},
-    );
-    if (response.statusCode != 200) throw StateError('Không tải được bản đồ.');
-    final catalog = jsonDecode(utf8.decode(response.bodyBytes)) as List;
-    final lessons = catalog.map((raw) {
-      final completed =
-          (raw['completed_stages'] as List).cast<String>().toSet();
-      final required = (raw['learning_stages'] as List?)?.cast<String>() ?? studyStages.keys.toList();
-      final done = required.every(completed.contains);
-      return LessonModel(
-        id: raw['unit_id'],
-        lessonId: 0,
-        topicId: 0,
-        curriculumUnitId: raw['unit_id'],
-        title: raw['title_vi'],
-        subtitle: raw['unit_id'].toString().toUpperCase(),
-        icon: raw['lesson_kind'] == 'kana_foundation' ? Icons.translate_rounded : Icons.flag_rounded,
-        status: done
-            ? LessonStatus.completed
-            : raw['unlocked'] == true
-                ? LessonStatus.inProgress
-                : LessonStatus.locked,
-        statusLabel: raw['status_label'],
-        progress: required.where(completed.contains).length / required.length,
-        completedStages: completed,
-        currentStage: raw['current_stage'],
-        reviewDue: raw['review_due'] == true,
-      );
-    }).toList();
-    if (mounted) _level = level;
-    final completed =
-        lessons.where((l) => l.status == LessonStatus.completed).length;
-    if (lessons.isNotEmpty && completed == lessons.length) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _offerNextLevel(level, uid));
+    final lessons = await loadRoadmapLessons(uid, level);
+    final chapters = buildRoadmapChapters(level, lessons);
+    if (uid != null) {
+      try {
+        final claimed = await Future.wait([
+          for (final chapter
+              in chapters.where((chapter) => chapter.stampIcon != null))
+            _stamps
+                .getBool(_stampKey(uid, chapter))
+                .then((claimed) => claimed == true ? chapter.id : null),
+        ]);
+        _claimed.addAll(claimed.whereType<String>());
+      } catch (error) {
+        debugPrint('Could not load roadmap stamps: $error');
+      }
     }
+    if (mounted) _level = level;
+    final available = lessons.where((lesson) => !lesson.isDraft).toList();
+    final completed =
+        available.where((l) => l.status == LessonStatus.completed).length;
     return RoadmapModel(
       title: 'Bản đồ học tập',
-      totalProgress: lessons.isEmpty ? 0 : completed / lessons.length,
+      totalProgress: available.isEmpty ? 0 : completed / available.length,
       completedLessons: completed,
-      totalLessons: lessons.length,
-      chapters: [
-        ChapterModel(
-            id: level,
-            title: 'Hành trình $level',
-            statusBadge: '${lessons.length} cột mốc',
-            isLocked: false,
-            lessons: lessons)
-      ],
+      totalLessons: available.length,
+      chapters: chapters,
     );
   }
 
-  Future<void> _offerNextLevel(String level, String? uid) async {
-    final index = _levels.indexOf(level);
-    if (!mounted ||
-        uid == null ||
-        _level != level ||
-        _levelPrompted == level ||
-        index < 0 ||
-        index == _levels.length - 1) {
-      return;
-    }
-    _levelPrompted = level;
-    final next = _levels[index + 1];
+  Future<void> _offerNextLevel(String next) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     final advance = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Hoàn thành chặng $level'),
+        title: Text('Hoàn thành chặng $_level'),
         content: Text(
             'Bạn có thể tiếp tục với chặng $next hoặc ôn lại các bài đã học.'),
         actions: [
@@ -137,13 +102,76 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   Future<void> _openUnit(String unitId) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
-    await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => CurriculumScreen(
-              api: HttpCurriculumApi(uid: uid, unitId: unitId)),
-        ));
+    await openCurriculumUnit(context, uid, unitId);
     if (mounted) await _refresh();
+  }
+
+  String _stampKey(String uid, ChapterModel chapter) =>
+      'roadmap-stamp:$uid:${chapter.id}';
+
+  Future<void> _claimStamp(ChapterModel chapter) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null ||
+        !chapter.isComplete ||
+        _claiming ||
+        _claimed.contains(chapter.id)) {
+      return;
+    }
+    setState(() => _claiming = true);
+    try {
+      await _stamps.setBool(_stampKey(uid, chapter), true);
+      if (!mounted) return;
+      setState(() => _claimed.add(chapter.id));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Đã thêm dấu ${chapter.title} vào sổ dấu.'),
+      ));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Chưa lưu được dấu trạm. Hãy thử nhận lại.'),
+      ));
+    } finally {
+      if (mounted) setState(() => _claiming = false);
+    }
+  }
+
+  void _showStampBook(List<ChapterModel> stations) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: .75,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            children: [
+              Text('Sổ dấu $_level',
+                  style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              for (final (index, station) in stations.indexed)
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: _claimed.contains(station.id)
+                        ? const Color(0xFFFFE8B5)
+                        : Theme.of(context).colorScheme.primaryContainer,
+                    foregroundColor: _claimed.contains(station.id)
+                        ? const Color(0xFF795014)
+                        : Theme.of(context).colorScheme.onPrimaryContainer,
+                    child: Icon(station.stampIcon),
+                  ),
+                  title: Text('Trạm ${index + 1} · ${station.title}'),
+                  subtitle: Text(_claimed.contains(station.id)
+                      ? 'Đã nhận dấu'
+                      : station.isComplete
+                          ? 'Có thể nhận dấu trên bản đồ'
+                          : '${station.completed}/${station.lessons.length} bài hoàn thành'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -170,7 +198,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               if (roadmap == null) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (roadmap.totalLessons == 0) {
+              if (roadmap.chapters.isEmpty) {
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -194,6 +222,24 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                   ),
                 );
               }
+              final stations = roadmap.chapters
+                  .where((chapter) => chapter.stampIcon != null)
+                  .toList();
+              final visible = stations
+                  .where((chapter) => !chapter.isLocked && !chapter.isComplete);
+              final current = visible.firstOrNull;
+              final next = current?.lessons
+                  .where((lesson) => lesson.status == LessonStatus.inProgress)
+                  .firstOrNull;
+              final stampCount = stations
+                  .where((chapter) => _claimed.contains(chapter.id))
+                  .length;
+              final levelIndex = _levels.indexOf(_level);
+              final nextLevel = levelIndex >= 0 &&
+                      levelIndex + 1 < _levels.length &&
+                      roadmap.chapters.every((chapter) => chapter.isComplete)
+                  ? _levels[levelIndex + 1]
+                  : null;
               return RefreshIndicator(
                 onRefresh: _refresh,
                 child: ListView(
@@ -202,7 +248,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                   children: [
                     Center(
                         child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1180),
+                      constraints: const BoxConstraints(maxWidth: 1080),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -212,10 +258,56 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                             completed: roadmap.completedLessons,
                             total: roadmap.totalLessons,
                             levelBadge: _level,
+                            nextLesson: next?.title,
+                            onContinue:
+                                next == null ? null : () => _openUnit(next.id),
                           ),
-                          for (final chapter in roadmap.chapters)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20, bottom: 12),
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              runSpacing: 4,
+                              children: [
+                                Text('Các chặng học',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                        )),
+                                if (stations.isNotEmpty)
+                                  OutlinedButton.icon(
+                                    onPressed: () => _showStampBook(stations),
+                                    icon: const Icon(
+                                        Icons.workspace_premium_outlined),
+                                    label: Text(
+                                        'Sổ dấu · $stampCount/${stations.length}'),
+                                  ),
+                                if (nextLevel != null)
+                                  FilledButton(
+                                    onPressed: () => _offerNextLevel(nextLevel),
+                                    child: Text('Sang $nextLevel'),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          for (final (index, chapter)
+                              in roadmap.chapters.indexed)
                             ChapterSection(
+                                key: ValueKey(chapter.id),
                                 chapter: chapter,
+                                station: chapter.stampIcon == null
+                                    ? null
+                                    : index + 1,
+                                initiallyExpanded: chapter == current,
+                                stampClaimed: _claimed.contains(chapter.id),
+                                onClaimStamp: _claiming ||
+                                        FirebaseAuth.instance.currentUser ==
+                                            null
+                                    ? null
+                                    : () => _claimStamp(chapter),
                                 onOpenUnit: _openUnit,
                                 onReturn: _refresh),
                         ],
