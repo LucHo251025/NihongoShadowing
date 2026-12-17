@@ -32,10 +32,26 @@ abstract interface class MistakeMarkApi {
   Future<List<String>> setMistakeMark(String exerciseId, bool marked);
 }
 
-class HttpCurriculumApi implements CurriculumApi, FlashcardMarkApi, MistakeMarkApi {
+abstract interface class StudyTimeApi {
+  Future<void> recordStudyTime(String eventId, int seconds);
+}
+
+class HttpCurriculumApi implements CurriculumApi, FlashcardMarkApi, MistakeMarkApi, StudyTimeApi {
   final String uid;
   final String unitId;
   HttpCurriculumApi({required this.uid, this.unitId = 'n5-u001'});
+
+  @override
+  Future<void> recordStudyTime(String eventId, int seconds) async {
+    final response = await http.post(
+      Uri.parse('${ApiConfig.baseUrl}/curriculum/study-time'),
+      headers: {'Content-Type': 'application/json', 'X-Firebase-UID': uid},
+      body: jsonEncode({'event_id': eventId, 'seconds': seconds}),
+    );
+    if (response.statusCode != 200) {
+      throw CurriculumApiException(response.statusCode, 'Không lưu được thời gian học.');
+    }
+  }
 
   Future<dynamic> _request(String path,
       {bool post = false, Map<String, dynamic>? body}) async {

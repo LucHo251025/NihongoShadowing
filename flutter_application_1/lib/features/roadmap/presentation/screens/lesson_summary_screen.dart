@@ -12,6 +12,7 @@ class LessonSummaryScreen extends StatefulWidget {
   final int shadowingErrors;
   final int lessonId;
   final double shadowingScore;
+  final bool showShadowing;
 
   const LessonSummaryScreen({
     super.key,
@@ -19,6 +20,7 @@ class LessonSummaryScreen extends StatefulWidget {
     required this.shadowingErrors,
     required this.lessonId,
     this.shadowingScore = 0,
+    this.showShadowing = true,
   });
 
   @override
@@ -319,7 +321,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Expanded(
+                        if (widget.showShadowing) Expanded(
                           child: _buildStatCard(
                             icon: Icons.record_voice_over_rounded,
                             label: 'Shadowing',
@@ -328,7 +330,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                             color: AppColors.toriiRed,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        if (widget.showShadowing) const SizedBox(width: 12),
                         Expanded(
                           child: _buildStatCard(
                             icon: Icons.bolt_rounded,

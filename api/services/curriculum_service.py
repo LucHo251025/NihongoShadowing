@@ -99,6 +99,14 @@ def test_context(db, uid, unit_id, stage, state):
     bank = exercises(db, unit_id, stage)
     unit = unit_or_404(db, unit_id)
     result = state.get(stage, {})
+    # N5's integration bank historically mixed multiple-choice questions with
+    # star ordering. The saved completed state is retained; the challenge bank
+    # uses only the authored ordering questions.
+    star_bank = [q for q in bank if q.content.get('type') == 'star_order']
+    star_challenge = (stage == 'integration' and unit.content.get('level') == 'N5'
+                      and not unit.content.get('speaking_practice') and star_bank)
+    if star_challenge:
+        bank = star_bank
     # Only start new quizzes with a shorter bank. Keep saved rounds and their
     # retries intact, even if the published set changes while a learner studies.
     if limited_quiz(unit, stage) and not result and len(bank) > QUIZ_LIMIT:
@@ -122,11 +130,16 @@ def test_context(db, uid, unit_id, stage, state):
         # A saved round and its earlier attempts define the learner's bank.
         # Publishing extra questions must not reduce mastery or expand a retry.
         snapshot_ids = {canonical(key) for key in result['question_ids']} | {canonical(attempt.exercise_id) for attempt in history}
+        if star_challenge and not snapshot_ids.intersection(bank_ids):
+            snapshot_ids = bank_ids
         bank = [question for question in bank if question.id in snapshot_ids]
         bank_ids = {question.id for question in bank}
     previous = {canonical(attempt.exercise_id): attempt for attempt in history if attempt.round < round_number}
     if "question_ids" in result:
         selected_ids = {canonical(key) for key in result['question_ids']} & bank_ids
+        if star_challenge and not selected_ids:
+            selected_ids = bank_ids - {key for key, attempt in previous.items()
+                                       if attempt.correct and not attempt.hint_used}
     else:
         # This also supports full-test retry rounds created by the earlier backend.
         selected_ids = bank_ids - {key for key, attempt in previous.items()
@@ -169,6 +182,9 @@ def test_result(db, uid, unit, stage, state):
     expected = set(unit.content["vocab_ids"] if stage == "vocab_test" else unit.content["grammar_ids"]
                    if stage == "grammar_test" else unit.content.get('integration_target_ids', unit.content["vocab_ids"] + unit.content["grammar_ids"]))
     if limited_quiz(unit, stage):
+        expected = {item for question in bank for item in question.content['target_item_ids']}
+    if (stage == 'integration' and unit.content.get('level') == 'N5'
+            and bank and all(q.content.get('type') == 'star_order' for q in bank)):
         expected = {item for question in bank for item in question.content['target_item_ids']}
     score = (sum(a.correct and not a.hint_used for a in current.values()) / len(questions)
              if questions else 1.0)

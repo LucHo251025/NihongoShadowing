@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
 import 'package:flutter_application_1/features/roadmap/presentation/screens/flashcard_screen.dart';
 import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
-import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_screen.dart';
+import 'package:flutter_application_1/features/roadmap/presentation/screens/lesson_summary_screen.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/quiz_cheer.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 
 const _kPrimary = Color(0xFFFF4D6D);
@@ -28,6 +29,8 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
   List<dynamic> _vocabularies = [];
   int _currentIndex = 0;
   int _score = 0;
+  final _answerStreak = AnswerStreak();
+  CheerKind? _cheer;
 
   bool _isAnswered = false;
   String? _selectedAnswer;
@@ -93,6 +96,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
     _currentOptions.shuffle();
     _isAnswered = false;
     _selectedAnswer = null;
+    _cheer = null;
   }
 
   void _checkAnswer(String selected) {
@@ -100,6 +104,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
     setState(() {
       _selectedAnswer = selected;
       _isAnswered = true;
+      _cheer = _answerStreak.add(selected == _vocabularies[_currentIndex]['meaning']);
       if (selected == _vocabularies[_currentIndex]['meaning']) {
         _score++;
       } else {
@@ -287,6 +292,8 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_cheer != null)
+                      QuizCheer(answered: _currentIndex + 1, total: _vocabularies.length, kind: _cheer!),
 
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
@@ -482,23 +489,25 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
               ? 0
               : (_score / _vocabularies.length) * 100;
           await ProgressService.saveTestResult(widget.lessonId, scorePercent);
+          await ProgressService.markLessonCompleted(widget.lessonId);
 
           if (!context.mounted) return;
           final int testErrors = _vocabularies.length - _score;
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (context) => ShadowingScreen(
-                topicId: widget.topicId,
+              builder: (context) => LessonSummaryScreen(
                 lessonId: widget.lessonId,
                 testErrors: testErrors,
+                shadowingErrors: 0,
+                showShadowing: false,
               ),
             ),
           );
         }
       },
       child: Text(
-        widget.isReview ? 'HOÀN THÀNH BÀI HỌC' : 'SANG Luyện Giọng 👋',
+        'HOÀN THÀNH BÀI HỌC',
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1)
       ),
     );
