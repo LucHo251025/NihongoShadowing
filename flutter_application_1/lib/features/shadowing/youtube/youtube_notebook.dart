@@ -35,7 +35,7 @@ class _SubtitleLookup extends StatefulWidget {
 
 class _SubtitleLookupState extends State<_SubtitleLookup> {
   final _user = FirebaseAuth.instance.currentUser;
-  late var _words = YoutubeNotebookApi.words(widget.sentence.kanji);
+  late var _words = YoutubeNotebookApi.words(widget.sentence.kanji, user: _user);
   Future<DictionarySearchResult>? _results;
   SubtitleWord? _selected;
   bool _saving = false;
@@ -45,9 +45,12 @@ class _SubtitleLookupState extends State<_SubtitleLookup> {
     setState(() {
       _selected = word;
       _message = null;
-      _results = DictionaryService.search(word.lookup!);
+      _results = _lookup(word.lookup!);
     });
   }
+
+  Future<DictionarySearchResult> _lookup(String word) async =>
+      DictionaryService.search(word, token: await _user?.getIdToken());
 
   Future<void> _save(DictionaryEntry entry, String meaning) async {
     final user = _user;
@@ -96,7 +99,8 @@ class _SubtitleLookupState extends State<_SubtitleLookup> {
                     return TextButton(
                       onPressed: () => setState(() {
                         _words =
-                            YoutubeNotebookApi.words(widget.sentence.kanji);
+                            YoutubeNotebookApi.words(widget.sentence.kanji,
+                                user: _user);
                       }),
                       child: const Text('Tách từ thất bại. Thử lại'),
                     );

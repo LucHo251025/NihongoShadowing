@@ -5,6 +5,8 @@ class ApiConfig {
   static const bool _usePhysicalDevice = false;
   static const String _physicalDeviceIp = '172.20.10.6';
   static const int _port = 8000;
+  static const String _configuredBaseUrl =
+      String.fromEnvironment('API_BASE_URL');
 
   static String mediaUrl(String value) {
     final raw = value.trim();
@@ -42,6 +44,11 @@ class ApiConfig {
   }
 
   static String get baseUrl {
+    final configuredUrl = _configuredBaseUrl.trim();
+    if (configuredUrl.isNotEmpty) {
+      return configuredUrl.replaceFirst(RegExp(r'/+$'), '');
+    }
+
     if (kIsWeb) return 'http://127.0.0.1:$_port';
 
     if (defaultTargetPlatform == TargetPlatform.android) {

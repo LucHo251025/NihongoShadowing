@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from api.database import get_db
+from api.render_api import app as render_app
 from api.models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
 from api.models.youtube_notebook import YoutubeNotebookEntry
 from api.routers import youtube_check_history, youtube_check_score, youtube_notebook, youtube_subtitles
@@ -142,6 +143,23 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         self.assertEqual(self.history(expired).status_code, 401)
         self.assertEqual(self.history(self.auth("person-B")).status_code, 200)
         self.cert_request.assert_called_once()
+
+    def test_render_api_requires_verified_team_account_and_excludes_admin(self):
+        self.enterContext(patch.dict(
+            render_app.dependency_overrides,
+            {get_db: self.client.app.dependency_overrides[get_db]},
+        ))
+        client = TestClient(render_app)
+        self.addCleanup(client.close)
+        allowed = self.auth(email="TEAM@example.com", email_verified=True)
+        unverified = self.auth(email="team@example.com", email_verified=False)
+        other = self.auth(email="other@example.com", email_verified=True)
+        with patch.dict(os.environ, YOUTUBE_TEAM_EMAILS="team@example.com"):
+            self.assertEqual(client.get("/youtube/notebook", headers=allowed).status_code, 200)
+            for headers in (unverified, other):
+                self.assertEqual(client.get("/youtube/notebook", headers=headers).status_code, 403)
+            self.assertEqual(client.post("/youtube/check/score").status_code, 401)
+            self.assertEqual(client.delete("/roleplay/scenarios/1", headers=allowed).status_code, 404)
 
     def test_history_is_account_scoped_and_preserves_null_scores_and_milliseconds(self):
         alice, bob = self.auth(), self.auth("person-B")

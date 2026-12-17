@@ -9,10 +9,13 @@ class DictionaryService {
 
 
   static Future<DictionarySearchResult> search(String keyword,
-      {int page = 1}) async {
+      {int page = 1, String? token}) async {
     final uri = Uri.parse(
         '$_baseUrl/dictionary/search?q=${Uri.encodeComponent(keyword)}&page=$page');
-    final response = await http.get(uri).timeout(const Duration(seconds: 12));
+    final response = await http.get(
+      uri,
+      headers: {if (token != null) 'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 12));
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
       return DictionarySearchResult.fromJson(data as Map<String, dynamic>);
