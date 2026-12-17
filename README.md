@@ -15,6 +15,7 @@ Unit N5 pilot: [data import, grading, progression and review API](api/CURRICULUM
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branch, commit, ownership, and pull request rules.
 - [Project map](docs/PROJECT_MAP.md) — current Flutter → API → database wiring and known gaps.
 - [Run guide](docs/RUN_GUIDE.md) — local API and Flutter startup instructions.
+- [Shared backend](docs/SHARED_BACKEND.md) — deployment and team setup.
 - [Assignment workbook](docs/PhanCong_NihongoShadowing.xlsx) — task IDs, owners, dependencies, and test checklist.
 
 ## Run Flutter Web
@@ -39,6 +40,14 @@ $env:DATABASE_BACKEND = "mysql"
 ```
 
 API docs: `http://127.0.0.1:8000/docs`. Flutter Web uses `127.0.0.1:8000`; Android Emulator uses `10.0.2.2:8000`.
+
+To use a deployed team API, pass its HTTPS URL when launching Flutter Web:
+
+```powershell
+flutter run -d chrome --dart-define=API_BASE_URL=https://YOUR-API-DOMAIN
+```
+
+See [Shared backend](docs/SHARED_BACKEND.md) for deployment and team setup.
 
 The N5 curriculum, grading and reviews work without a Gemini key. Gemini is
 only needed for the AI features that call it. Use MySQL to access the existing

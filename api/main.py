@@ -66,6 +66,11 @@ app.add_middleware(
     expose_headers=["Retry-After"],
 )
 
+
+@app.get("/health", tags=["Health"])
+def health_check():
+    return {"status": "ok"}
+
 # Register routers
 app.include_router(router_topic.router)
 app.include_router(router_result.router)
