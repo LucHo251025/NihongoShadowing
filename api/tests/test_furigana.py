@@ -4,6 +4,16 @@ from api.services.furigana import annotate_text, ruby_parts, should_show, with_f
 
 
 class FuriganaTests(unittest.TestCase):
+    def test_reading_quiz_does_not_reveal_its_answer_as_furigana(self):
+        sentence = '「予定」'
+        payload = {'questions': [
+            {'jlpt_item_type':'kanji_reading','sentence_ja':sentence,
+             'options':[{'id':'a','text':'よてい'}]},
+            {'jlpt_item_type':'sentential_grammar','sentence_ja':'予定を教えてください。'},
+        ]}
+        result = with_furigana(payload,'N4')['furigana']['texts']
+        self.assertEqual(result[sentence],[{'text':sentence}])
+        self.assertTrue(any(p.get('reading') for p in result['予定を教えてください。']))
     def test_n5_n4_show_all_readable_kanji_n3_only_shows_n3_vocabulary(self):
         text = '学生は情報を読みます。経済を勉強します。'
         for level in ['N5', 'N4']:

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/vocabulary_reading.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/quiz_cheer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/features/curriculum/presentation/curriculum_screen.dart';
 import 'package:flutter_application_1/features/curriculum/services/curriculum_api.dart';
@@ -26,6 +29,21 @@ class WordMarkApi extends FakeCurriculumApi implements FlashcardMarkApi {
       marks.remove(itemId);
     }
     return marks.toList();
+  }
+}
+
+class ThreeCardsApi extends WordMarkApi {
+  @override
+  Future<Map<String, dynamic>> unit() async {
+    final bundle = await super.unit();
+    (bundle['unit'] as Map)['vocab_ids'] = ['v1', 'v2', 'v3'];
+    (bundle['items'] as List).addAll(<Map<String, Object>>[
+      {'item_id': 'v2', 'translation_vi': 'nhà',
+        'source': {'word': '家', 'reading': 'いえ'}},
+      {'item_id': 'v3', 'translation_vi': 'sách',
+        'source': {'word': '本', 'reading': 'ほん'}},
+    ]);
+    return bundle;
   }
 }
 
@@ -245,6 +263,17 @@ class FakeCurriculumApi implements CurriculumApi {
   }
 }
 
+class MilestoneApi extends FakeCurriculumApi {
+  MilestoneApi(this.count) { action = 'vocab_test'; }
+  final int count;
+  @override
+  Future<Map<String, dynamic>> submit(Map<String, dynamic> body, {bool review = false}) async => {
+    'correct': false,
+    'accepted_answers': ['学生'],
+    'stage_result': {'answered': count, 'total': 15},
+  };
+}
+
 class JapaneseTitleApi extends FakeCurriculumApi {
   JapaneseTitleApi() { action = 'flashcards'; }
 
@@ -366,7 +395,116 @@ Future<void> press(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> flipCard(WidgetTester tester) async {
+  final card = find.byKey(const ValueKey('flashcard-face'));
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('Bottom left controls go back and next one card at a time', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = ThreeCardsApi();
+    expect((await api.unit())['items'], hasLength(4));
+    await tester.pumpWidget(MaterialApp(home: CurriculumScreen(api: api)));
+    await tester.pumpAndSettle();
+    final back = find.byKey(const ValueKey('flashcard-back'));
+    final next = find.byKey(const ValueKey('flashcard-next'));
+    Future<void> navigate(Finder control) async {
+      await tester.ensureVisible(control);
+      await tester.pumpAndSettle();
+      await tester.tap(control);
+      await tester.pumpAndSettle();
+    }
+    expect(tester.widget<OutlinedButton>(back).onPressed, isNull);
+    expect(find.text('Lật thẻ'), findsNothing);
+    expect(find.text('Lật lại'), findsNothing);
+    final face = find.byKey(const ValueKey('flashcard-face'));
+    expect(tester.getRect(back).left, closeTo(tester.getRect(face).left, 1));
+    expect(tester.getRect(back).top, greaterThan(tester.getRect(face).bottom));
+    expect(tester.getRect(back).top, closeTo(tester.getRect(next).top, 1));
+    expect(tester.getRect(back).right, lessThan(tester.getRect(next).left));
+    await flipCard(tester);
+    await navigate(next);
+    expect(find.text('Thẻ từ 2/3'), findsOneWidget);
+    expect(find.text('家'), findsOneWidget);
+    expect(find.text('いえ'), findsNothing);
+    await navigate(next);
+    expect(find.text('Thẻ từ 3/3'), findsOneWidget);
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    await flipCard(tester);
+    await navigate(back);
+    expect(find.text('Thẻ từ 2/3'), findsOneWidget);
+    expect(find.text('家'), findsOneWidget);
+    expect(find.text('いえ'), findsNothing);
+    await navigate(back);
+    expect(find.text('Thẻ từ 1/3'), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(back).onPressed, isNull);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('A tap flips both ways without revealing the reading on the front', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(home: CurriculumScreen(api: WordMarkApi())));
+    await press(tester, '学生');
+    expect(find.text('がくせい'), findsOneWidget);
+    expect(find.text('学生'), findsNothing);
+    await press(tester, 'がくせい');
+    expect(find.text('学生'), findsOneWidget);
+    expect(find.text('がくせい'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Reading only counts a recording that was actually made', (tester) async {
+    final attempts = <String>[];
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(
+      child: VocabularyReading(items: const [
+        {'item_id':'a','source':{'word':'学生','reading':'がくせい'}},
+        {'item_id':'b','source':{'word':'家','reading':'いえ'}},
+      ], onListen: (_) {}, quizNext: true, onFinish: () {},
+        onRecord: (item) async {
+          attempts.add(item['source']['word']);
+          return attempts.length > 1;
+        }),
+    ))));
+    await press(tester, 'Thu âm từ này');
+    expect(find.text('Từ tiếp theo'), findsNothing);
+    await press(tester, 'Thu âm từ này');
+    await press(tester, 'Từ tiếp theo');
+    await press(tester, 'Thu âm từ này');
+    await press(tester, 'Hoàn tất lượt luyện đọc');
+    expect(attempts, ['学生','学生','家']);
+    expect(find.text('Đã thu âm 2/2 từ.'), findsOneWidget);
+  });
+
+  testWidgets('Mochi speaks once at 5, 10 and 15 submissions, including mistakes', (tester) async {
+    const channel = MethodChannel('flutter_tts');
+    final spoken = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'isLanguageAvailable') return true;
+      if (call.method == 'speak') spoken.add(call.arguments.toString());
+      return 1;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    for (final count in [4, 5, 6, 10, 15]) {
+      await tester.pumpWidget(MaterialApp(home: CurriculumScreen(key: ValueKey(count), api: MilestoneApi(count))));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '先生');
+      await press(tester, 'Kiểm tra đáp án');
+      expect(find.byType(QuizCheer), count % 5 == 0 ? findsOneWidget : findsNothing);
+      expect(spoken.length, count ~/ 5);
+    }
+    expect(spoken.toSet().length, 3);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('Lesson header shows a short Japanese title', (tester) async {
     await tester.pumpWidget(MaterialApp(home: CurriculumScreen(api: JapaneseTitleApi())));
     await tester.pumpAndSettle();
@@ -388,7 +526,7 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
     }
-    await tapLabel('Lật thẻ');
+    await flipCard(tester);
     await tapLabel('Chưa nhớ');
     expect(api.marks, {'v1'});
     await tester.tap(find.byTooltip('Tải lại tiến độ'));
@@ -396,7 +534,7 @@ void main() {
     await tapLabel('Ôn từ đã đánh dấu (1)');
     expect(find.text('sinh viên'), findsOneWidget);
     expect(find.text('学生'), findsNothing);
-    await tapLabel('Lật thẻ');
+    await flipCard(tester);
     expect(find.text('学生'), findsOneWidget);
     await tapLabel('Đã nhớ');
     expect(api.marks, isEmpty);
@@ -487,7 +625,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: CurriculumScreen(api: api)));
     await tester.pumpAndSettle();
     expect(find.text('Phiên âm: zubon'), findsNothing);
-    await press(tester, 'Lật thẻ');
+    await flipCard(tester);
     expect(find.text('Nghĩa tiếng Việt: quần dài'), findsOneWidget);
     expect(find.text('Phiên âm: zubon'), findsOneWidget);
     expect(find.textContaining('Mặc quần dùng 履く'), findsOneWidget);
@@ -603,11 +741,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('学生'), findsOneWidget);
     expect(find.text('がくせい'), findsNothing);
-    await press(tester, 'Lật thẻ');
+    await flipCard(tester);
     expect(find.text('がくせい'), findsOneWidget);
     expect(find.text('Nghĩa tiếng Việt: sinh viên'), findsOneWidget);
     expect(find.text('Nghe'), findsOneWidget);
-    await press(tester, 'Tôi đọc được kana · Sang kiểm tra');
+    await press(tester, 'Tôi đọc được kana · Luyện đọc');
+    expect(find.text('Thu âm từ này'), findsOneWidget);
+    expect(api.action, 'vocab_test');
+    expect(api.submissions, isEmpty);
+    await press(tester, 'Chưa dùng được micro · Luyện từ này sau');
+    await press(tester, 'Bắt đầu trắc nghiệm · tối đa 15 câu');
     for (final stage in ['vocab_test', 'grammar_test', 'integration']) {
       expect(find.text('Nhập câu trả lời cho $stage.'), findsOneWidget);
       expect(find.textContaining('Đáp án:'), findsNothing);

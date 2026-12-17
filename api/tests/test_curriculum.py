@@ -69,6 +69,36 @@ class CurriculumTests(unittest.TestCase):
             'request_id': 'dialogue-review', 'exercise_id': matched['question']['exercise_id'], 'answer': 'b'})
         self.assertTrue(review['correct'])
 
+    def test_short_quiz_passes_at_twelve_and_preserves_an_existing_long_round(self):
+        from api.scripts.import_curriculum_dataset import import_dataset
+        from api.services.curriculum_service import STAGES, test_context
+        unit_id = 'n5-25-u002'
+        with self.sessions() as db:
+            import_dataset(db)
+            db.add(CurriculumProgress(uid='learner-a', unit_id='n5-u001',
+                state={stage: {'completed': True} for stage in STAGES}))
+            db.commit()
+            full = active_exercises(db, unit_id, 'vocab_test')
+            self.assertGreater(len(full), 15)
+            old = {'vocab_test': {'round': 1, 'question_ids': [q.id for q in full]}}
+            resumed = test_context(db, 'existing', unit_id, 'vocab_test', old)[1]
+            self.assertEqual([q.id for q in resumed], [q.id for q in full])
+        self.prefix = '/curriculum/units/' + unit_id
+        self.start()
+        path = '/stages/vocab_test/questions'
+        offered = self.get(path)['questions']
+        self.assertEqual(len(offered), 15)
+        private = {q['exercise_id']: q for q in self.private_questions('vocab_test')}
+        for index, q in enumerate(offered):
+            response = self.post('/answers', self.answer_body(private[q['exercise_id']], wrong=index < 3))
+            if index == 4:
+                resumed = self.get(path)['questions']
+                self.assertEqual([q['exercise_id'] for q in resumed], [q['exercise_id'] for q in offered])
+                self.assertEqual(sum(q['answered'] for q in resumed), 5)
+        self.assertEqual(response['stage_result']['mastery_accuracy'], .8)
+        self.assertEqual(response['next_action']['action'], 'grammar_lesson')
+        self.assertEqual(len(response['round_results']), 15)
+
     def test_unit2_repair_replaces_future_questions_and_keeps_graded_history(self):
         from api.scripts.import_curriculum_dataset import import_dataset
         from api.scripts.repair_n5_unit2 import repair,RELEASE
@@ -80,6 +110,13 @@ class CurriculumTests(unittest.TestCase):
         self.prefix='/curriculum/units/n5-25-u002'
         self.start()
         old=self.private_questions('vocab_test')
+        self.assertGreater(len(old), 15)
+        offered=self.get('/stages/vocab_test/questions')['questions']
+        self.assertEqual(len(offered), 15)
+        selected={q['exercise_id'] for q in offered}
+        excluded=next(q for q in old if q['exercise_id'] not in selected)
+        self.post('/answers', self.answer_body(excluded), status=409)
+        old=[q for q in old if q['exercise_id'] in selected]
         first_body=self.answer_body(old[0])
         self.post('/answers',first_body)
         self.post('/answers',self.answer_body(old[1],wrong=True))
@@ -105,7 +142,8 @@ class CurriculumTests(unittest.TestCase):
         self.post('/answers',self.answer_body(first_new),status=409)
         # Replaying the old request remains safe after the content revision.
         self.post('/answers',first_body)
-        remaining=[q for q in self.private_questions('vocab_test') if q['exercise_id'] not in {aliases[old[0]['exercise_id']],aliases[old[1]['exercise_id']]}]
+        pending={q['exercise_id'] for q in response['questions'] if not q['answered']}
+        remaining=[q for q in self.private_questions('vocab_test') if q['exercise_id'] in pending]
         for i,q in enumerate(remaining):
             final=self.post('/answers',self.answer_body(q,wrong=i<5))
         self.assertTrue(final['round_complete'])
@@ -473,6 +511,106 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(result["next_action"]["action"], "grammar_lesson")
         self.assertEqual(result["stage_result"]["answered"], 1)
         self.assertEqual(result["stage_result"]["bank_total"], 6)
+
+    def make_review_due(self, question):
+        with self.sessions() as db:
+            rows = db.query(CurriculumReview).filter_by(uid='learner-a').filter(
+                CurriculumReview.item_id.in_(question['target_item_ids'])).all()
+            for row in rows:
+                row.due_at = now() - timedelta(seconds=1)
+            db.commit()
+
+    def test_correct_due_review_is_not_repeated_in_failed_test_retry(self):
+        self.start()
+        questions = self.private_questions('vocab_test')
+        for index, question in enumerate(questions):
+            self.post('/answers', self.answer_body(question, wrong=index < 3))
+        self.make_review_due(questions[0])
+        response = self.post('/reviews/answers', self.answer_body(questions[0]))
+        self.assertTrue(response['correct'])
+        self.post('/stages/vocab_test/retry')
+        pending = self.get('/stages/vocab_test/questions')
+        self.assertEqual({q['exercise_id'] for q in pending['questions']},
+                         {q['exercise_id'] for q in questions[1:3]})
+        self.assertEqual(pending['retained_correct'], 4)
+        result = self.pass_stage('vocab_test')
+        self.assertEqual(result['stage_result']['first_attempt_accuracy'], .5)
+        self.assertEqual(result['next_action']['action'], 'grammar_lesson')
+
+    def test_review_repairs_an_already_saved_retry_without_an_empty_test(self):
+        self.start()
+        questions = self.private_questions('vocab_test')
+        for index, question in enumerate(questions):
+            self.post('/answers', self.answer_body(question, wrong=index < 2))
+        self.post('/stages/vocab_test/retry')
+        for question in questions[:2]:
+            self.make_review_due(question)
+            self.post('/reviews/answers', self.answer_body(question))
+        progress = self.get('/progress')
+        self.assertEqual(progress['next_action']['action'], 'grammar_lesson')
+        self.assertTrue(progress['state']['vocab_test']['completed'])
+        self.assertEqual(progress['state']['vocab_test']['retained_correct'], 6)
+        with self.sessions() as db:
+            self.assertEqual(db.query(CurriculumAttempt).filter_by(
+                stage='vocab_test', round=2).count(), 0)
+
+    def test_hint_or_wrong_review_does_not_clear_failed_questions(self):
+        self.start()
+        questions = self.private_questions('vocab_test')
+        for index, question in enumerate(questions):
+            self.post('/answers', self.answer_body(question, wrong=index < 3))
+        for index, question in enumerate(questions[:2]):
+            self.make_review_due(question)
+            self.post('/reviews/answers', self.answer_body(
+                question, wrong=index == 0, hinted=index == 1))
+        self.post('/stages/vocab_test/retry')
+        pending = self.get('/stages/vocab_test/questions')
+        self.assertEqual({q['exercise_id'] for q in pending['questions']},
+                         {q['exercise_id'] for q in questions[:3]})
+
+    def test_review_of_replacement_repairs_old_question_before_test_finishes(self):
+        self.start()
+        questions = self.private_questions('vocab_test')
+        for question in questions[:3]:
+            self.post('/answers', self.answer_body(question, wrong=True))
+        replacement = {**questions[0], 'exercise_id': 'replacement:review-repair'}
+        with self.sessions() as db:
+            unit = db.get(CurriculumUnit, 'n5-u001')
+            unit.content = {**unit.content,
+                'active_exercise_ids': [replacement['exercise_id']] + [
+                    q['exercise_id'] for q in questions[1:]] + [
+                    q.id for q in active_exercises(db, unit.id, 'grammar_test')],
+                'exercise_replacements': {questions[0]['exercise_id']: replacement['exercise_id']}}
+            db.add(CurriculumExercise(id=replacement['exercise_id'], unit_id=unit.id,
+                stage='vocab_test', content=replacement))
+            db.commit()
+        self.make_review_due(replacement)
+        self.post('/reviews/answers', self.answer_body(replacement))
+        for question in questions[3:]:
+            result = self.post('/answers', self.answer_body(question))
+        self.assertEqual(result['stage_result']['first_attempt_accuracy'], .5)
+        self.post('/stages/vocab_test/retry')
+        pending = self.get('/stages/vocab_test/questions')
+        self.assertEqual({q['exercise_id'] for q in pending['questions']},
+                         {q['exercise_id'] for q in questions[1:3]})
+
+    def test_older_review_cannot_override_a_later_wrong_test_answer(self):
+        self.start()
+        questions = self.private_questions('vocab_test')
+        for index, question in enumerate(questions):
+            self.post('/answers', self.answer_body(question, wrong=index < 3))
+        self.make_review_due(questions[0])
+        self.post('/reviews/answers', self.answer_body(questions[0]))
+        # Simulate an older review followed by a genuinely wrong test attempt.
+        with self.sessions() as db:
+            attempt = db.query(CurriculumAttempt).filter_by(
+                stage='vocab_test', exercise_id=questions[0]['exercise_id']).one()
+            attempt.id = 1000
+            db.commit()
+        self.post('/stages/vocab_test/retry')
+        pending = self.get('/stages/vocab_test/questions')
+        self.assertEqual({q['exercise_id'] for q in pending['questions']},
+                         {q['exercise_id'] for q in questions[:3]})
 
     def test_earlier_full_retry_round_preserves_already_known_words(self):
         self.start()

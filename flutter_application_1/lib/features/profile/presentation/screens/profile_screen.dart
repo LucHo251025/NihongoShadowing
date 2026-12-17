@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_application_1/features/curriculum/presentation/achievement_collection.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:file_picker/file_picker.dart';
@@ -83,6 +84,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _ExperienceCard(stats: data.stats),
                         const SizedBox(height: 14),
                         _StatsGrid(stats: data.stats),
+                        AchievementCollection(
+                          key: ValueKey(_profileFuture),
+                          uid: user?.uid,
+                          learnerName: user?.displayName,
+                        ),
                         const SizedBox(height: 18),
                         _ActivityHistoryCard(stats: data.stats),
                         const SizedBox(height: 18),

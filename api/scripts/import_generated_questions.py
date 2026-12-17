@@ -62,24 +62,42 @@ def apply_review(db, run_id, review_path):
     return {'reviewed': len(report['findings']), 'updated': len(prepared), 'published': 0}
 
 
-def import_result(db, result, expected_manifest=MANIFEST):
-    expected = json.loads(Path(expected_manifest).read_text(encoding='utf-8'))
+def load_manifest(path):
+    path = Path(path)
+    if path.suffix.lower() == '.zip':
+        with ZipFile(path) as archive:
+            return json.loads(archive.read('data/manifest.json'))
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def import_result(db, result, expected_manifest=MANIFEST, *, dry_run=False):
+    expected = load_manifest(expected_manifest)
+    release_levels = expected.get('levels')
+    levels = {'N5'} if release_levels is None else set(release_levels)
+    if not levels or not levels <= {'N5', 'N4', 'N3', 'N2'}:
+        raise ValueError('Unknown levels in training manifest')
     with ZipFile(result) as archive:
         def read(name, limit=10_000_000):
             if archive.getinfo(name).file_size > limit:
                 raise ValueError('Training artifact exceeds size limit')
             return archive.read(name)
-        folder = 'exports/n5-generated-run/'
+        folder = 'exports/n5-generated-run/' if release_levels is None else 'generation/'
+        adapter = 'models/n5-question-generator/' if release_levels is None else 'adapter/'
         run = json.loads(read(folder + 'generation_run.json'))
         payload = read(folder + 'questions.jsonl')
-        training = json.loads(read('models/n5-question-generator/training_report.json'))
-        weights = read('models/n5-question-generator/adapter_model.safetensors', limit=300_000_000)
+        training = json.loads(read(adapter + 'training_report.json'))
+        weights = read(adapter + 'adapter_model.safetensors', limit=300_000_000)
     fingerprint = expected['dataset_fingerprint']
     if (run.get('task') != 'generate_question' or run.get('dataset_fingerprint') != fingerprint
             or training.get('dataset_fingerprint') != fingerprint or run.get('training_report') != training):
         raise ValueError('Result does not match the question-generation dataset')
     if not training.get('training_completed') or training.get('smoke_test_only') or training.get('optimizer_steps', 0) <= 5:
         raise ValueError('Completed non-smoke training evidence required')
+    if release_levels is not None and (
+        run.get('levels') != release_levels or run.get('generation_completed') is not True
+        or run.get('automatic_publication') is not False
+    ):
+        raise ValueError('A completed draft-only generation release for these levels is required')
     if hashlib.sha256(weights).hexdigest() != run.get('adapter_sha256') or hashlib.sha256(payload).hexdigest() != run.get('questions_sha256'):
         raise ValueError('Training artifact hash mismatch')
     rows = [json.loads(line) for line in payload.decode('utf-8').splitlines() if line]
@@ -95,8 +113,14 @@ def import_result(db, result, expected_manifest=MANIFEST):
     for row in rows:
         unit_id, question = row['unit_id'], row['question']
         unit = db.get(CurriculumUnit, unit_id)
-        if not unit or unit.content['level'] != 'N5' or unit.content['status'].startswith('archived_'):
+        if not unit or unit.content['level'] not in levels or unit.content['status'].startswith('archived_'):
             raise ValueError('Unknown or archived target unit')
+        if release_levels is not None and row.get('level') != unit.content['level']:
+            raise ValueError('Question level does not match its unit')
+        if release_levels is not None and (
+            not row['target_item_ids'] or len(set(row['target_item_ids'])) != len(row['target_item_ids'])
+        ):
+            raise ValueError('Expected unique, nonempty learning targets')
         for key in row['target_item_ids']:
             item = db.get(CurriculumItem, key)
             if not item or item.unit_id != unit_id:
@@ -134,6 +158,9 @@ def import_result(db, result, expected_manifest=MANIFEST):
         prepared.append(CurriculumExercise(id=key, unit_id=unit_id, stage='generated_draft', content=content))
     if len({row.id for row in prepared}) != len(prepared):
         raise ValueError('Duplicate generated questions')
+    if dry_run:
+        return {'run_id': run_id, 'would_insert': len(prepared), 'inserted': 0,
+                'status': 'pending_language_review'}
     db.add(CurriculumGenerationRun(id=run_id, content=run))
     db.add_all(prepared)
     db.commit()
@@ -144,10 +171,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--result', type=Path, required=True)
     parser.add_argument('--review', type=Path)
+    parser.add_argument('--manifest', type=Path, default=MANIFEST)
+    parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    Base.metadata.create_all(engine)
+    if args.dry_run and args.review:
+        parser.error('--review cannot be used with --dry-run')
+    if not args.dry_run:
+        Base.metadata.create_all(engine)
     with Session(engine) as db:
-        result = import_result(db, args.result)
+        result = import_result(db, args.result, args.manifest, dry_run=args.dry_run)
         if args.review:
             result['language_review'] = apply_review(db, result['run_id'], args.review)
         print(json.dumps(result, ensure_ascii=False))

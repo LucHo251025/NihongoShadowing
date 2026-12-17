@@ -11,6 +11,7 @@ from .vocabulary_localization import localized_feedback
 
 STAGES = ("flashcards", "vocab_test", "grammar_lesson", "grammar_test", "integration")
 TESTS = {"vocab_test", "grammar_test", "integration"}
+QUIZ_LIMIT = 15
 
 
 def stages_for(unit):
@@ -89,14 +90,30 @@ def canonical_exercise_id(key, replacements):
     return key
 
 
+def limited_quiz(unit, stage):
+    return stage in ('vocab_test', 'grammar_test') and unit.content.get('lesson_kind') != 'kana_foundation'
+
+
 def test_context(db, uid, unit_id, stage, state):
     """Carry verified answers forward; a retry contains only unresolved questions."""
     bank = exercises(db, unit_id, stage)
+    unit = unit_or_404(db, unit_id)
+    result = state.get(stage, {})
+    # Only start new quizzes with a shorter bank. Keep saved rounds and their
+    # retries intact, even if the published set changes while a learner studies.
+    if limited_quiz(unit, stage) and not result and len(bank) > QUIZ_LIMIT:
+        # Keep lesson priority while preferring distinct words/patterns.
+        seen, unique, extra = set(), [], []
+        for question in bank:
+            targets = set(question.content['target_item_ids'])
+            (unique if targets - seen else extra).append(question)
+            seen.update(targets)
+        chosen = {q.id for q in (unique + extra)[:QUIZ_LIMIT]}
+        bank = [q for q in bank if q.id in chosen]
     bank_ids = {question.id for question in bank}
-    replacements = unit_or_404(db,unit_id).content.get('exercise_replacements',{})
+    replacements = unit.content.get('exercise_replacements',{})
     canonical = lambda key: canonical_exercise_id(key,replacements)
     history_ids = bank_ids | {key for key in replacements if canonical(key) in bank_ids}
-    result = state.get(stage, {})
     round_number = result.get("round", 1)
     history = db.query(CurriculumAttempt).filter_by(uid=uid, unit_id=unit_id, stage=stage).filter(
         CurriculumAttempt.round <= round_number, CurriculumAttempt.exercise_id.in_(history_ids)
@@ -118,6 +135,23 @@ def test_context(db, uid, unit_id, stage, state):
     current = {canonical(attempt.exercise_id): attempt for attempt in history
                if attempt.round == round_number and canonical(attempt.exercise_id) in selected_ids}
     latest = {**previous, **current}
+    # A due review can repair a failed test answer, including an exercise that
+    # has since been replaced. Review round numbers are unrelated to test rounds.
+    # Do not count unseen questions, earlier reviews, hints, or another stage.
+    reviews = db.query(CurriculumAttempt).filter_by(uid=uid, unit_id=unit_id, stage='review').filter(
+        CurriculumAttempt.exercise_id.in_(history_ids)
+    ).order_by(CurriculumAttempt.id).all()
+    reviewed = {canonical(attempt.exercise_id): attempt for attempt in reviews}
+    for key, attempt in list(latest.items()):
+        review = reviewed.get(key)
+        if (review and review.id > attempt.id and review.correct and not review.hint_used
+                and (not attempt.correct or attempt.hint_used)):
+            latest[key] = review
+            if key in current:
+                current[key] = review
+            elif round_number > 1:
+                selected_ids.discard(key)
+    selected = [question for question in bank if question.id in selected_ids]
     first_round = min((attempt.round for attempt in history), default=round_number)
     initial = {canonical(attempt.exercise_id): attempt for attempt in history if attempt.round == first_round}
     initial_score = sum(a.correct and not a.hint_used for a in initial.values()) / len(bank)
@@ -134,6 +168,8 @@ def test_result(db, uid, unit, stage, state):
                    for item in question.content["target_item_ids"]}
     expected = set(unit.content["vocab_ids"] if stage == "vocab_test" else unit.content["grammar_ids"]
                    if stage == "grammar_test" else unit.content.get('integration_target_ids', unit.content["vocab_ids"] + unit.content["grammar_ids"]))
+    if limited_quiz(unit, stage):
+        expected = {item for question in bank for item in question.content['target_item_ids']}
     score = (sum(a.correct and not a.hint_used for a in current.values()) / len(questions)
              if questions else 1.0)
     mastery = sum(a.correct and not a.hint_used for a in latest.values()) / len(bank)
@@ -194,12 +230,16 @@ def vocabulary_submission_response(db, uid, unit_id, result, *, deferred):
 
 
 def refresh_legacy_retries(db, uid, unit, row):
+    """Reconcile unfinished tests with legacy rounds and later review repairs."""
     state = deepcopy(row.state)
     changed = False
     for stage in TESTS:
         saved = state.get(stage, {})
-        if saved.get("round", 1) > 1 and not saved.get("completed") and "question_ids" not in saved:
-            state[stage] = test_result(db, uid, unit, stage, state)
+        if saved and not saved.get("completed"):
+            refreshed = test_result(db, uid, unit, stage, state)
+            if refreshed == saved:
+                continue
+            state[stage] = refreshed
             if state[stage]["completed"]:
                 for item_id in state[stage]["tested_item_ids"]:
                     if not db.query(CurriculumReview).filter_by(uid=uid, item_id=item_id).first():
@@ -315,6 +355,7 @@ def submit(db, uid, unit_id, body, review=False):
         raise HTTPException(409, "Exercise content was updated; reload the lesson")
     correct, feedback = grade(exercise, body.answer)
     row = progress(db, uid, unit_id)
+    refresh_legacy_retries(db, uid, unit, row)
     state = deepcopy(row.state)
     stage = "review" if review else exercise.stage
     if review:
@@ -347,6 +388,9 @@ def submit(db, uid, unit_id, body, review=False):
     db.flush()
     if review:
         schedule(db, uid, unit_id, [entry.item_id for entry in pending], eligible)
+        row.state = state
+        refresh_legacy_retries(db, uid, unit, row)
+        state = deepcopy(row.state)
     else:
         state[stage] = test_result(db, uid, unit, stage, state)
         passed = state[stage]["completed"]
@@ -362,6 +406,9 @@ def submit(db, uid, unit_id, body, review=False):
                     schedule(db, uid, unit_id, [item_id], True)
     row.state = state
     db.flush()
+    if unit_id == 'n5-25-u025' and all(state.get(s, {}).get('completed') for s in stages_for(unit)):
+        from .curriculum_achievements import award_n5
+        award_n5(db,uid)
     result = {"correct": correct, "counts_for_score": eligible, "grading_source": "backend_rules",
         **feedback,
         "explanation_vi": exercise.content.get("explanation_vi", "Đối chiếu cách đọc trên thẻ từ."),

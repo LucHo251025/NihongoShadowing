@@ -60,18 +60,21 @@ class ExerciseInput extends StatelessWidget {
       final selected = orderOf(controller.text);
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final (index, blank) in blanks.indexed) ...[
-          Text('Chỗ trống ${index + 1}', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700)),
+          Text('Chỗ trống ${index + 1}',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           for (final option in blank['options'] as List)
             _choice(context, option,
-              selection: index < selected.length ? selected[index] : '',
-              onSelect: (id) {
-                final answers = List.generate(blanks.length,
-                    (i) => i < selected.length ? selected[i] : '');
-                answers[index] = id;
-                onChanged(jsonEncode(answers));
-              }),
+                selection: index < selected.length ? selected[index] : '',
+                onSelect: (id) {
+              final answers = List.generate(
+                  blanks.length, (i) => i < selected.length ? selected[i] : '');
+              answers[index] = id;
+              onChanged(jsonEncode(answers));
+            }),
         ],
       ]);
     }
@@ -91,7 +94,8 @@ class ExerciseInput extends StatelessWidget {
         labelText: 'Câu trả lời của bạn',
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
       textInputAction: TextInputAction.done,
@@ -118,7 +122,9 @@ class ExerciseInput extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: enabled ? () => (onSelect ?? onChanged)(option['id'] as String) : null,
+            onTap: enabled
+                ? () => (onSelect ?? onChanged)(option['id'] as String)
+                : null,
             child: Container(
               constraints: const BoxConstraints(minHeight: 76),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -130,19 +136,29 @@ class ExerciseInput extends StatelessWidget {
                   foregroundColor:
                       selected ? colors.onPrimary : colors.onSurfaceVariant,
                   child: Text((option['id'] as String).toUpperCase(),
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                    child: JapaneseText(option['text'] as String,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              height: 1.5,
-                              color: selected
-                                  ? colors.onPrimaryContainer
-                                  : colors.onSurface,
-                            ))),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: JapaneseText(
+                      option['text'] as String,
+                      softWrap: false,
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                height: 1.5,
+                                color: selected
+                                    ? colors.onPrimaryContainer
+                                    : colors.onSurface,
+                              ),
+                    ),
+                  ),
+                ),
                 if (selected)
                   Icon(Icons.check_circle_rounded, color: colors.primary),
               ]),

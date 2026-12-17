@@ -118,11 +118,14 @@ def annotate_text(text, course_level):
 def with_furigana(payload, course_level):
     """Annotate only the public payload passed here; never scan private answers."""
     annotations = {}
+    reading_questions = set()
     def visit(value):
         if isinstance(value, str) and KANJI.search(value):
             parts = annotate_text(value, course_level)
             annotations[value] = parts
         elif isinstance(value, dict):
+            if value.get('jlpt_item_type') == 'kanji_reading' and isinstance(value.get('sentence_ja'), str):
+                reading_questions.add(value['sentence_ja'])
             for key, item in value.items():
                 if key != 'furigana': visit(item)
             if value.get('kind') == 'vocab':
@@ -138,4 +141,8 @@ def with_furigana(payload, course_level):
         elif isinstance(value, (list, tuple)):
             for item in value: visit(item)
     visit(payload)
+    # Readings are useful while studying, but disclose the answer in a reading
+    # question. Exact plain annotations also prevent partial-word UI fallback.
+    for sentence in reading_questions:
+        annotations[sentence] = [{'text': sentence}]
     return {**payload, 'furigana': {'course_level': course_level, 'texts': annotations}}

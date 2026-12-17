@@ -30,6 +30,16 @@ class CurriculumGenerationRun(Base):
     content = Column(JSON, nullable=False)
 
 
+class CurriculumAchievement(Base):
+    __tablename__ = 'curriculum_achievements'
+    id = Column(String(64), primary_key=True)
+    uid = Column(String(128), nullable=False)
+    code = Column(String(64), nullable=False)
+    earned_at = Column(DateTime, nullable=False)
+    content = Column(JSON, nullable=False)
+    __table_args__ = (UniqueConstraint('uid', 'code'),)
+
+
 class CurriculumProgress(Base):
     __tablename__ = "curriculum_progress"
     id = Column(Integer, primary_key=True)

@@ -13,6 +13,8 @@ from sqlalchemy.orm.exc import StaleDataError
 from ..database import get_db
 from ..models.curriculum import CurriculumUnit, CurriculumItem, CurriculumReview, CurriculumAttempt, CurriculumExercise, CurriculumProgress
 from ..services import curriculum_service as service
+from ..services.curriculum_achievements import award_n5, public_award
+from ..models.curriculum import CurriculumAchievement
 from ..services.vocabulary_localization import localized_feedback
 from ..services.furigana import with_furigana
 
@@ -108,6 +110,16 @@ def practice_answer(body: Submission, uid: str = Depends(learner), db: Session =
                             created_at=service.now(), result=result))
     db.commit()
     return with_furigana(result,'N5')
+
+
+@router.get('/achievements')
+def achievements(uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+    award_n5(db,uid)
+    rows = db.query(CurriculumAchievement).filter_by(uid=uid).order_by(
+        CurriculumAchievement.earned_at.desc()).all()
+    result = [public_award(row) for row in rows]
+    db.commit()
+    return result
 
 
 @router.get("/units")
@@ -246,6 +258,7 @@ def acknowledge(unit_id: str, stage: str, uid: str = Depends(learner), db: Sessi
 def questions(unit_id: str, stage: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     row = service.progress(db, uid, unit_id)
+    service.refresh_legacy_retries(db, uid, unit, row)
     service.require_stage(db, uid, unit, row.state, stage)
     if stage not in service.TESTS:
         raise HTTPException(422, "This is not a test stage")
@@ -281,7 +294,12 @@ def vocabulary_results(unit_id: str, uid: str = Depends(learner), db: Session = 
 def retry(unit_id: str, stage: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     row = service.progress(db, uid, unit_id)
+    was_failed = row.state.get(stage, {}).get('failed')
+    service.refresh_legacy_retries(db, uid, unit, row)
     next_action = service.decision(db, uid, unit, row.state)
+    if was_failed and row.state.get(stage, {}).get('completed'):
+        db.commit()
+        return {"next_action": next_action}
     if next_action.get("action") != "remediate" or next_action.get("stage") != stage:
         raise HTTPException(409, {"next_action": next_action})
     state = deepcopy(row.state)

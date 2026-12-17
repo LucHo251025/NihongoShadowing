@@ -100,6 +100,7 @@ class _SpeakingPracticeState extends State<SpeakingPractice> {
       ),
       const SizedBox(height: 8),
       Text('Gợi ý trả lời: ${card['cue_vi']}'),
+      const Text('Tự nói trước khi xem mẫu. Sau đó đổi thời gian, đồ vật hoặc người trong câu để luyện lại.'),
       TextButton.icon(
         onPressed: _starting || widget.audioPlaying ? null : _record,
         icon: Icon(listening ? Icons.stop_circle_outlined : Icons.mic_none),
@@ -109,8 +110,12 @@ class _SpeakingPracticeState extends State<SpeakingPractice> {
       if (_transcript.isNotEmpty) JapaneseText('Micro nghe được: $_transcript'),
       if (_showModel) ...[
         JapaneseText(card['question_ja'] as String),
+        if (card['question_vi'] case final String questionMeaning)
+          Text(questionMeaning),
         JapaneseText(card['model_ja'] as String,
             style: Theme.of(context).textTheme.titleLarge),
+        if (card['model_vi'] case final String modelMeaning)
+          Text(modelMeaning),
         TextButton(
           onPressed: busy || widget.audioPlaying
               ? null
@@ -132,7 +137,7 @@ class _SpeakingPracticeState extends State<SpeakingPractice> {
                     _transcript = '';
                     _error = null;
                   }),
-          child: const Text('Đổi đồ vật'),
+          child: const Text('Câu tiếp theo'),
         ),
       TextButton(
           onPressed: busy ? null : widget.onClose,

@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/exercise_input.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/japanese_text.dart';
+
+void main() {
+  testWidgets('Japanese quiz choices keep a short furigana word on one line',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(260, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 130,
+            child: FuriganaScope(
+              texts: const {
+                '玄': [
+                  {'text': '玄', 'reading': 'げん'},
+                ],
+                '関': [
+                  {'text': '関', 'reading': 'かん'},
+                ],
+              },
+              child: ExerciseInput(
+                question: {
+                  'type': 'multiple_choice_cloze',
+                  'options': [
+                    {'id': 'd', 'text': '玄関'},
+                  ],
+                },
+                controller: controller,
+                enabled: true,
+                onChanged: (_) {},
+                onSubmit: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    final firstKanji = tester.getRect(find.text('玄'));
+    final secondKanji = tester.getRect(find.text('関'));
+    expect(firstKanji.top, closeTo(secondKanji.top, 1));
+    expect(tester.takeException(), isNull);
+  });
+}

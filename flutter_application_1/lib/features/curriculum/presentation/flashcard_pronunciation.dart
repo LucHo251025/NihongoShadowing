@@ -11,15 +11,15 @@ import 'package:flutter_application_1/core/network/app_http_client.dart'
 import 'package:record/record.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
-Future<void> showFlashcardPronunciation(
+Future<bool> showFlashcardPronunciation(
   BuildContext context, {
   required String word,
   required String reading,
   String? meaning,
   String? example,
   String? exampleMeaning,
-}) {
-  return showDialog<void>(
+}) async {
+  return await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _PronunciationDialog(
@@ -28,7 +28,7 @@ Future<void> showFlashcardPronunciation(
         meaning: meaning,
         example: example,
         exampleMeaning: exampleMeaning),
-  );
+  ) ?? false;
 }
 
 class _PronunciationDialog extends StatefulWidget {
@@ -442,8 +442,8 @@ class _PronunciationDialogState extends State<_PronunciationDialog> {
         actions: [
           TextButton(
             onPressed:
-                _working || _recording ? null : () => Navigator.pop(context),
-            child: const Text('Đóng'),
+                _working || _recording ? null : () => Navigator.pop(context, _clip != null),
+            child: Text(_clip == null ? 'Đóng' : 'Xong'),
           ),
           FilledButton.icon(
             onPressed: _working || _loadingSample || _serverAssessment == null

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/achievement_collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 import 'package:flutter_application_1/features/curriculum/presentation/open_curriculum_unit.dart';
@@ -261,6 +262,10 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                             nextLesson: next?.title,
                             onContinue:
                                 next == null ? null : () => _openUnit(next.id),
+                          ),
+                          AchievementCollection(
+                            uid: FirebaseAuth.instance.currentUser?.uid,
+                            learnerName: FirebaseAuth.instance.currentUser?.displayName,
                           ),
                           Padding(
                             padding: const EdgeInsets.only(top: 20, bottom: 12),
