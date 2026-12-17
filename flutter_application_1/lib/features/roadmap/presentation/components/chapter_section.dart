@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../models/roadmap_model.dart';
 import '../screens/flashcard_screen.dart';
 import '../screens/vocabulary_test_screen.dart';
-import '../../../shadowing/presentation/screens/shadowing_screen.dart';
 import 'learning_map.dart';
 
 class ChapterSection extends StatelessWidget {
@@ -162,11 +161,7 @@ class ChapterSection extends StatelessWidget {
       return;
     }
 
-    var stage = lesson.testPassed
-        ? 2
-        : lesson.flashcardDone
-            ? 1
-            : 0;
+    var stage = lesson.flashcardDone ? 1 : 0;
     if (lesson.status == LessonStatus.completed) {
       final selected = await showDialog<int>(
         context: context,
@@ -174,7 +169,7 @@ class ChapterSection extends StatelessWidget {
           title: Text('Ôn lại · ${lesson.title}'),
           children: [
             for (final (index, label)
-                in ['Thẻ từ', 'Kiểm tra từ', 'Shadowing'].indexed)
+                in ['Thẻ từ', 'Kiểm tra từ'].indexed)
               SimpleDialogOption(
                   onPressed: () => Navigator.pop(context, index),
                   child: Text(label)),
@@ -185,8 +180,6 @@ class ChapterSection extends StatelessWidget {
       stage = selected;
     }
     final screen = switch (stage) {
-      2 => ShadowingScreen(
-          topicId: lesson.topicId, lessonId: lesson.lessonId, testErrors: 0),
       1 => VocabularyTestScreen(
           topicId: lesson.topicId, lessonId: lesson.lessonId, isReview: false),
       _ => FlashcardScreen(topicId: lesson.topicId, lessonId: lesson.lessonId),

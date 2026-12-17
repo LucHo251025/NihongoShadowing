@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -52,7 +53,80 @@ class CurriculumScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Theme(data: studyTheme(context), child: _StudyLesson(api: api));
+      Theme(data: studyTheme(context), child: _StudyTimer(api: api, child: _StudyLesson(api: api)));
+}
+
+class _StudyTimer extends StatefulWidget {
+  final CurriculumApi api;
+  final Widget child;
+  const _StudyTimer({required this.api, required this.child});
+  @override
+  State<_StudyTimer> createState() => _StudyTimerState();
+}
+
+class _StudyTimerState extends State<_StudyTimer> with WidgetsBindingObserver {
+  Timer? _timer;
+  DateTime _lastTick = DateTime.now();
+  DateTime _lastInteraction = DateTime.now();
+  bool _foreground = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _flush());
+  }
+
+  void _interact() {
+    final now = DateTime.now();
+    if (now.difference(_lastInteraction) >= const Duration(seconds: 60)) {
+      _flush();
+      _lastTick = now;
+    }
+    _lastInteraction = now;
+  }
+
+  void _flush() {
+    final now = DateTime.now();
+    final deadline = _lastInteraction.add(const Duration(seconds: 60));
+    final end = now.isBefore(deadline) ? now : deadline;
+    final seconds = _foreground ? end.difference(_lastTick).inSeconds.clamp(0, 30) : 0;
+    _lastTick = now;
+    if (seconds == 0 || widget.api is! StudyTimeApi) return;
+    final random = Random.secure();
+    final eventId = '${now.microsecondsSinceEpoch}-${List.generate(12, (_) => random.nextInt(16).toRadixString(16)).join()}';
+    (widget.api as StudyTimeApi).recordStudyTime(eventId, seconds).catchError((Object error) {
+      debugPrint('[Curriculum] Không lưu được thời gian học: $error');
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _flush();
+      _foreground = false;
+    } else {
+      _foreground = true;
+      _lastTick = DateTime.now();
+      _lastInteraction = _lastTick;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _flush();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _interact(),
+    onPointerMove: (_) => _interact(),
+    onPointerSignal: (_) => _interact(),
+    child: Focus(onKeyEvent: (node, event) { _interact(); return KeyEventResult.ignored; }, child: widget.child),
+  );
 }
 
 class _StudyLesson extends StatefulWidget {
@@ -88,6 +162,8 @@ class _StudyLessonState extends State<_StudyLesson> {
   int _cardIndex = 0;
   int _questionTotal = 0;
   int _retainedCorrect = 0;
+  final _answerStreak = AnswerStreak();
+  CheerKind? _cheer;
   DateTime _questionShownAt = DateTime.now();
 
   bool get _isKana => (_bundle['unit'] as Map?)?['lesson_kind'] == 'kana_foundation';
@@ -231,6 +307,9 @@ class _StudyLessonState extends State<_StudyLesson> {
             .cast<String>().toSet();
         _markedRound = null;
         _speakingCards = null;
+        if (_next['action'] != next['action'] || _next['round'] != next['round']) {
+          _answerStreak.reset();
+        }
         _next = next;
         _reviews = data[2] as List;
         _mistakes = data[3] as List;
@@ -238,6 +317,7 @@ class _StudyLessonState extends State<_StudyLesson> {
         _questionTotal = questionTotal;
         _retainedCorrect = retainedCorrect;
         _feedback = null;
+        _cheer = null;
         _pending = null;
         _loading = false;
         _readingWords = openReading;
@@ -484,6 +564,17 @@ class _StudyLessonState extends State<_StudyLesson> {
       }
       if (mounted) {
         setState(() {
+          _cheer = null;
+          if (feedback['correct'] is bool) {
+            _cheer = _answerStreak.add(feedback['correct'] as bool);
+          } else if (feedback['feedback_deferred'] == true && feedback['round_results'] is List) {
+            // These rounds intentionally reveal correctness only at the end.
+            for (final row in feedback['round_results'] as List) {
+              if (row is Map && row['correct'] is bool) {
+                _cheer = _answerStreak.add(row['correct'] as bool) ?? _cheer;
+              }
+            }
+          }
           _feedback = feedback;
           _pending = null;
         });
@@ -836,9 +927,8 @@ class _StudyLessonState extends State<_StudyLesson> {
       final notes = (_feedback!['vocabulary_notes'] as List? ?? []);
       final answered = score?['answered'] as int? ?? 0;
       return _panel([
-        if ((instantVocabulary || _next['action'] == 'grammar_test') &&
-            answered > 0 && answered % 5 == 0)
-          QuizCheer(answered: answered, total: score!['total'] as int),
+        if (_cheer != null)
+          QuizCheer(answered: answered, total: (score?['total'] as int?) ?? _questionTotal, kind: _cheer!),
         Icon(
             correct
                 ? Icons.check_circle_outline_rounded
@@ -1096,6 +1186,8 @@ class _StudyLessonState extends State<_StudyLesson> {
     final rows = result['round_results'] as List;
     final correct = rows.where((r) => r['correct'] == true).length;
     return _panel([
+      if (_cheer != null && result['feedback_deferred'] == true)
+        QuizCheer(answered: rows.length, total: (score['total'] as int?) ?? rows.length, kind: _cheer!),
       Text(_isKana ? 'Kết quả nhận diện chữ' : 'Kết quả trắc nghiệm từ vựng', style: Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height: 12),
       Text('Đúng $correct/${rows.length} câu · ${((score['round_accuracy'] as num? ?? 0) * 100).round()}%'),
@@ -1167,8 +1259,6 @@ class _StudyLessonState extends State<_StudyLesson> {
       const SizedBox(height: 8),
       Text(_isKana ? 'Các hàng chữ đã được lên lịch ôn. Bạn có thể bắt đầu Unit 01.' : 'Từ và ngữ pháp đã được lên lịch ôn.'),
       const SizedBox(height: 8),
-      if (!_isKana) const Text(
-          'Shadowing sẽ được bổ sung sau và không ảnh hưởng đến kết quả bài học.'),
       _button('Quay về lộ trình học', () => Navigator.of(context).pop()),
     ]);
   }
@@ -1235,14 +1325,6 @@ class _StudyLessonState extends State<_StudyLesson> {
             ],
           ),
         ),
-      if (!_isKana) ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-        leading:
-            Icon(Icons.lock_outline_rounded, color: colors.onSurfaceVariant),
-        title: const Text('Shadowing'),
-        subtitle: const Text('Sắp ra mắt'),
-        textColor: colors.onSurfaceVariant,
-      ),
     ]);
   }
 

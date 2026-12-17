@@ -27,6 +27,22 @@ from api.services.curriculum_service import exercises as active_exercises
 
 
 class CurriculumTests(unittest.TestCase):
+    def test_n5_star_challenge_excludes_multiple_choice_and_resumes_old_round(self):
+        from api.scripts.import_curriculum_dataset import import_dataset
+        from api.services.curriculum_service import test_context
+        with self.sessions() as db:
+            import_dataset(db)
+            unit_id = 'n5-25-u003'
+            all_questions = active_exercises(db, unit_id, 'integration')
+            stars = [q for q in all_questions if q.content['type'] == 'star_order']
+            multiple = [q for q in all_questions if q.content['type'] == 'multiple_choice_cloze']
+            self.assertTrue(stars)
+            self.assertTrue(multiple)
+            for state in ({}, {'integration': {'round': 1, 'question_ids': [multiple[0].id]}}):
+                bank, selected, *_ = test_context(db, 'learner-a', unit_id, 'integration', state)
+                self.assertEqual({q.id for q in bank}, {q.id for q in stars})
+                self.assertEqual({q.id for q in selected}, {q.id for q in stars})
+
     def test_kaiwa_unit2_marks_dialogue_and_spaced_review(self):
         from api.scripts.import_curriculum_dataset import import_dataset
         from api.scripts.install_n5_unit2_practice import install, POSSESSION, PRONOUN

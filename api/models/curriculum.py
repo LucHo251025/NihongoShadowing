@@ -79,3 +79,13 @@ class CurriculumReview(Base):
     repetitions = Column(Integer, nullable=False, default=0)
     weak = Column(Boolean, nullable=False, default=True)
     __table_args__ = (UniqueConstraint("uid", "item_id"),)
+
+
+class CurriculumStudyTime(Base):
+    __tablename__ = 'curriculum_study_time'
+    id = Column(Integer, primary_key=True)
+    uid = Column(String(128), nullable=False, index=True)
+    event_id = Column(String(64), nullable=False)
+    seconds = Column(Integer, nullable=False)
+    created_at = Column(DateTime, nullable=False)
+    __table_args__ = (UniqueConstraint('uid', 'event_id'),)

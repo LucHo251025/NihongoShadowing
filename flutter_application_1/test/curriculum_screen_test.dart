@@ -484,26 +484,34 @@ void main() {
     expect(find.text('Đã thu âm 2/2 từ.'), findsOneWidget);
   });
 
-  testWidgets('Mochi speaks once at 5, 10 and 15 submissions, including mistakes', (tester) async {
-    const channel = MethodChannel('flutter_tts');
-    final spoken = <String>[];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'isLanguageAvailable') return true;
-      if (call.method == 'speak') spoken.add(call.arguments.toString());
-      return 1;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    for (final count in [4, 5, 6, 10, 15]) {
-      await tester.pumpWidget(MaterialApp(home: CurriculumScreen(key: ValueKey(count), api: MilestoneApi(count))));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '先生');
-      await press(tester, 'Kiểm tra đáp án');
-      expect(find.byType(QuizCheer), count % 5 == 0 ? findsOneWidget : findsNothing);
-      expect(spoken.length, count ~/ 5);
+  test('Mochi streak resets on a different result and cheers every five', () {
+    final streak = AnswerStreak();
+    for (var i = 0; i < 4; i++) {
+      expect(streak.add(true), isNull);
     }
-    expect(spoken.toSet().length, 3);
-    expect(tester.takeException(), isNull);
+    expect(streak.add(true), CheerKind.correct);
+    expect(streak.add(false), isNull);
+    for (var i = 0; i < 3; i++) {
+      expect(streak.add(false), isNull);
+    }
+    expect(streak.add(false), CheerKind.incorrect);
+    streak.reset();
+    expect(streak.add(false), isNull);
+  });
+
+  testWidgets('Mochi uses different encouragement for correct and incorrect streaks', (tester) async {
+    const channel = MethodChannel('flutter_tts');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async => 1);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: QuizCheer(
+      answered: 5, total: 15, kind: CheerKind.correct))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Đúng liên tiếp'), findsOneWidget);
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: QuizCheer(
+      key: ValueKey('wrong'), answered: 5, total: 15, kind: CheerKind.incorrect))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không sao đâu'), findsOneWidget);
   });
   testWidgets('Lesson header shows a short Japanese title', (tester) async {
     await tester.pumpWidget(MaterialApp(home: CurriculumScreen(api: JapaneseTitleApi())));

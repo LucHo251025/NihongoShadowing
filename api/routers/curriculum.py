@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
 from ..database import get_db
-from ..models.curriculum import CurriculumUnit, CurriculumItem, CurriculumReview, CurriculumAttempt, CurriculumExercise, CurriculumProgress
+from ..models.curriculum import CurriculumUnit, CurriculumItem, CurriculumReview, CurriculumAttempt, CurriculumExercise, CurriculumProgress, CurriculumStudyTime
 from ..services import curriculum_service as service
 from ..services.curriculum_achievements import award_n5, public_award
 from ..models.curriculum import CurriculumAchievement
@@ -69,6 +70,53 @@ class Submission(StrictBody):
     answer: str = Field(min_length=1, max_length=2000)
     hint_used: bool = False
     response_ms: int | None = Field(default=None, ge=0, le=86400000)
+
+
+class StudyTime(StrictBody):
+    event_id: str = Field(min_length=1, max_length=64)
+    seconds: int = Field(ge=1, le=30)
+
+
+@router.post('/study-time')
+def record_study_time(body: StudyTime, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+    existing = db.query(CurriculumStudyTime).filter_by(uid=uid, event_id=body.event_id).first()
+    if existing:
+        if existing.seconds != body.seconds:
+            raise HTTPException(409, 'event_id already used')
+        return {'recorded': True}
+    db.add(CurriculumStudyTime(uid=uid, event_id=body.event_id, seconds=body.seconds, created_at=service.now()))
+    db.commit()
+    return {'recorded': True}
+
+
+@router.get('/statistics')
+def statistics(offset_minutes: int = Query(default=0, ge=-720, le=840), uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+    attempts = db.query(CurriculumAttempt).filter_by(uid=uid).all()
+    progress = db.query(CurriculumProgress).filter_by(uid=uid).all()
+    units = {unit.id: unit for unit in db.query(CurriculumUnit).all()}
+    correct = sum(1 for attempt in attempts if attempt.correct)
+    today = (service.now() + timedelta(minutes=offset_minutes)).date()
+    by_day = [0] * 7
+    for attempt in attempts:
+        day = (attempt.created_at + timedelta(minutes=offset_minutes)).date()
+        index = 6 - (today - day).days
+        if attempt.correct and 0 <= index < 7:
+            by_day[index] += 10
+    completed = 0
+    flashcards = 0
+    for row in progress:
+        unit = units.get(row.unit_id)
+        if not unit:
+            continue
+        state = row.state or {}
+        if state.get('flashcards', {}).get('completed'):
+            flashcards += len(unit.content.get('vocab_ids', []))
+        if all(state.get(stage, {}).get('completed') for stage in service.stages_for(unit)):
+            completed += 1
+    seconds = sum(row.seconds for row in db.query(CurriculumStudyTime).filter_by(uid=uid).all())
+    return {'total_xp': correct * 10, 'lessons_done': completed, 'flashcards_done': flashcards,
+            'study_seconds': seconds, 'answers': len(attempts), 'correct_answers': correct,
+            'xp_last_7_days': by_day}
 
 
 @router.get('/practice/n5')

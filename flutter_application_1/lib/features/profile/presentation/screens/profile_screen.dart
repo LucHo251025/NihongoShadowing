@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_application_1/features/curriculum/presentation/achievement_collection.dart';
 
@@ -9,7 +10,6 @@ import 'package:flutter_application_1/core/config/api_config.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/auth/presentation/screens/auth_gate.dart';
 import 'package:flutter_application_1/features/auth/services/auth_service.dart';
-import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,20 +25,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   final _auth = AuthService();
   Future<_ProfileData>? _profileFuture;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     _profileFuture = _loadProfileData();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted) setState(() => _profileFuture = _loadProfileData());
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   Future<_ProfileData> _loadProfileData() async {
     final prefs = await SharedPreferences.getInstance();
     final targetLevel = prefs.getString(_targetLevelKey) ?? 'N3';
-    final progress = await ProgressService.getAllProgress();
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw StateError('Vui lòng đăng nhập để xem thống kê.');
+    final uri = Uri.parse('${ApiConfig.baseUrl}/curriculum/statistics').replace(
+      queryParameters: {'offset_minutes': '${DateTime.now().timeZoneOffset.inMinutes}'},
+    );
+    final response = await http.get(uri, headers: {'X-Firebase-UID': uid});
+    if (response.statusCode != 200) throw StateError('Không tải được thống kê.');
+    final statistics = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     return _ProfileData(
       targetLevel: targetLevel,
-      stats: _ProfileStats.fromProgress(progress),
+      stats: _ProfileStats.fromStatistics(statistics),
     );
   }
 
@@ -59,10 +76,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: FutureBuilder<_ProfileData>(
           future: _profileFuture,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('Không tải được thống kê. Kiểm tra kết nối rồi thử lại.'),
+                TextButton(onPressed: _refresh, child: const Text('Thử lại')),
+              ]));
+            }
             final data = snapshot.data ?? _ProfileData.empty();
-            final isLoading =
-                snapshot.connectionState == ConnectionState.waiting;
-
             return RefreshIndicator(
               color: AppColors.toriiRed,
               onRefresh: _refresh,
@@ -77,8 +97,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _ProfileHeader(
                           user: user,
                           targetLevel: data.targetLevel,
-                          streakDays: data.stats.streakDays,
-                          isLoading: isLoading,
                         ),
                         const SizedBox(height: 22),
                         _ExperienceCard(stats: data.stats),
@@ -427,159 +445,40 @@ class _ProfileStats {
   final int totalXp;
   final int lessonsDone;
   final int flashcardsDone;
-  final int studyMinutes;
-  final int averageAccuracy;
-  final int streakDays;
+  final int studySeconds;
+  final int? averageAccuracy;
   final List<int> xpLast7Days;
 
-  const _ProfileStats({
-    required this.totalXp,
-    required this.lessonsDone,
-    required this.flashcardsDone,
-    required this.studyMinutes,
-    required this.averageAccuracy,
-    required this.streakDays,
-    required this.xpLast7Days,
-  });
+  const _ProfileStats({required this.totalXp, required this.lessonsDone,
+      required this.flashcardsDone, required this.studySeconds,
+      required this.averageAccuracy, required this.xpLast7Days});
 
-  factory _ProfileStats.empty() {
-    return const _ProfileStats(
-      totalXp: 0,
-      lessonsDone: 0,
-      flashcardsDone: 0,
-      studyMinutes: 0,
-      averageAccuracy: 0,
-      streakDays: 0,
-      xpLast7Days: [0, 0, 0, 0, 0, 0, 0],
-    );
-  }
+  factory _ProfileStats.empty() => const _ProfileStats(
+      totalXp: 0, lessonsDone: 0, flashcardsDone: 0, studySeconds: 0,
+      averageAccuracy: null, xpLast7Days: [0, 0, 0, 0, 0, 0, 0]);
 
-  factory _ProfileStats.fromProgress(List<Map<String, dynamic>> progress) {
-    if (progress.isEmpty) return _ProfileStats.empty();
-
-    var lessonsDone = 0;
-    var flashcardsDone = 0;
-    var studyMinutes = 0;
-    var totalXp = 0;
-    final scores = <double>[];
-    final xpByDay = <DateTime, int>{};
-    final activeDays = <DateTime>{};
-
-    for (final item in progress) {
-      final flashcardDone = item['flashcard_done'] == true;
-      final lessonCompleted = item['lesson_completed'] == true;
-      final testScore = _asDouble(item['test_score']);
-      final shadowingScore = _asDouble(item['shadowing_score']);
-      final updatedAt = _parseDate(item['updated_at']);
-      final day = updatedAt == null ? null : _dateOnly(updatedAt);
-
-      if (flashcardDone) {
-        flashcardsDone++;
-        studyMinutes += 5;
-        totalXp += 20;
-      }
-      if (testScore != null) {
-        scores.add(testScore);
-        studyMinutes += 8;
-        totalXp += testScore.round();
-      }
-      if (shadowingScore != null) {
-        scores.add(shadowingScore);
-        studyMinutes += 10;
-        totalXp += shadowingScore.round();
-      }
-      if (lessonCompleted) {
-        lessonsDone++;
-        totalXp += 120;
-      }
-      if (day != null &&
-          (flashcardDone || testScore != null || shadowingScore != null)) {
-        activeDays.add(day);
-        xpByDay[day] = (xpByDay[day] ?? 0) +
-            _xpForRecord(
-              flashcardDone: flashcardDone,
-              lessonCompleted: lessonCompleted,
-              testScore: testScore,
-              shadowingScore: shadowingScore,
-            );
-      }
-    }
-
-    final now = _dateOnly(DateTime.now());
-    final xpLast7Days = List.generate(7, (index) {
-      final day = now.subtract(Duration(days: 6 - index));
-      return xpByDay[day] ?? 0;
-    });
-
+  factory _ProfileStats.fromStatistics(Map<String, dynamic> data) {
+    final answers = (data['answers'] as num?)?.toInt() ?? 0;
+    final correct = (data['correct_answers'] as num?)?.toInt() ?? 0;
     return _ProfileStats(
-      totalXp: totalXp,
-      lessonsDone: lessonsDone,
-      flashcardsDone: flashcardsDone,
-      studyMinutes: studyMinutes,
-      averageAccuracy: scores.isEmpty
-          ? 0
-          : (scores.reduce((a, b) => a + b) / scores.length).round(),
-      streakDays: _streakFromDays(activeDays),
-      xpLast7Days: xpLast7Days,
+      totalXp: (data['total_xp'] as num?)?.toInt() ?? 0,
+      lessonsDone: (data['lessons_done'] as num?)?.toInt() ?? 0,
+      flashcardsDone: (data['flashcards_done'] as num?)?.toInt() ?? 0,
+      studySeconds: (data['study_seconds'] as num?)?.toInt() ?? 0,
+      averageAccuracy: answers == 0 ? null : (100 * correct / answers).round(),
+      xpLast7Days: (data['xp_last_7_days'] as List<dynamic>?)
+          ?.map((value) => (value as num).toInt()).toList() ?? [0, 0, 0, 0, 0, 0, 0],
     );
-  }
-
-  static int _xpForRecord({
-    required bool flashcardDone,
-    required bool lessonCompleted,
-    required double? testScore,
-    required double? shadowingScore,
-  }) {
-    return (flashcardDone ? 20 : 0) +
-        (lessonCompleted ? 120 : 0) +
-        (testScore?.round() ?? 0) +
-        (shadowingScore?.round() ?? 0);
-  }
-
-  static int _streakFromDays(Set<DateTime> activeDays) {
-    if (activeDays.isEmpty) return 0;
-    var cursor = _dateOnly(DateTime.now());
-    if (!activeDays.contains(cursor)) {
-      final yesterday = cursor.subtract(const Duration(days: 1));
-      if (!activeDays.contains(yesterday)) return 0;
-      cursor = yesterday;
-    }
-
-    var streak = 0;
-    while (activeDays.contains(cursor)) {
-      streak++;
-      cursor = cursor.subtract(const Duration(days: 1));
-    }
-    return streak;
-  }
-
-  static DateTime _dateOnly(DateTime value) {
-    return DateTime(value.year, value.month, value.day);
-  }
-
-  static DateTime? _parseDate(dynamic value) {
-    if (value == null) return null;
-    return DateTime.tryParse(value.toString())?.toLocal();
-  }
-
-  static double? _asDouble(dynamic value) {
-    if (value == null) return null;
-    if (value is num) return value.toDouble();
-    return double.tryParse(value.toString());
   }
 }
 
 class _ProfileHeader extends StatelessWidget {
   final User? user;
   final String targetLevel;
-  final int streakDays;
-  final bool isLoading;
 
   const _ProfileHeader({
     required this.user,
     required this.targetLevel,
-    required this.streakDays,
-    required this.isLoading,
   });
 
   @override
@@ -665,31 +564,6 @@ class _ProfileHeader extends StatelessWidget {
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface(context),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AppColors.border(context)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.local_fire_department_rounded,
-                  color: AppColors.warningYellow, size: 16),
-              const SizedBox(width: 6),
-              Text(
-                isLoading ? 'Loading...' : '$streakDays day streak',
-                style: TextStyle(
-                  color: AppColors.primaryText(context),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -851,43 +725,43 @@ class _StatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 1.6,
+    return GridView(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 110),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       children: [
         _StatTile(
           icon: Icons.style_outlined,
-          label: 'FLASHCARDS DONE',
+          label: 'THẺ TỪ ĐÃ HỌC',
           value: '${stats.flashcardsDone}',
           accent: AppColors.toriiRed,
         ),
         _StatTile(
           icon: Icons.schedule_rounded,
-          label: 'STUDY TIME',
-          value: _formatStudyTime(stats.studyMinutes),
+          label: 'THỜI GIAN HỌC',
+          value: _formatStudyTime(stats.studySeconds),
           accent: AppColors.matcha,
         ),
         _StatTile(
           icon: Icons.check_circle_outline_rounded,
-          label: 'LESSONS DONE',
+          label: 'BÀI ĐÃ HOÀN THÀNH',
           value: '${stats.lessonsDone}',
           accent: AppColors.goldAccent,
         ),
         _StatTile(
           icon: Icons.trending_up_rounded,
-          label: 'ACCURACY',
-          value: '${stats.averageAccuracy}%',
+          label: 'TỈ LỆ TRẢ LỜI ĐÚNG',
+          value: stats.averageAccuracy == null ? '—' : '${stats.averageAccuracy}%',
           accent: AppColors.progressTeal,
         ),
       ],
     );
   }
 
-  static String _formatStudyTime(int minutes) {
+  static String _formatStudyTime(int seconds) {
+    if (seconds < 60) return '${seconds}s';
+    final minutes = seconds ~/ 60;
     if (minutes < 60) return '${minutes}m';
     final hours = minutes ~/ 60;
     final remain = minutes % 60;
@@ -998,7 +872,7 @@ class _ActivityHistoryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'XP gain over the last 7 days',
+                      '10 XP mỗi câu đúng · 7 ngày gần đây',
                       style: TextStyle(
                         color: AppColors.tertiaryText(context),
                         fontSize: 11,

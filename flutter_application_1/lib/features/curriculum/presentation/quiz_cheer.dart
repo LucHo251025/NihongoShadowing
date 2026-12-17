@@ -8,9 +8,26 @@ import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 import 'package:flutter_application_1/core/utils/sample_audio_player.dart';
 
+enum CheerKind { correct, incorrect }
+
+class AnswerStreak {
+  bool? _last;
+  int _count = 0;
+
+  CheerKind? add(bool correct) {
+    _count = _last == correct ? _count + 1 : 1;
+    _last = correct;
+    if (_count % 5 != 0) return null;
+    return correct ? CheerKind.correct : CheerKind.incorrect;
+  }
+
+  void reset() { _last = null; _count = 0; }
+}
+
 class QuizCheer extends StatefulWidget {
-  const QuizCheer({super.key, required this.answered, required this.total});
+  const QuizCheer({super.key, required this.answered, required this.total, required this.kind});
   final int answered, total;
+  final CheerKind kind;
 
   @override
   State<QuizCheer> createState() => _QuizCheerState();
@@ -22,13 +39,9 @@ class _QuizCheerState extends State<QuizCheer> {
   bool _silent = false;
   int _playId = 0;
   (String, String) get _line {
-    if (widget.answered >= widget.total) {
-      return ('最後までがんばったね！', 'Bạn đã làm đến câu cuối rồi. Giỏi quá!');
-    }
-    if (widget.total - widget.answered <= 5) {
-      return ('あと少し。一緒にがんばろう！', 'Sắp đến đích rồi, cùng cố lên nhé!');
-    }
-    return ('いい調子！そのまま続けてね。', 'Bạn đang làm tốt lắm! Cứ thế tiếp tục nhé.');
+    return widget.kind == CheerKind.correct
+        ? ('すごい！この調子で続けよう！', 'Đúng liên tiếp rồi! Bạn làm tốt lắm, tiếp tục nhé!')
+        : ('大丈夫。一緒に少しずつがんばろう！', 'Không sao đâu, mình cùng xem lại và thử từng câu nhé!');
   }
 
   @override
