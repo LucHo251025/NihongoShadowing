@@ -45,11 +45,13 @@ class YoutubeNotebookApi {
   static const _timeout = Duration(seconds: 20);
   static Uri get _url => Uri.parse('${ApiConfig.baseUrl}/youtube/notebook');
 
-  static Future<List<SubtitleWord>> words(String sentence) async {
+  static Future<List<SubtitleWord>> words(String sentence, {User? user}) async {
     final response = await http
         .post(
           _url.replace(path: '${_url.path}/words'),
-          headers: {'Content-Type': 'application/json'},
+          headers: user == null
+              ? {'Content-Type': 'application/json'}
+              : await _headers(user),
           body: jsonEncode({'sentence': sentence}),
         )
         .timeout(_timeout);

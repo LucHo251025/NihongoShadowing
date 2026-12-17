@@ -15,6 +15,7 @@ MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
 MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "nihongo_learning1")
 DATABASE_BACKEND = os.getenv("DATABASE_BACKEND", "auto").lower()
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 SQLITE_DATABASE = os.getenv(
     "SQLITE_DATABASE",
     os.path.join(os.path.dirname(__file__), "nihongo_learning1.db"),
@@ -58,6 +59,9 @@ def _sqlite_url() -> str:
 
 
 def _create_engine():
+    if DATABASE_URL:
+        return create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
+
     if DATABASE_BACKEND == "sqlite":
         print(f"[database] Using SQLite database at {SQLITE_DATABASE}")
         return create_engine(_sqlite_url(), connect_args={"check_same_thread": False})

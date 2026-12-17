@@ -3,7 +3,8 @@ from .database import engine, Base
 from dotenv import load_dotenv
 
 load_dotenv()
-
+from .azure_config import load_secrets
+load_secrets()
 from . import models
 from .models import (
     shadowing_topic,

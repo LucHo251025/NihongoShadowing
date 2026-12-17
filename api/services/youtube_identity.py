@@ -1,4 +1,5 @@
 from hashlib import sha256
+import os
 import re
 from threading import Lock
 from time import monotonic, time
@@ -67,5 +68,17 @@ def require_youtube_account(
         or not 0 < auth_time <= time()
     ):
         raise invalid
+    team_emails = {
+        email.strip().casefold()
+        for email in os.getenv("YOUTUBE_TEAM_EMAILS", "").split(",")
+        if email.strip()
+    }
+    email = claims.get("email")
+    if team_emails and (
+        claims.get("email_verified") is not True
+        or not isinstance(email, str)
+        or email.casefold() not in team_emails
+    ):
+        raise HTTPException(403, "Tài khoản này chưa có quyền dùng YouTube trên máy chủ nhóm.")
     # The hash also preserves case-sensitive Firebase UIDs on MySQL.
     return sha256(f"{project}\0{uid}".encode()).hexdigest()
