@@ -924,9 +924,6 @@ async def evaluate_voice(
     fluency_score   = 0
     prosody_score   = 0
 
-    print("AZURE_SPEECH_KEY", AZURE_SPEECH_KEY)
-    print("GOOGLE_API_KEY", GOOGLE_API_KEY)
-
     try:
 
         raw_audio_bytes = b""
