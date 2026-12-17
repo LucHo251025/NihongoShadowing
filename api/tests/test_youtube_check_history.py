@@ -276,3 +276,15 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         self.assertEqual(result.status_code, 503)
         self.assertEqual(self.client.get("/youtube/transcript/current",
                                          headers=self.auth(), params=clip).status_code, 204)
+
+    def test_generation_payment_failure_is_actionable_and_leaves_no_snapshot(self):
+        clip = {"video_id": "9FTKDAXKpKY", "start_ms": 24011, "end_ms": 36789}
+        message = "Dịch vụ tạo phụ đề đã hết số dư Gemini. Bạn có thể tải phụ đề SRT/VTT để tiếp tục."
+        with patch.object(youtube_subtitles, "generate_youtube_cues", side_effect=
+                          youtube_subtitles.YoutubeGenerationError(503, message)) as generate:
+            result = self.client.post("/youtube/transcript/generate", headers=self.auth(), json=clip)
+        self.assertEqual(result.status_code, 503)
+        self.assertEqual(result.json()["detail"], message)
+        generate.assert_called_once()
+        self.assertEqual(self.client.get("/youtube/transcript/current",
+                                         headers=self.auth(), params=clip).status_code, 204)

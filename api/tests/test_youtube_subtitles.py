@@ -4,9 +4,29 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.routers.youtube_subtitles import router
+from api.services.youtube_subtitles import BilingualCues, build_bilingual_transcript
 
 
 class YoutubeSubtitleTests(unittest.TestCase):
+    def test_generated_ten_minute_clip_keeps_valid_cues_and_reports_bad_timing(self):
+        def cue(start, end):
+            return dict(start_ms=start, end_ms=end, text_ja="こんにちは。", translation_vi="Xin chào.")
+        content = BilingualCues.model_validate({'cues': [
+            cue(1000, 3000), cue(599500, 601000), cue(601000, 602000), cue(5000, 4000),
+        ]})
+        result = build_bilingual_transcript(content, 'SmxSCZzV7j0', 0, 600000, 1)
+        self.assertEqual([(c['start_ms'], c['end_ms']) for c in result['cues']],
+                         [(1000, 3000), (599500, 600000)])
+        self.assertEqual(result['timing_adjustments'], {'clipped': 1, 'discarded': 2})
+        with self.assertRaises(ValueError):
+            build_bilingual_transcript(content, 'SmxSCZzV7j0', 0, 600000, 2, edited=True)
+
+    def test_generated_clip_rejects_when_no_cues_overlap(self):
+        content = BilingualCues.model_validate({'cues': [dict(
+            start_ms=601000, end_ms=602000, text_ja='はい', translation_vi='Vâng')]})
+        with self.assertRaisesRegex(ValueError, 'mốc thời gian hợp lệ'):
+            build_bilingual_transcript(content, 'SmxSCZzV7j0', 0, 600000, 1)
+
     def setUp(self):
         app = FastAPI()
         app.include_router(router)

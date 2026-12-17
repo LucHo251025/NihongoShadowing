@@ -20,10 +20,16 @@ Unit N5 pilot: [data import, grading, progression and review API](api/CURRICULUM
 ## Run Flutter Web
 
 ```powershell
-cd flutter_application_1
-flutter pub get
-flutter run -d chrome --web-hostname localhost --web-port 8081
+.\run-web.ps1
 ```
+
+The current dependency lockfile requires Dart 3.13 or newer. The launcher uses
+the workspace Flutter 3.50 SDK when present, otherwise checks Flutter on PATH.
+To choose another compatible SDK, pass `-FlutterSdk C:\path\to\flutter`.
+The app opens at `http://localhost:8081`; use the browser window opened by Flutter
+for debugging. If DWDS reports `Not connected to an application`, stop the run
+with `q`, close its old app tab and rerun the launcher to create a fresh debug
+connection. Avoid keeping app tabs connected to stopped development servers.
 
 ## Run the API
 

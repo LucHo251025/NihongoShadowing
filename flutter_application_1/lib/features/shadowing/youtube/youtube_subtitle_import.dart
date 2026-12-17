@@ -11,6 +11,7 @@ import 'youtube_practice_range.dart';
 typedef YoutubeSubtitleImport = ({
   YoutubeDemoLesson transcript,
   bool hasOverlaps,
+  bool hasTimingAdjustments,
 });
 
 const _maxSubtitleBytes = 512 * 1024;
@@ -202,5 +203,9 @@ YoutubeSubtitleImport _readSubtitles(
       received['end_ms'] != expected['end_ms']) {
     throw const YoutubeSubtitleException('Phản hồi phụ đề không hợp lệ.');
   }
-  return (transcript: transcript, hasOverlaps: data['has_overlaps'] == true);
+  return (
+    transcript: transcript,
+    hasOverlaps: data['has_overlaps'] == true,
+    hasTimingAdjustments: data['timing_adjustments'] is Map,
+  );
 }

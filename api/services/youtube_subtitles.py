@@ -114,17 +114,33 @@ def build_bilingual_transcript(
     if not content.cues:
         raise ValueError("Không có lời thoại tiếng Nhật trong đoạn đã chọn.")
     cues = []
+    adjusted = 0
+    discarded = 0
     for index, cue in enumerate(content.cues, 1):
         if not start_ms <= cue.start_ms < cue.end_ms <= end_ms:
-            raise ValueError(f"Câu {index} có mốc nằm ngoài đoạn luyện hoặc thời lượng không hợp lệ.")
-        cues.append({"id": f"cue_{index}", **cue.model_dump()})
+            if edited:
+                raise ValueError(f"Câu {index} có mốc nằm ngoài đoạn luyện hoặc thời lượng không hợp lệ.")
+            if cue.end_ms <= cue.start_ms or cue.end_ms <= start_ms or cue.start_ms >= end_ms:
+                discarded += 1
+                continue
+            adjusted += 1
+        payload = cue.model_dump()
+        if not edited:
+            payload['start_ms'] = max(start_ms, cue.start_ms)
+            payload['end_ms'] = min(end_ms, cue.end_ms)
+        cues.append({"id": f"cue_{index}", **payload})
+    if not cues:
+        raise ValueError("Không có lời thoại có mốc thời gian hợp lệ trong đoạn đã chọn. Hãy thử đoạn ngắn hơn.")
     cues.sort(key=lambda cue: cue["start_ms"])
-    return _annotated_transcript(cues, video_id, start_ms, end_ms, {
+    result = _annotated_transcript(cues, video_id, start_ms, end_ms, {
         "id": generated_transcript_id(video_id, start_ms, end_ms),
         "revision": revision,
         "source": "edited" if edited else "gemini_youtube",
         "review_status": "user_edited" if edited else "unreviewed",
     })
+    if adjusted or discarded:
+        result['timing_adjustments'] = {'clipped': adjusted, 'discarded': discarded}
+    return result
 
 
 def _annotated_transcript(cues: list[dict], video_id: str, start_ms: int,

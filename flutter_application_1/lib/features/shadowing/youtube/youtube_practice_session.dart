@@ -275,9 +275,9 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       _activeSentence.value = null;
       setState(() {
         _importedTranscript = imported.transcript;
-        _subtitleMessage = imported.hasOverlaps
-            ? '$success Có các câu chồng mốc thời gian.'
-            : success;
+        _subtitleMessage = '$success'
+            '${imported.hasOverlaps ? ' Có các câu chồng mốc thời gian.' : ''}'
+            '${imported.hasTimingAdjustments ? ' Một số mốc đã được điều chỉnh hoặc bỏ qua; hãy kiểm tra lại phụ đề.' : ''}';
       });
     } catch (error) {
       if (!mounted || revision != _rangeRevision) return;
