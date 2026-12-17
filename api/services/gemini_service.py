@@ -81,9 +81,10 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
             response_mime_type="application/json",
             temperature=0.7,
         )
-        model_name = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
-        fallback = os.getenv("GEMINI_ROLEPLAY_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
-        models = list(dict.fromkeys(name.removeprefix('models/') for name in (model_name, fallback) if name))
+        model_name = os.getenv("GEMINI_ROLEPLAY_MODEL", "").strip() or "gemini-3.1-flash-lite"
+        fallback = os.getenv("GEMINI_ROLEPLAY_FALLBACK_MODEL", "").strip()
+        models = list(dict.fromkeys(name.removeprefix('models/') for name in
+            (model_name, fallback, 'gemini-3.5-flash-lite', os.getenv('GEMINI_MODEL', '').strip() or 'gemini-3.8-flash') if name))
 
 
         contents = []
@@ -133,13 +134,8 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
             except Exception as exc:
                 code = getattr(exc, "code", None)
                 print(f"[roleplay] Gemini failure: {type(exc).__name__} ({code}) model={model}")
-                # Switch models for transient outages; rotate keys only on quota.
-                if (code in (500, 502, 503, 504) or isinstance(exc, asyncio.TimeoutError)) and index + 1 < len(attempts) and attempts[index + 1][0] == key:
+                # Quota and availability may differ by model and key. Try the
+                # next configured option without losing the learner's message.
+                if (code in (404, 429, 500, 502, 503, 504) or isinstance(exc, asyncio.TimeoutError)) and index + 1 < len(attempts):
                     continue
-                if code == 429:
-                    next_key = next((i for i in range(index + 1, len(attempts)) if attempts[i][0] != key), None)
-                    if next_key is not None:
-                        # Skip the remaining models for this exhausted key.
-                        attempts[index + 1:next_key] = []
-                        continue
                 raise RoleplayAIUnavailable(60 if code == 429 else 10) from exc

@@ -35,7 +35,7 @@ class RoleplayFallbackTests(unittest.TestCase):
             return FakeClient(calls, failures, **kwargs)
         with patch.object(gemini_service, '_GEMINI_KEY_POOL', ['key']), patch.object(
             gemini_service.genai, 'Client', side_effect=client
-        ), patch.dict('os.environ', GEMINI_MODEL='primary', GEMINI_ROLEPLAY_FALLBACK_MODEL='fallback'):
+        ), patch.dict('os.environ', GEMINI_ROLEPLAY_MODEL='primary', GEMINI_ROLEPLAY_FALLBACK_MODEL='fallback', GEMINI_MODEL='last'):
             try:
                 result = asyncio.run(gemini_service.RoleplayAIService.generate_reply(
                     'Cafe', '', 'plain', [], 'こんにちは'))
@@ -56,6 +56,13 @@ class RoleplayFallbackTests(unittest.TestCase):
                 self.assertIsNone(result)
 
     def test_both_models_unavailable_reports_failure(self):
-        calls, result = self.run_reply([503, 503])
-        self.assertEqual(calls, ['primary', 'fallback'])
+        calls, result = self.run_reply([503, 503, 503, 503])
+        self.assertEqual(calls, ['primary', 'fallback', 'gemini-3.5-flash-lite', 'last'])
         self.assertIsNone(result)
+
+    def test_quota_or_unavailable_model_uses_fallback(self):
+        for code in (429, 404):
+            with self.subTest(code=code):
+                calls, result = self.run_reply([code, None])
+                self.assertEqual(calls, ['primary', 'fallback'])
+                self.assertIsNotNone(result)
