@@ -7,9 +7,9 @@ Hướng dẫn cho Claude Code khi làm việc trong repo này. Trả lời ngư
 NihongoShadowing: app học tiếng Nhật bằng phương pháp shadowing.
 
 - `flutter_application_1/` — app Flutter (Web, Android, Windows…). Code chính trong `lib/`, chia theo tính năng: `lib/core/` (config, network, theme, audio) và `lib/features/<tên>/` (auth, onboarding, home, roadmap, shadowing, roleplay, dictionary, profile, admin).
-- `api/` — backend FastAPI: `routers/` → `crud/` → `models/` (SQLAlchemy) + `schemas/` (Pydantic); `services/` gọi Gemini/OpenAI. DB là MySQL, tự fallback SQLite (`api/nihongo_learning1.db`).
-- Đăng nhập dùng Firebase Auth phía client; backend không có endpoint login.
-- Bản đồ chi tiết Flutter → API → DB: `docs/PROJECT_MAP.md`. Cách chạy: `docs/RUN_GUIDE.md`.
+- `api/` — backend FastAPI (package Python, dùng import tương đối `from .database ...`): `routers/` → `crud/` → `models/` (SQLAlchemy) + `schemas/` (Pydantic); `services/` gọi Gemini/OpenAI/Azure. Lộ trình học mới nằm ở `routers/curriculum.py` + `services/curriculum_service.py` (bảng `curriculum_*`).
+- Đăng nhập dùng Firebase Auth phía client; backend không có endpoint login. Hai kiểu định danh đang cùng tồn tại: roleplay, tiến độ shadowing (`segment_topic`) và YouTube kiểm tra Firebase ID token qua `Authorization: Bearer`; lộ trình (`curriculum`), hồ sơ và `user_progress` chỉ đọc header `X-Firebase-UID` (chưa xác thực token).
+- Bản đồ chi tiết Flutter → API → DB: `docs/PROJECT_MAP.md`. Cách chạy đầy đủ (Azure Key Vault, Flutter Web): `README.md`. Nạp dữ liệu lộ trình: `api/CURRICULUM.vi.md`.
 
 ## Lệnh thường dùng
 
@@ -19,18 +19,27 @@ Flutter (chạy trong `flutter_application_1/`):
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d chrome
+flutter run -d chrome --web-hostname localhost --web-port 8081
 flutter devices
 ```
 
-Backend (chạy trong `api/`, dùng venv có sẵn):
+`run-web.ps1` ở thư mục gốc chạy đúng lệnh trên; nếu PowerShell chặn script (Execution Policy) thì chạy thẳng lệnh `flutter run`, không đổi chính sách bảo mật của máy.
+
+Backend — **chạy từ thư mục gốc repo**, không chạy trong `api/` (lệnh cũ `uvicorn main:app` sẽ lỗi `attempted relative import`):
 
 ```powershell
-$env:DATABASE_BACKEND = "sqlite"
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+.\api\.venv\Scripts\python.exe -m pip install -r .\api\requirements.txt
+.\api\.venv\Scripts\python.exe -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-API docs: http://127.0.0.1:8000/docs. Backend cần `GEMINI_API_KEY` trong `api/.env` mới khởi động được.
+API docs: http://127.0.0.1:8000/docs.
+
+## Cấu hình backend (`api/.env`, không commit; Claude không đọc file này)
+
+- **Database**: `DATABASE_BACKEND` = `mysql` | `sqlite` | `auto` (mặc định `auto`: thử MySQL rồi fallback SQLite `api/nihongo_learning1.db`). Chế độ `auto` tự tạo database MySQL; chế độ `mysql` **không** tự tạo — database `MYSQL_DATABASE` phải có sẵn. Biến: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, hoặc `DATABASE_URL`.
+- **Dữ liệu không đi theo Git**: DB mới tạo sẽ trống. Lộ trình N5 nạp bằng `python -m api.scripts.import_curriculum_dataset` (chạy từ thư mục gốc) rồi các script trong `api/CURRICULUM.vi.md`. Một số script (vd. `repair_n5_unit2`) ghi đè file trong `api/data/` — khôi phục bằng `git restore` nếu không định commit.
+- **Azure Key Vault**: khi khởi động, `api/azure_config.py` lấy `OPENAI_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` từ Key Vault `nihongo-shadowing-be` nếu thiếu trong môi trường; không có `az login` + quyền "Key Vault Secrets User" thì backend **dừng hẳn**. Chạy thử local không có quyền: đặt 3 biến đó bằng giá trị giả trong terminal trước khi chạy uvicorn (TTS sẽ tự chuyển sang gTTS, chấm giọng Azure/OpenAI không hoạt động).
+- **Gemini**: `GEMINI_API_KEY` chỉ cần cho AI roleplay và tạo phụ đề YouTube; backend vẫn khởi động khi để trống.
 
 ## URL API theo nền tảng
 
@@ -72,7 +81,7 @@ API docs: http://127.0.0.1:8000/docs. Backend cần `GEMINI_API_KEY` trong `api/
 
 ## Lưu ý đã biết
 
-- Roleplay và `shadowing_results` dùng `user_id` số, còn progress/profile dùng Firebase UID — chưa thống nhất.
+- Định danh người dùng chưa thống nhất: `shadowing_results` dùng `user_id` số; roleplay gắn chủ phiên qua bảng `roleplay_session_owner` (hash Firebase UID); progress/profile/curriculum dùng Firebase UID thô từ header.
 - API admin chưa kiểm tra quyền phía backend.
 - Có cả `api/models.py` và thư mục `api/models/`; Python ưu tiên thư mục.
 - Schema tạo bằng `Base.metadata.create_all()`, chưa có Alembic; thay đổi schema đi kèm file `migration_*.sql`.
