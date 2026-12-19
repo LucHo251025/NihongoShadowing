@@ -2,7 +2,8 @@
 Dictionary Router — Từ điển Nhật - Việt.
 
 Fix: Dùng 1 httpx.AsyncClient duy nhất cho toàn bộ request.
-     Dịch tuần tự (không song song) để tránh quá tải Google Translate.
+     Dịch song song có giới hạn (TRANSLATE_CONCURRENCY) để không quá tải Google Translate.
+     Kết quả tra cứu được lưu đệm trong bộ nhớ (SEARCH_CACHE_TTL).
      Giới hạn 5 entry + 3 sense đầu để tăng tốc độ phản hồi.
 
 Endpoints:
@@ -10,7 +11,10 @@ Endpoints:
   GET /dictionary/kanji/{char}
 """
 
+import asyncio
 import re
+import time
+from collections import OrderedDict
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query
@@ -27,6 +31,31 @@ MAX_SENSES       = 4
 TRANSLATE_TIMEOUT = 6.0
 JISHO_TIMEOUT    = 12.0
 KANJI_TIMEOUT    = 10.0
+TRANSLATE_CONCURRENCY = 4
+SEARCH_CACHE_TTL = 30 * 60
+SEARCH_CACHE_SIZE = 256
+
+# Jisho answers in 2-6 s, so repeated searches are served from memory.
+_search_cache: "OrderedDict[tuple[str, int], tuple[float, dict]]" = OrderedDict()
+
+
+def _cache_get(key: tuple[str, int]) -> dict | None:
+    hit = _search_cache.get(key)
+    if hit is None:
+        return None
+    stored_at, value = hit
+    if time.monotonic() - stored_at > SEARCH_CACHE_TTL:
+        _search_cache.pop(key, None)
+        return None
+    _search_cache.move_to_end(key)
+    return value
+
+
+def _cache_put(key: tuple[str, int], value: dict) -> None:
+    _search_cache[key] = (time.monotonic(), value)
+    _search_cache.move_to_end(key)
+    while len(_search_cache) > SEARCH_CACHE_SIZE:
+        _search_cache.popitem(last=False)
 
 
 
@@ -95,6 +124,12 @@ async def _translate_batch(client: httpx.AsyncClient, texts: list[str]) -> list[
     Dùng separator '||' để tách kết quả.
     Nếu thất bại → trả về texts gốc.
     """
+    translated = await _try_translate(client, texts)
+    return texts if translated is None else translated
+
+
+async def _try_translate(client: httpx.AsyncClient, texts: list[str]) -> list[str] | None:
+    """Như _translate_batch nhưng trả về None khi không dịch được."""
     if not texts:
         return []
 
@@ -128,21 +163,25 @@ async def _translate_batch(client: httpx.AsyncClient, texts: list[str]) -> list[
     except Exception:
         pass
 
-    return texts
+    return None
 
 
 
 
 
-async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> list[dict]:
+async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> tuple[list[dict], bool]:
     """
-    Xử lý từng entry Jisho tuần tự với 1 client chung.
-    Gộp tất cả chuỗi cần dịch thành ít request nhất có thể.
+    Xử lý các entry Jisho với 1 client chung.
+    Mỗi entry gộp nghĩa thành 1 request dịch; các entry dịch song song
+    (tối đa TRANSLATE_CONCURRENCY request cùng lúc), giữ nguyên thứ tự.
+    Trả về (entries, đã dịch được hết hay chưa).
     """
-    items   = raw.get("data", [])[:MAX_ENTRIES]
-    results = []
+    items     = raw.get("data", [])[:MAX_ENTRIES]
+    semaphore = asyncio.Semaphore(TRANSLATE_CONCURRENCY)
+    failed    = False
 
-    for item in items:
+    async def parse_item(item: dict) -> dict:
+        nonlocal failed
         japanese  = item.get("japanese", [])
         word      = japanese[0].get("word",    "") if japanese else ""
         reading   = japanese[0].get("reading", "") if japanese else ""
@@ -162,7 +201,11 @@ async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> list[dic
             sense_en_ranges.append((start, len(all_en_defs)))
 
 
-        all_vi_defs = await _translate_batch(client, all_en_defs)
+        async with semaphore:
+            all_vi_defs = await _try_translate(client, all_en_defs)
+        if all_vi_defs is None:
+            failed      = True
+            all_vi_defs = all_en_defs
 
 
         senses_out = []
@@ -184,16 +227,17 @@ async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> list[dic
                 "restrictions":         sense.get("restrictions", []),
             })
 
-        results.append({
+        return {
             "word":      word,
             "reading":   reading,
             "is_common": is_common,
             "jlpt":      jlpt,
             "senses":    senses_out,
             "japanese":  japanese,
-        })
+        }
 
-    return results
+    entries = list(await asyncio.gather(*(parse_item(item) for item in items)))
+    return entries, not failed
 
 
 
@@ -210,6 +254,10 @@ async def search_word(
     Hỗ trợ: Kanji, Hiragana, Katakana, Romaji, tiếng Anh.
     Nghĩa tự động dịch sang tiếng Việt.
     """
+    cache_key = (q.strip().lower(), page)
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
 
     async with httpx.AsyncClient(timeout=JISHO_TIMEOUT) as client:
         try:
@@ -227,14 +275,18 @@ async def search_word(
                                 detail=f"Jisho API lỗi {resp.status_code}")
 
         raw     = resp.json()
-        entries = await _parse_and_translate(raw, client)
+        entries, translated = await _parse_and_translate(raw, client)
 
-    return {
+    result = {
         "keyword": q,
         "page":    page,
         "total":   len(raw.get("data", [])),
         "entries": entries,
     }
+    # Only cache complete answers: a failed translation leaves English text.
+    if entries and translated:
+        _cache_put(cache_key, result)
+    return result
 
 
 @router.get("/kanji/{character}")

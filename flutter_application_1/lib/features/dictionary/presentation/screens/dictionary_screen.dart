@@ -94,7 +94,9 @@ class _DictionaryScreenState extends State<DictionaryScreen>
   }
 
   Future<void> _doSearch(String query) async {
-    if (query == _lastQuery && _entries.isNotEmpty) return;
+    _debounce?.cancel();
+    // Same query already shown or still loading (e.g. Enter after typing).
+    if (query == _lastQuery && (_entries.isNotEmpty || _isLoading)) return;
     _lastQuery = query;
     setState(() {
       _isLoading = true;
@@ -104,7 +106,8 @@ class _DictionaryScreenState extends State<DictionaryScreen>
 
     try {
       final result = await DictionaryService.search(query);
-      if (!mounted) return;
+      // Ignore a slower answer for a query the user has already replaced.
+      if (!mounted || query != _lastQuery) return;
       setState(() {
         _entries = result.entries;
         _isLoading = false;
@@ -112,7 +115,7 @@ class _DictionaryScreenState extends State<DictionaryScreen>
       _saveRecentSearch(query);
       _animCtrl.forward();
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || query != _lastQuery) return;
       setState(() {
         _error = 'Không thể tải kết quả.\nKiểm tra server backend đang chạy.';
         _isLoading = false;
