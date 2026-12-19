@@ -59,3 +59,71 @@ class RoleplayFallbackTests(unittest.TestCase):
         calls, result = self.run_reply([503, 503])
         self.assertEqual(calls, ['primary', 'fallback'])
         self.assertIsNone(result)
+
+
+class SlowPrimaryClient:
+    """Primary hangs (never answers); fallback answers at once."""
+
+    def __init__(self, calls, cancelled, **kwargs):
+        self.calls, self.cancelled = calls, cancelled
+        self.aio = self
+        self.models = self
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def generate_content(self, **kwargs):
+        self.calls.append(kwargs['model'])
+        if kwargs['model'] == 'primary':
+            try:
+                await asyncio.sleep(30)
+            except asyncio.CancelledError:
+                self.cancelled.append('primary')
+                raise
+        return SimpleNamespace(text=json.dumps({'ai_reply': '速い返事。', 'suggestions': []}))
+
+
+class RoleplayHedgeTests(unittest.TestCase):
+    def test_slow_primary_is_hedged_by_fallback(self):
+        calls, cancelled = [], []
+
+        def client(**kwargs):
+            return SlowPrimaryClient(calls, cancelled, **kwargs)
+
+        async def run():
+            started = asyncio.get_running_loop().time()
+            result = await gemini_service.RoleplayAIService.generate_reply(
+                'Cafe', '', 'plain', [], 'こんにちは')
+            return result, asyncio.get_running_loop().time() - started
+
+        with patch.object(gemini_service, '_GEMINI_KEY_POOL', ['key']), patch.object(
+            gemini_service, '_HEDGE_DELAY_SECONDS', 0.05), patch.object(
+            gemini_service.genai, 'Client', side_effect=client
+        ), patch.dict('os.environ', GEMINI_MODEL='primary', GEMINI_ROLEPLAY_FALLBACK_MODEL='fallback'):
+            result, elapsed = asyncio.run(run())
+
+        self.assertEqual(result.ai_reply, '速い返事。')
+        self.assertEqual(calls, ['primary', 'fallback'])
+        self.assertEqual(cancelled, ['primary'])
+        self.assertLess(elapsed, 2)
+
+    def test_quota_on_first_key_rotates_to_next_key(self):
+        calls, keys = [], []
+        failures = {'key1': [429], 'key2': [None]}
+
+        def client(api_key, **kwargs):
+            keys.append(api_key)
+            return FakeClient(calls, failures[api_key])
+
+        with patch.object(gemini_service, '_GEMINI_KEY_POOL', ['key1', 'key2']), patch.object(
+            gemini_service.genai, 'Client', side_effect=client
+        ), patch.dict('os.environ', GEMINI_MODEL='primary', GEMINI_ROLEPLAY_FALLBACK_MODEL='fallback'):
+            result = asyncio.run(gemini_service.RoleplayAIService.generate_reply(
+                'Cafe', '', 'plain', [], 'こんにちは'))
+
+        self.assertEqual(result.ai_reply, 'こんにちは。')
+        self.assertEqual(keys, ['key1', 'key2'])
+        self.assertEqual(calls, ['primary', 'primary'])

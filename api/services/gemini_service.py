@@ -19,6 +19,10 @@ if _main_key and _main_key not in _GEMINI_KEY_POOL:
 
 _reading_converter = kakasi()
 
+# Seconds before the fallback model is started alongside a slow primary model.
+_HEDGE_DELAY_SECONDS = float(os.getenv("GEMINI_ROLEPLAY_HEDGE_SECONDS", "6"))
+_REQUEST_TIMEOUT_SECONDS = 20
+
 
 class RoleplayAIUnavailable(Exception):
     def __init__(self, retry_after_seconds: int):
@@ -95,8 +99,7 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
         if not _GEMINI_KEY_POOL:
             raise RoleplayAIUnavailable(15)
 
-        attempts = [(key, model) for key in _GEMINI_KEY_POOL for model in models]
-        for index, (key, model) in enumerate(attempts):
+        async def ask(key: str, model: str) -> ChatResponseResp:
             try:
                 async with genai.Client(api_key=key, http_options=types.HttpOptions(
                     retry_options=types.HttpRetryOptions(attempts=1),
@@ -107,7 +110,7 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
                             contents=contents,
                             config=_config,
                         ),
-                        timeout=20,
+                        timeout=_REQUEST_TIMEOUT_SECONDS,
                     )
                 parsed = json.loads(response.text)
                 reply = parsed["ai_reply"]
@@ -130,16 +133,70 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
                     suggestions=suggestions,
                     grammar_correction=grammar,
                 )
+            except asyncio.CancelledError:
+                raise
             except Exception as exc:
                 code = getattr(exc, "code", None)
                 print(f"[roleplay] Gemini failure: {type(exc).__name__} ({code}) model={model}")
-                # Switch models for transient outages; rotate keys only on quota.
-                if (code in (500, 502, 503, 504) or isinstance(exc, asyncio.TimeoutError)) and index + 1 < len(attempts) and attempts[index + 1][0] == key:
+                raise
+
+        for key_index, key in enumerate(_GEMINI_KEY_POOL):
+            try:
+                return await _first_reply(lambda model: ask(key, model), models)
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                # Rotate keys only on quota; other failures already tried every model.
+                if code == 429 and key_index + 1 < len(_GEMINI_KEY_POOL):
                     continue
-                if code == 429:
-                    next_key = next((i for i in range(index + 1, len(attempts)) if attempts[i][0] != key), None)
-                    if next_key is not None:
-                        # Skip the remaining models for this exhausted key.
-                        attempts[index + 1:next_key] = []
-                        continue
                 raise RoleplayAIUnavailable(60 if code == 429 else 10) from exc
+
+
+def _is_transient(error: BaseException) -> bool:
+    return (getattr(error, "code", None) in (500, 502, 503, 504)
+            or isinstance(error, asyncio.TimeoutError))
+
+
+async def _first_reply(ask, models: List[str]):
+    """Return the first successful reply, hedging slow models.
+
+    The primary model sometimes hangs until the timeout. Rather than wait for
+    it, the next model starts after _HEDGE_DELAY_SECONDS (or as soon as the
+    current one fails transiently) and whichever answers first wins. Other
+    errors, such as a bad key or quota (429), stop at once: another model with
+    the same key would fail the same way.
+    """
+    pending: set[asyncio.Task] = set()
+    errors: list[BaseException] = []
+
+    def settle(done) -> object | None:
+        for task in done:
+            if task.exception() is None:
+                return task
+            errors.append(task.exception())
+        return None
+
+    try:
+        for index, model in enumerate(models):
+            pending.add(asyncio.create_task(ask(model)))
+            if index + 1 == len(models):
+                break
+            done, pending = await asyncio.wait(
+                pending, timeout=_HEDGE_DELAY_SECONDS, return_when=asyncio.FIRST_COMPLETED)
+            winner = settle(done)
+            if winner is not None:
+                return winner.result()
+            fatal = next((e for e in errors if not _is_transient(e)), None)
+            if fatal is not None:
+                raise fatal
+        while pending:
+            done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+            winner = settle(done)
+            if winner is not None:
+                return winner.result()
+            fatal = next((e for e in errors if not _is_transient(e)), None)
+            if fatal is not None:
+                raise fatal
+        raise errors[-1]
+    finally:
+        for task in pending:
+            task.cancel()
