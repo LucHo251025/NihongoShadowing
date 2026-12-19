@@ -10,6 +10,8 @@ Endpoints:
   GET /dictionary/kanji/{char}
 """
 
+import re
+
 import httpx
 from fastapi import APIRouter, HTTPException, Query
 
@@ -54,11 +56,34 @@ _POS_MAP: dict[str, str] = {
     "Wikipedia definition":                "Wikipedia",
     "Place":                               "Địa danh",
     "Usually written using kana alone":    "Thường viết bằng kana",
+    "Expressions (phrases, clauses, etc.)": "Cụm từ, mẫu câu",
+    "Adverbial noun":                      "Danh từ dùng như phó từ",
+    "Temporal noun":                       "Danh từ chỉ thời gian",
+    "Noun - used as a suffix":             "Danh từ (dùng như hậu tố)",
+    "Noun - used as a prefix":             "Danh từ (dùng như tiền tố)",
+    "Noun which may take the genitive case particle 'no'": "Danh từ (có thể đi với の)",
+    "Suru verb - included":                "Động từ する",
+    "Suru verb - special class":           "Động từ する (đặc biệt)",
+    "Kuru verb - special class":           "Động từ 来る",
+    "Ichidan verb - zuru verb (alternative form of -jiru verbs)": "Động từ nhóm 2 (ずる)",
+    "Auxiliary verb":                      "Trợ động từ",
+    "Auxiliary adjective":                 "Tính từ bổ trợ",
+    "Auxiliary":                           "Trợ từ bổ trợ",
+    "Pre-noun adjectival":                 "Từ bổ nghĩa cho danh từ",
+    "Adjective (keiyoushi) - yoi/ii class": "Tính từ い (いい/よい)",
+    "Copula":                              "Từ nối (だ/です)",
+    "Proper noun":                         "Danh từ riêng",
 }
 
 
 def _pos_vi(pos_en: str) -> str:
-    return _POS_MAP.get(pos_en, pos_en)
+    if pos_en in _POS_MAP:
+        return _POS_MAP[pos_en]
+    # Jisho names each godan ending separately, e.g. "Godan verb with 'ku' ending".
+    match = re.fullmatch(r"Godan verb with '(\w+)' ending(?: \(.*\))?", pos_en)
+    if match:
+        return f"Động từ nhóm 1 ({match.group(1)})"
+    return pos_en
 
 
 
