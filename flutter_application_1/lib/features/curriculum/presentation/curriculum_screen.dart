@@ -149,6 +149,7 @@ class _StudyLessonState extends State<_StudyLesson> {
   Map<String, dynamic> _furiganaTexts = {};
   bool _loading = true, _busy = false, _flipped = false;
   bool _audioPlaying = false;
+  final _lessonContinueKey = GlobalKey();
   bool _readingWords = false;
   Set<String> _markedWords = {};
   Set<String> _markedMistakes = {};
@@ -667,7 +668,8 @@ class _StudyLessonState extends State<_StudyLesson> {
     );
   }
 
-  Widget _button(String label, VoidCallback? action) => Padding(
+  Widget _button(String label, VoidCallback? action, {Key? key}) => Padding(
+        key: key,
         padding: const EdgeInsets.only(top: 16),
         child: FilledButton(
             onPressed: _busy ? null : action,
@@ -776,10 +778,26 @@ class _StudyLessonState extends State<_StudyLesson> {
             _cardIndex--;
             _flipped = false;
           }),
-          onNext: _busy || _audioPlaying || last ? null : () => setState(() {
-            _cardIndex++;
-            _flipped = false;
-          }),
+          onNext: _busy || _audioPlaying
+              ? null
+              : last
+                  // The last card has no next card: reveal it and bring the
+                  // step's continue button (below the card) into view.
+                  ? () {
+                      setState(() => _flipped = true);
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        final target = _lessonContinueKey.currentContext;
+                        if (target != null && target.mounted) {
+                          Scrollable.ensureVisible(target,
+                              alignment: 1,
+                              duration: const Duration(milliseconds: 300));
+                        }
+                      });
+                    }
+                  : () => setState(() {
+                        _cardIndex++;
+                        _flipped = false;
+                      }),
         ),
         Wrap(alignment: WrapAlignment.center, spacing: 12, children: [
           TextButton.icon(
@@ -853,6 +871,7 @@ class _StudyLessonState extends State<_StudyLesson> {
       ],
       if (!vocab || (last && _flipped))
         _button(
+          key: vocab ? _lessonContinueKey : null,
           last
               ? vocab
                   ? (needsKana ? 'Tôi đọc được kana · Luyện đọc' : 'Luyện đọc từ vựng')
