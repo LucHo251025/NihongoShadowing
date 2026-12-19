@@ -35,7 +35,9 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
   Future<void> _refresh() async {
     final future = _load();
-    setState(() => _roadmap = future);
+    setState(() {
+      _roadmap = future;
+    });
     try {
       await future;
     } catch (_) {
