@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter pub get*)",
+      "Bash(flutter analyze*)",
+      "Bash(flutter test*)",
+      "Bash(flutter devices*)",
+      "Bash(flutter doctor*)",
+      "Bash(flutter --version)",
+      "PowerShell(flutter pub get*)",
+      "PowerShell(flutter analyze*)",
+      "PowerShell(flutter test*)",
+      "PowerShell(flutter devices*)",
+      "PowerShell(flutter doctor*)",
+      "PowerShell(flutter --version)"
+    ],
+    "deny": [
+      "Read(./api/.env)"
+    ]
+  }
+}
