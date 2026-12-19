@@ -79,3 +79,38 @@ class FlashcardPronunciationTests(unittest.TestCase):
             'status': 'scored', 'accuracy': 89, 'matched': False, 'source': 'local_phoneme_ai',
         })
         assess.assert_called_once_with(self.clip, 'ほん')
+
+
+
+class AzureTempFileTests(unittest.TestCase):
+    def test_temp_wav_is_removed_after_the_recognizer_lets_go(self):
+        # The Speech SDK keeps the WAV open until the recognizer is released,
+        # and Windows refuses to delete an open file.
+        import os
+        import types
+
+        import azure.cognitiveservices.speech as speechsdk
+
+        seen = {}
+
+        class FakeAudioConfig:
+            def __init__(self, filename):
+                seen['path'] = filename
+                self.handle = open(filename, 'rb')
+
+            def __del__(self):
+                self.handle.close()
+
+        class FakeRecognizer:
+            def __init__(self, speech_config, audio_config):
+                self.audio_config = audio_config
+
+            def recognize_once_async(self):
+                return types.SimpleNamespace(get=lambda: 'result')
+
+        assessment = types.SimpleNamespace(apply_to=lambda recognizer: None)
+        with patch.object(speechsdk.audio, 'AudioConfig', FakeAudioConfig), \
+                patch.object(speechsdk, 'SpeechRecognizer', FakeRecognizer):
+            result = evaluation._azure_recognize_wav(b'RIFF', object(), assessment)
+        self.assertEqual(result, 'result')
+        self.assertFalse(os.path.exists(seen['path']))

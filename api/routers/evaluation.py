@@ -811,34 +811,48 @@ async def _google_stt(audio_bytes: bytes, audio_filename: str, *, short_sample=F
 
 
 
+def _azure_recognize_wav(audio: bytes, speech_config, assessment):
+    """Run one Azure recognition over WAV bytes, then delete the temp file.
+
+    On Windows the Speech SDK keeps the file open until the recognizer is
+    released, so the recognizer must be dropped before the file is removed.
+    """
+    import azure.cognitiveservices.speech as speechsdk
+
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as file:
+        path = file.name
+        file.write(audio)
+    audio_config = recognizer = None
+    try:
+        audio_config = speechsdk.audio.AudioConfig(filename=path)
+        recognizer = speechsdk.SpeechRecognizer(
+            speech_config=speech_config, audio_config=audio_config
+        )
+        assessment.apply_to(recognizer)
+        return recognizer.recognize_once_async().get()
+    finally:
+        del recognizer, audio_config
+        os.unlink(path)
+
+
 def _assess_flashcard_with_azure(audio: bytes, reference: str):
     import azure.cognitiveservices.speech as speechsdk
 
     config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
     config.speech_recognition_language = 'ja-JP'
-    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as file:
-        path = file.name
-        file.write(audio)
-    try:
-        recognizer = speechsdk.SpeechRecognizer(
-            speech_config=config, audio_config=speechsdk.audio.AudioConfig(filename=path)
-        )
-        assessment = speechsdk.PronunciationAssessmentConfig(
-            reference_text=reference,
-            grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
-            granularity=speechsdk.PronunciationAssessmentGranularity.Word,
-            enable_miscue=True,
-        )
-        assessment.apply_to(recognizer)
-        result = recognizer.recognize_once()
-        if result.reason == speechsdk.ResultReason.NoMatch:
-            return None
-        if result.reason != speechsdk.ResultReason.RecognizedSpeech:
-            raise RuntimeError('Speech assessment did not complete')
-        score = speechsdk.PronunciationAssessmentResult(result).accuracy_score
-        return round(score), result.text
-    finally:
-        os.unlink(path)
+    assessment = speechsdk.PronunciationAssessmentConfig(
+        reference_text=reference,
+        grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
+        granularity=speechsdk.PronunciationAssessmentGranularity.Word,
+        enable_miscue=True,
+    )
+    result = _azure_recognize_wav(audio, config, assessment)
+    if result.reason == speechsdk.ResultReason.NoMatch:
+        return None
+    if result.reason != speechsdk.ResultReason.RecognizedSpeech:
+        raise RuntimeError('Speech assessment did not complete')
+    score = speechsdk.PronunciationAssessmentResult(result).accuracy_score
+    return round(score), result.text
 
 
 @router.get('/flashcard/capabilities')
@@ -937,25 +951,19 @@ async def evaluate_voice(
 
         if audio and AZURE_SPEECH_KEY and raw_audio_bytes:
             audio_bytes = _trim_silence(raw_audio_bytes)
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
-                tmp.write(audio_bytes)
-                tmp_path = tmp.name
 
             import azure.cognitiveservices.speech as speechsdk
 
             speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
             speech_config.speech_recognition_language = "ja-JP"
-            audio_cfg = speechsdk.audio.AudioConfig(filename=tmp_path)
             pron_cfg  = speechsdk.PronunciationAssessmentConfig(
                 reference_text=expected_text,
                 grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
                 granularity=speechsdk.PronunciationAssessmentGranularity.Phoneme,
                 enable_miscue=True,
             )
-            rec = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_cfg)
-            pron_cfg.apply_to(rec)
-            result = rec.recognize_once_async().get()
-            os.remove(tmp_path)
+            pron_cfg.enable_prosody_assessment()  # prosody_score is None without this
+            result = _azure_recognize_wav(audio_bytes, speech_config, pron_cfg)
 
             if result.reason == speechsdk.ResultReason.RecognizedSpeech:
                 pr = speechsdk.PronunciationAssessmentResult(result)
@@ -1076,25 +1084,19 @@ async def evaluate_shadowing(
 
         if audio and AZURE_SPEECH_KEY and raw_audio_bytes:
             audio_bytes = _trim_silence(raw_audio_bytes)
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
-                tmp.write(audio_bytes)
-                tmp_path = tmp.name
 
             import azure.cognitiveservices.speech as speechsdk
 
             speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
             speech_config.speech_recognition_language = "ja-JP"
-            audio_cfg = speechsdk.audio.AudioConfig(filename=tmp_path)
             pron_cfg  = speechsdk.PronunciationAssessmentConfig(
                 reference_text=expected_text,
                 grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
                 granularity=speechsdk.PronunciationAssessmentGranularity.Phoneme,
                 enable_miscue=True,
             )
-            rec = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_cfg)
-            pron_cfg.apply_to(rec)
-            result = rec.recognize_once_async().get()
-            os.remove(tmp_path)
+            pron_cfg.enable_prosody_assessment()  # prosody_score is None without this
+            result = _azure_recognize_wav(audio_bytes, speech_config, pron_cfg)
 
             if result.reason == speechsdk.ResultReason.RecognizedSpeech:
                 pr = speechsdk.PronunciationAssessmentResult(result)
