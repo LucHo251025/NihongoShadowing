@@ -43,6 +43,8 @@ class RoleplayScenarioStudy {
     required this.grammar,
     required this.opener,
     required this.alternateOpener,
+    this.plainOpener,
+    this.plainAlternateOpener,
   });
 
   final String level;
@@ -56,6 +58,19 @@ class RoleplayScenarioStudy {
   final List<(String, String)> grammar;
   final String opener;
   final String alternateOpener;
+
+  /// Plain-form (普通形) openers. Left null for service roles, where staff
+  /// keep polite speech even when the learner practises plain form.
+  final String? plainOpener;
+  final String? plainAlternateOpener;
+
+  String openingLine({required bool reversed, required String mode}) {
+    final plain = mode == 'plain';
+    if (reversed) {
+      return plain ? plainAlternateOpener ?? alternateOpener : alternateOpener;
+    }
+    return plain ? plainOpener ?? opener : opener;
+  }
 }
 
 const roleplayScenarios = [
@@ -140,6 +155,8 @@ const roleplayScenarios = [
       grammar: [('〜が好きです', 'Nói một điều bạn yêu thích.')],
       opener: 'はじめまして！趣味は何ですか？',
       alternateOpener: 'はじめまして！休みの日は何をしますか？',
+      plainOpener: 'はじめまして！趣味は何？',
+      plainAlternateOpener: 'はじめまして！休みの日は何してる？',
     ),
   ),
   RoleplayScenario(
