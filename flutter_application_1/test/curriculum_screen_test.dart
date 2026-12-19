@@ -436,8 +436,12 @@ void main() {
     expect(find.text('いえ'), findsNothing);
     await navigate(next);
     expect(find.text('Thẻ từ 3/3'), findsOneWidget);
-    expect(tester.widget<FilledButton>(next).onPressed, isNull);
-    await flipCard(tester);
+    // On the last card, Next reveals the card and shows the step's
+    // continue button instead of staying disabled.
+    expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+    await navigate(next);
+    expect(find.text('Thẻ từ 3/3'), findsOneWidget);
+    expect(find.text('Luyện đọc từ vựng').hitTestable(), findsOneWidget);
     await navigate(back);
     expect(find.text('Thẻ từ 2/3'), findsOneWidget);
     expect(find.text('家'), findsOneWidget);

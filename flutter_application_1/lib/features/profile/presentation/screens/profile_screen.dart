@@ -11,7 +11,7 @@ import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/auth/presentation/screens/auth_gate.dart';
 import 'package:flutter_application_1/features/auth/services/auth_service.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -21,8 +21,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _targetLevelKey = 'profile_target_level';
-
   final _auth = AuthService();
   Future<_ProfileData>? _profileFuture;
   Timer? _refreshTimer;
@@ -43,10 +41,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<_ProfileData> _loadProfileData() async {
-    final prefs = await SharedPreferences.getInstance();
-    final targetLevel = prefs.getString(_targetLevelKey) ?? 'N3';
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw StateError('Vui lòng đăng nhập để xem thống kê.');
+    final targetLevel = await UserPrefsService().getLevel(uid) ?? 'N5';
     final uri = Uri.parse('${ApiConfig.baseUrl}/curriculum/statistics').replace(
       queryParameters: {'offset_minutes': '${DateTime.now().timeZoneOffset.inMinutes}'},
     );
@@ -425,7 +422,7 @@ class _ProfileData {
 
   factory _ProfileData.empty() {
     return _ProfileData(
-      targetLevel: 'N3',
+      targetLevel: 'N5',
       stats: _ProfileStats.empty(),
     );
   }
@@ -526,7 +523,7 @@ class _ProfileHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  user?.emailVerified == true ? 'VERIFIED' : 'UNVERIFIED',
+                  user?.emailVerified == true ? 'ĐÃ XÁC MINH' : 'CHƯA XÁC MINH',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 9,
@@ -556,7 +553,7 @@ class _ProfileHeader extends StatelessWidget {
                 color: AppColors.toriiRed, size: 14),
             const SizedBox(width: 5),
             Text(
-              'JLPT $targetLevel Aspirant',
+              'Đang học JLPT $targetLevel',
               style: const TextStyle(
                 color: AppColors.toriiRed,
                 fontSize: 12,
@@ -674,7 +671,7 @@ class _ExperienceCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'TOTAL EXPERIENCE',
+                            'TỔNG ĐIỂM KINH NGHIỆM',
                             style: TextStyle(
                               color: AppColors.tertiaryText(context),
                               fontSize: 10,
@@ -863,7 +860,7 @@ class _ActivityHistoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Activity History',
+                      'Lịch sử hoạt động',
                       style: TextStyle(
                         color: AppColors.primaryText(context),
                         fontSize: 18,
