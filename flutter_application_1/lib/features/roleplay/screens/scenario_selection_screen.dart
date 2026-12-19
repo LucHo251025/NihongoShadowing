@@ -342,7 +342,8 @@ class _ScenarioDetailScreenState extends State<_ScenarioDetailScreen> {
               avatarAsset: !_reversed && widget.scenario.id == 'interview'
                   ? 'roleplay_yamada.jpg'
                   : null,
-              openingLine: _reversed ? content.alternateOpener : content.opener,
+              openingLine:
+                  content.openingLine(reversed: _reversed, mode: _mode),
               reviewWords: content.words,
               mode: _mode,
               conversationStyle: _style,
