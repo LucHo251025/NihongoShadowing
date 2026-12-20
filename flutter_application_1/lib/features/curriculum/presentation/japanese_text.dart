@@ -63,7 +63,7 @@ class FuriganaScope extends InheritedWidget {
   bool updateShouldNotify(FuriganaScope oldWidget) => texts != oldWidget.texts;
 }
 
-class JapaneseText extends StatelessWidget {
+class JapaneseText extends StatefulWidget {
   const JapaneseText(this.text,
       {super.key, this.style, this.textAlign, this.softWrap = true});
   final String text;
@@ -72,7 +72,38 @@ class JapaneseText extends StatelessWidget {
   final bool softWrap;
 
   @override
+  State<JapaneseText> createState() => _JapaneseTextState();
+}
+
+class _JapaneseTextState extends State<JapaneseText> {
+  // On the web the Japanese fallback font arrives after the first frame.
+  // Ruby words are inline widgets whose size is then kept from the
+  // placeholder glyphs, so the reading gets clipped and the kanji overlaps
+  // the next character. Rebuild the paragraph from scratch once fonts change.
+  int _fontGeneration = 0;
+
+  void _fontsChanged() {
+    if (mounted) setState(() => _fontGeneration++);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final text = widget.text;
+    final style = widget.style;
+    final textAlign = widget.textAlign;
+    final softWrap = widget.softWrap;
     final parts = FuriganaScope.partsOf(context, text);
     if (parts == null || !parts.any((p) => p['reading'] != null)) {
       return Text(text, style: style, textAlign: textAlign, softWrap: softWrap);
@@ -106,6 +137,7 @@ class JapaneseText extends StatelessWidget {
     }
 
     return Text.rich(
+        key: ValueKey(_fontGeneration),
         TextSpan(children: [
           for (final part in parts)
             if (part['reading'] != null)
