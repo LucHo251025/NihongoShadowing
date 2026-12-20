@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="NihongoShadowing logo">
+    <path d="M0,-7 C-15,-13 -19,-34 -8,-45 L0,-38 L8,-45 C19,-34 15,-13 0,-7 Z" transform="translate(50 50) rotate(0)" fill="#F4AFC3"/>
+    <path d="M0,-7 C-15,-13 -19,-34 -8,-45 L0,-38 L8,-45 C19,-34 15,-13 0,-7 Z" transform="translate(50 50) rotate(72)" fill="#F4AFC3"/>
+    <path d="M0,-7 C-15,-13 -19,-34 -8,-45 L0,-38 L8,-45 C19,-34 15,-13 0,-7 Z" transform="translate(50 50) rotate(144)" fill="#F4AFC3"/>
+    <path d="M0,-7 C-15,-13 -19,-34 -8,-45 L0,-38 L8,-45 C19,-34 15,-13 0,-7 Z" transform="translate(50 50) rotate(216)" fill="#F4AFC3"/>
+    <path d="M0,-7 C-15,-13 -19,-34 -8,-45 L0,-38 L8,-45 C19,-34 15,-13 0,-7 Z" transform="translate(50 50) rotate(288)" fill="#F4AFC3"/>
+  <circle cx="50" cy="50" r="15" fill="#FFFFFF"/>
+  <path d="M45 41.5 L59.5 50 L45 58.5 Z" fill="#C8102E" stroke="#C8102E" stroke-width="3" stroke-linejoin="round"/>
+</svg>
