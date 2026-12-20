@@ -123,7 +123,7 @@ class OnboardingWelcomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'NIHONGOJP',
+                      'KAGEGO',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 13,

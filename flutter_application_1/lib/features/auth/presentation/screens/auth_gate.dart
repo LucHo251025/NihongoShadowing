@@ -81,7 +81,7 @@ class _SplashView extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             const Text(
-              'TokyoNihongo',
+              'KageGo',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
