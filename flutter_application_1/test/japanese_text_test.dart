@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/features/curriculum/presentation/japanese_text.dart';
 
@@ -183,5 +184,32 @@ void main() {
           lessThanOrEqualTo(tester.getRect(find.text('人')).top));
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('Ruby text is laid out again after web fonts finish loading',
+      (tester) async {
+    // On the web the Japanese font loads after the first frame; the ruby
+    // inline widgets must not keep the sizes measured with placeholder glyphs.
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: FuriganaScope(
+          texts: {
+            '私': [
+              {'text': '私', 'reading': 'わたし'}
+            ]
+          },
+          child: JapaneseText('私は（　）です。'),
+        ),
+      ),
+    ));
+    final before = tester.renderObject(find.byType(RichText).last);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.system.name,
+        SystemChannels.system.codec.encodeMessage({'type': 'fontsChange'}),
+        (_) {});
+    await tester.pump();
+    expect(tester.renderObject(find.byType(RichText).last),
+        isNot(same(before)));
+    expect(find.text('わたし'), findsOneWidget);
   });
 }

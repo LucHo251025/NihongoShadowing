@@ -933,6 +933,9 @@ class _StudyLessonState extends State<_StudyLesson> {
   Widget _test() {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    // Phones: smaller type and padding so a short sentence fits on one line
+    // and the answer choices stay closer to the question.
+    final compact = MediaQuery.sizeOf(context).width < 480;
     final question = _question;
     final instantVocabulary = !_isKana && _next['action'] == 'vocab_test';
     if (question == null) {
@@ -1028,7 +1031,9 @@ class _StudyLessonState extends State<_StudyLesson> {
       const SizedBox(height: 16),
       Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        padding: compact
+            ? const EdgeInsets.fromLTRB(14, 16, 14, 18)
+            : const EdgeInsets.fromLTRB(20, 20, 20, 24),
         decoration: BoxDecoration(
           color: const Color(0xFFFFF2F6),
           border: Border.all(color: const Color(0xFFE9A9BE), width: 1.5),
@@ -1044,7 +1049,7 @@ class _StudyLessonState extends State<_StudyLesson> {
             )),
             const SizedBox(height: 10),
             JapaneseText('${question['prompt']}', style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 28,
+              fontSize: compact ? 22 : 28,
               color: colors.onSurface,
               fontWeight: FontWeight.w700,
               height: 1.35,
@@ -1053,7 +1058,9 @@ class _StudyLessonState extends State<_StudyLesson> {
               const SizedBox(height: 20),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding: compact
+                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 18)
+                    : const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(16),
@@ -1062,8 +1069,8 @@ class _StudyLessonState extends State<_StudyLesson> {
                   ],
                 ),
                 child: JapaneseText(sentence,
-                  style: const TextStyle(
-                    fontSize: 32,
+                  style: TextStyle(
+                    fontSize: compact ? 26 : 32,
                     fontWeight: FontWeight.w700,
                     height: 1.6,
                     color: Color(0xFF271B22),
