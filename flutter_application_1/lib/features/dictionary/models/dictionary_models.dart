@@ -37,9 +37,17 @@ class DictionaryEntry {
   String get displayWord => word.isNotEmpty ? word : reading;
 
 
+  /// Jisho can tag a word with several levels (勉強: n3 and n5) in no fixed
+  /// order. Show the easiest one, where a learner first meets the word.
   String get jlptLabel {
-    if (jlpt.isEmpty) return '';
-    return jlpt.first.replaceAll('jlpt-', '').toUpperCase();
+    int? easiest;
+    for (final tag in jlpt) {
+      final level = int.tryParse(tag.toLowerCase().replaceAll('jlpt-n', ''));
+      if (level != null && (easiest == null || level > easiest)) {
+        easiest = level;
+      }
+    }
+    return easiest == null ? '' : 'N$easiest';
   }
 }
 
