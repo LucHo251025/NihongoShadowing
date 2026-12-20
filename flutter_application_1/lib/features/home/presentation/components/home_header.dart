@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/kagego_logo.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 import 'package:flutter_application_1/features/home/models/user_model.dart';
@@ -17,14 +18,20 @@ class HomeHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
 
-          const Text(
-            'KageGo',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFFFF4D6D),
-              letterSpacing: -0.5,
-            ),
+          const Row(
+            children: [
+              KageGoLogo(size: 34),
+              SizedBox(width: 10),
+              Text(
+                'KageGo',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFFFF4D6D),
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
           ),
 
           Container(

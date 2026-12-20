@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/kagego_logo.dart';
 import 'package:flutter_application_1/features/auth/presentation/screens/login_screen.dart';
 
 class OnboardingWelcomeScreen extends StatelessWidget {
@@ -110,14 +111,20 @@ class OnboardingWelcomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'IRASSHAI',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2.2,
-                  ),
+                Row(
+                  children: [
+                    KageGoLogo(size: 32),
+                    SizedBox(width: 10),
+                    Text(
+                      'IRASSHAI',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2.2,
+                      ),
+                    ),
+                  ],
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

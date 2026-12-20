@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/kagego_logo.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_dashboard_page.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_lessons_page.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_roleplay_page.dart';
@@ -196,14 +197,7 @@ class _AdminSidebar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 14,
-                height: 14,
-                decoration: const BoxDecoration(
-                  color: AdminPalette.lessonAccent,
-                  shape: BoxShape.circle,
-                ),
-              ),
+              const KageGoLogo(size: 30),
               const SizedBox(width: 10),
               const Text(
                 'KageGo',
