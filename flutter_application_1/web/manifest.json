@@ -1,11 +1,11 @@
 {
-    "name": "flutter_application_1",
-    "short_name": "flutter_application_1",
+    "name": "KageGo",
+    "short_name": "KageGo",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#C8102E",
-    "description": "A new Flutter project.",
+    "description": "Học tiếng Nhật bằng shadowing",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

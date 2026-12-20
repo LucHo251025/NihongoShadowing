@@ -206,7 +206,7 @@ class _AdminSidebar extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               const Text(
-                'TokyoNihongo',
+                'KageGo',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 24,

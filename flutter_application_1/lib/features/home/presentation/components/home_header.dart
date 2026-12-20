@@ -18,7 +18,7 @@ class HomeHeader extends StatelessWidget {
         children: [
 
           const Text(
-            'NihongoJP',
+            'KageGo',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w900,

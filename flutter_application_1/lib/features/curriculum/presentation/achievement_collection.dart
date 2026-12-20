@@ -88,7 +88,7 @@ class N5AchievementCard extends StatelessWidget {
                             tooltip: 'Đóng',
                             onPressed: () => Navigator.pop(ctx),
                             icon: const Icon(Icons.close))),
-                    const Text('TOKYONIHONGO',
+                    const Text('KAGEGO',
                         style: TextStyle(
                             letterSpacing: 3,
                             color: Color(0xff92611d),
@@ -109,7 +109,7 @@ class N5AchievementCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.headlineSmall),
                     const SizedBox(height: 8),
                     const Text(
-                        'Đã hoàn thành lộ trình học N5 trên TokyoNihongo.',
+                        'Đã hoàn thành lộ trình học N5 trên KageGo.',
                         textAlign: TextAlign.center),
                     const SizedBox(height: 12),
                     Text('25/25 bài học hoàn tất',
