@@ -12,6 +12,7 @@ Fallback chain (ưu tiên chất lượng giọng):
   Priority 3 — gTTS              (free, không cần key)   → Google Translate TTS
 """
 
+import asyncio
 import os
 import io
 import uuid
@@ -254,7 +255,8 @@ async def get_shadowing_sample(req: TTSRequest):
 
     if audio_bytes is None:
         try:
-            audio_bytes = _gtts_tts(req.text, req.speed)
+            # gTTS is blocking network I/O: keep it off the event loop.
+            audio_bytes = await asyncio.to_thread(_gtts_tts, req.text, req.speed)
             source = "gtts"
         except Exception as e:
             errors.append(f"gTTS: {e}")
@@ -318,7 +320,7 @@ async def generate_shadowing_audio(req: GenerateShadowingAudioRequest):
 
     if audio_bytes is None:
         try:
-            audio_bytes = _gtts_tts(req.script, req.speed)
+            audio_bytes = await asyncio.to_thread(_gtts_tts, req.script, req.speed)
             source = "gtts"
         except Exception as e:
             errors.append(f"gTTS: {e}")
