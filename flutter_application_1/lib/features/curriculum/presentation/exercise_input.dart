@@ -252,6 +252,15 @@ class ExerciseInput extends StatelessWidget {
                 onPressed: enabled && !order.contains(option['id'])
                     ? () => setOrder([...order, option['id'] as String])
                     : null,
+                // Tall enough for the reading above the kanji to clear the border.
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(56, 60),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
                 child: JapaneseText(option['text'] as String,
                     style: const TextStyle(fontSize: 20)),
               ),
