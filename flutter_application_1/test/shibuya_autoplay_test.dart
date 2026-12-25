@@ -11,7 +11,7 @@ import 'package:http/testing.dart';
 
 void main() {
   testWidgets(
-      'Shibuya plays replies before showing text and recovers from audio failure',
+      'Shibuya shows replies while they are spoken and recovers from audio failure',
       (tester) async {
     final audio = _TestAudio();
     const opener = 'いらっしゃいませ。';
@@ -51,7 +51,7 @@ void main() {
       await tester.tap(find.byTooltip('Gửi câu trả lời'));
       await tester.pumpAndSettle();
       expect(spoken, [opener, reply]);
-      expect(find.text(reply), findsNothing);
+      expect(find.text(reply), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
       expect(find.text('Yuki đang nói…'), findsOneWidget);
       audio.complete();
@@ -72,7 +72,7 @@ void main() {
       expect(spoken, [opener, reply, secondReply]);
       expect(find.text(reply), findsOneWidget);
       expect(find.text(secondRequest), findsOneWidget);
-      expect(find.text(secondReply), findsNothing);
+      expect(find.text(secondReply), findsOneWidget);
       audio.complete();
       await tester.pumpAndSettle();
       expect(find.text(secondReply), findsOneWidget);
@@ -186,6 +186,17 @@ void main() {
       expect(tester.getCenter(find.text(suggestion)).dx, greaterThan(640));
       expect(
           tester.widget<TextField>(find.byType(TextField)).readOnly, isFalse);
+
+      // Sending a suggestion while the reply is spoken skips the voice.
+      await tester.tap(find.text(suggestion));
+      await tester.pumpAndSettle();
+      expect(spoken, [opener, reply, reply]);
+      expect(find.text('Yamada đang nói…'), findsOneWidget);
+      await tester.ensureVisible(find.text(suggestion).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(suggestion).last);
+      await tester.pumpAndSettle();
+      expect(spoken, [opener, reply, reply, reply]);
     },
         () => MockClient((request) async {
               if (request.url.path.endsWith('/tts/sample')) {
