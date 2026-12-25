@@ -112,7 +112,7 @@ class _DictionaryScreenState extends State<DictionaryScreen>
         _entries = result.entries;
         _isLoading = false;
       });
-      _saveRecentSearch(query);
+      if (result.entries.isNotEmpty) _saveRecentSearch(query);
       _animCtrl.forward();
     } catch (e) {
       if (!mounted || query != _lastQuery) return;
@@ -293,6 +293,7 @@ class _DictionaryScreenState extends State<DictionaryScreen>
     if (_isLoading) return _buildLoading();
     if (_error != null) return _buildError();
     if (_entries.isNotEmpty) return _buildResults();
+    if (_lastQuery.isNotEmpty) return _buildNoResults();
     return _buildEmpty();
   }
 
@@ -357,6 +358,32 @@ class _DictionaryScreenState extends State<DictionaryScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNoResults() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+      child: Column(
+        children: [
+          const Icon(Icons.search_off_rounded, size: 48, color: _kPrimary),
+          const SizedBox(height: 12),
+          Text(
+            'Không tìm thấy kết quả cho "$_lastQuery"',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 16, fontWeight: FontWeight.w700, color: _kTextDark),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Hãy kiểm tra chính tả hoặc thử cách viết khác.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: AppColors.slate500),
+          ),
+          const SizedBox(height: 24),
+          _buildTipsCard(),
+        ],
       ),
     );
   }
