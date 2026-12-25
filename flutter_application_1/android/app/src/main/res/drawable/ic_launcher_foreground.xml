@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sakura with a play button, kept inside the 66dp area no launcher mask can crop. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateX="54"
+        android:translateY="54">
+        <group android:rotation="0">
+            <path android:fillColor="#FFE3EC" android:pathData="M0,-7C-15,-13 -19,-34 -8,-45L0,-38L8,-45C19,-34 15,-13 0,-7Z" />
+        </group>
+        <group android:rotation="72">
+            <path android:fillColor="#FFE3EC" android:pathData="M0,-7C-15,-13 -19,-34 -8,-45L0,-38L8,-45C19,-34 15,-13 0,-7Z" />
+        </group>
+        <group android:rotation="144">
+            <path android:fillColor="#FFE3EC" android:pathData="M0,-7C-15,-13 -19,-34 -8,-45L0,-38L8,-45C19,-34 15,-13 0,-7Z" />
+        </group>
+        <group android:rotation="216">
+            <path android:fillColor="#FFE3EC" android:pathData="M0,-7C-15,-13 -19,-34 -8,-45L0,-38L8,-45C19,-34 15,-13 0,-7Z" />
+        </group>
+        <group android:rotation="288">
+            <path android:fillColor="#FFE3EC" android:pathData="M0,-7C-15,-13 -19,-34 -8,-45L0,-38L8,-45C19,-34 15,-13 0,-7Z" />
+        </group>
+        <path android:fillColor="#C8102E" android:pathData="M-15,0A15,15 0 1,1 15,0A15,15 0 1,1 -15,0Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M-5,-8.5L9.5,0L-5,8.5Z"
+            android:strokeWidth="3"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
