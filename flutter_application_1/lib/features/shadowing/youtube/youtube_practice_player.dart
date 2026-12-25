@@ -12,9 +12,22 @@ class YoutubePracticePlayer extends ChangeNotifier {
           ? const YoutubePlayerParams(
               showControls: false, enableKeyboard: false)
           : const YoutubePlayerParams(showControls: true),
-      onWebResourceError: (_) => _setError('Không tải được player YouTube.'),
+      onWebResourceError: (error) {
+        if (isFatalWebError(error, playerReady: _state != PlayerState.unknown)) {
+          _setError('Không tải được player YouTube.');
+        }
+      },
     );
   }
+
+  /// Once the player works, a failed ad, image or tracker request must not
+  /// replace it with an error.
+  @visibleForTesting
+  static bool isFatalWebError(
+    YoutubeWebResourceError error, {
+    required bool playerReady,
+  }) =>
+      !playerReady || (error.isForMainFrame ?? true);
 
   static const _durationRetryInterval = Duration(seconds: 1);
 
