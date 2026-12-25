@@ -26,10 +26,34 @@ _REQUEST_TIMEOUT_SECONDS = 20
 
 # The fallback model sometimes writes どちらなさいますか or どちらにななさいますか.
 _CHOICE_PARTICLE = re.compile(r"(どちら|どれ|どのサイズ)(?:に?な)?(?=なさいます)")
+# ホットとなさいますか should be ホットになさいますか.
+_CHOICE_TO = re.compile(r"(?<!こ)と(?=なさいます)")
+# It also drops the お of お召し上がりですか.
+_MISSING_O = re.compile(r"(?<!お)召し上がり(?=です|になります)")
 
 
-def _fix_choice_particle(text: str) -> str:
-    return _CHOICE_PARTICLE.sub(r"\1に", text)
+def _fix_keigo_slips(text: str) -> str:
+    text = _CHOICE_PARTICLE.sub(r"\1に", text)
+    text = _CHOICE_TO.sub("に", text)
+    return _MISSING_O.sub("お召し上がり", text)
+
+
+_KEIGO_RULE = "Both speakers use formal Keigo/Teineigo."
+# Matches the plain-form openers in roleplay_scenario_catalog.dart: staff stay polite.
+_PLAIN_RULE = (
+    "Choose the speech level by role. Friends, family and classmates speak plain form. "
+    "Customers and passengers speak plain form to staff. Anyone serving a customer (shop, "
+    "cafe or hotel staff, driver, clerk, doctor) stays polite in every sentence with です・ます, "
+    "even when the customer speaks casually. In a job interview both sides stay polite. "
+    "Never mix polite and plain form within one turn. ai_reply follows your role; "
+    "suggestions follow the learner's role. When the learner's role speaks plain form, every "
+    "suggestion must be plain form (店内で。 ホットにする。 映画が好き。) without です, ます, ください "
+    "or お願いします, even if the learner's last message was polite. Do not correct plain form that suits the learner's role."
+)
+
+
+def _politeness_rule(mode: str) -> str:
+    return _PLAIN_RULE if mode.lower() == "plain" else _KEIGO_RULE
 
 
 class RoleplayAIUnavailable(Exception):
@@ -55,7 +79,8 @@ class RoleplayAIService:
             "Vietnamese explanation. For example, "
             "くださいでした in a request should be corrected to ください. "
             "Return null for grammar_correction when the sentence is already appropriate. "
-            "Provide exactly 3 short Japanese suggestions for the next turn."
+            "Provide exactly 3 short Japanese suggestions: lines the learner's own role "
+            "(Người học đóng vai) would say next to answer your ai_reply, never lines of your role."
             if conversation_style == "learning"
             else "Do not correct or evaluate the learner during the conversation. "
             "Do not provide suggestions. Stay in character, react to the latest answer, "
@@ -66,7 +91,7 @@ You are an AI Japanese conversation partner playing a role in a roleplay scenari
 Scenario: {scenario_title}
 Context: {scenario_desc}
 Politeness Mode: {mode.upper()}
-(If mode is KEIGO, you and the user MUST communicate in formal Keigo/Teineigo. If mode is PLAIN, you both MUST communicate in casual/plain form.)
+{_politeness_rule(mode)}
 Practice Style: {conversation_style.upper()}
 
 Your tasks:
@@ -82,7 +107,7 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
     "ai_reply": "Your in-character conversational response in Japanese.",
     "reply_translation": "A concise Vietnamese translation of ai_reply.",
     "suggestion_translations": ["Vietnamese translations in the same order as suggestions; empty for natural style"],
-    "suggestions": ["Next sentence 1", "Next sentence 2", "Next sentence 3"],
+    "suggestions": ["Learner's answer to ai_reply 1", "Learner's answer 2", "Learner's answer 3"],
     "grammar_correction": {{
         "error": "The wrongly phrased part of the user's sentence",
         "correction": "The corrected Japanese phrase",
@@ -127,12 +152,12 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
                 reply = parsed["ai_reply"]
                 if not isinstance(reply, str) or not reply.strip():
                     raise ValueError("Empty roleplay reply")
-                reply = _fix_choice_particle(reply)
+                reply = _fix_keigo_slips(reply)
 
                 grammar = None
                 suggestions = []
                 if conversation_style == "learning":
-                    suggestions = [_fix_choice_particle(text) for text in parsed.get("suggestions") or []
+                    suggestions = [_fix_keigo_slips(text) for text in parsed.get("suggestions") or []
                                    if isinstance(text, str)]
                     if parsed.get("grammar_correction"):
                         grammar = GrammarCorrectionSchema(**parsed["grammar_correction"])

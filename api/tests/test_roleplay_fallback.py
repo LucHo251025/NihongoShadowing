@@ -63,12 +63,22 @@ class RoleplayFallbackTests(unittest.TestCase):
 
 class RoleplayGrammarTests(unittest.TestCase):
     def test_broken_choice_question_is_repaired(self):
-        fix = gemini_service._fix_choice_particle
+        fix = gemini_service._fix_keigo_slips
         self.assertEqual(fix('ホットとアイス、どちらなさいますか？'), 'ホットとアイス、どちらになさいますか？')
         self.assertEqual(fix('どちらにななさいますか。'), 'どちらになさいますか。')
         self.assertEqual(fix('どのサイズなさいますか？'), 'どのサイズになさいますか？')
-        for correct in ('どちらになさいますか？', 'サイズはいかがなさいますか？', '何をなさいますか？'):
+        self.assertEqual(fix('ホットとなさいますか？'), 'ホットになさいますか？')
+        self.assertEqual(fix('店内で召し上がりですか？'), '店内でお召し上がりですか？')
+        for correct in ('店内でお召し上がりですか？', '何を召し上がりますか？', 'どちらになさいますか？', 'サイズはいかがなさいますか？', '何をなさいますか？'):
             self.assertEqual(fix(correct), correct)
+
+
+class RoleplayPolitenessTests(unittest.TestCase):
+    def test_casual_mode_keeps_staff_polite(self):
+        plain = gemini_service._politeness_rule('plain')
+        self.assertIn('stays polite', plain)
+        self.assertNotEqual(plain, gemini_service._politeness_rule('keigo'))
+        self.assertNotIn('plain form', gemini_service._politeness_rule('keigo'))
 
 
 class SlowPrimaryClient:
