@@ -182,58 +182,54 @@ class ExerciseInput extends StatelessWidget {
         if ((question['prefix'] as String?)?.isNotEmpty == true)
           JapaneseText(question['prefix'] as String,
               style: Theme.of(context).textTheme.titleLarge),
-        LayoutBuilder(
-            builder: (context, constraints) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var index = 0; index < options.length; index++)
-                      Expanded(
-                          child: Padding(
-                        padding: EdgeInsets.only(
-                            right: index == options.length - 1 ? 0 : 8),
-                        child: Column(children: [
-                          Icon(
-                              index == star
-                                  ? Icons.star_rounded
-                                  : Icons.remove_rounded,
-                              color: index == star
-                                  ? colors.tertiary
-                                  : colors.outlineVariant,
-                              size: 22),
-                          const SizedBox(height: 4),
-                          OutlinedButton(
-                            onPressed: enabled && index < order.length
-                                ? () {
-                                    final next = [...order]..removeAt(index);
-                                    setOrder(next);
-                                  }
-                                : null,
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 4, vertical: 12),
-                              minimumSize: const Size.fromHeight(55),
-                              foregroundColor: colors.onSurface,
-                              disabledForegroundColor: colors.onSurfaceVariant,
-                              backgroundColor: index == star
-                                  ? colors.primaryContainer
-                                  : colors.surface,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: JapaneseText(
-                                index < order.length
-                                    ? '${labels[order[index]]}'
-                                    : '＿',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: index == star
-                                        ? colors.onPrimaryContainer
-                                        : colors.onSurface)),
-                          ),
-                        ]),
-                      )),
-                  ],
-                )),
+        // A long piece wraps, so every slot grows to the tallest one.
+        IntrinsicHeight(
+            child: Row(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var index = 0; index < options.length; index++)
+              Expanded(
+                child: Column(children: [
+                  Icon(
+                      index == star ? Icons.star_rounded : Icons.remove_rounded,
+                      color: index == star
+                          ? colors.tertiary
+                          : colors.outlineVariant,
+                      size: 22),
+                  const SizedBox(height: 4),
+                  Expanded(
+                      child: OutlinedButton(
+                    onPressed: enabled && index < order.length
+                        ? () {
+                            final next = [...order]..removeAt(index);
+                            setOrder(next);
+                          }
+                        : null,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 12),
+                      minimumSize: const Size.fromHeight(55),
+                      foregroundColor: colors.onSurface,
+                      disabledForegroundColor: colors.onSurfaceVariant,
+                      backgroundColor: index == star
+                          ? colors.primaryContainer
+                          : colors.surface,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: JapaneseText(
+                        index < order.length ? '${labels[order[index]]}' : '＿',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: index == star
+                                ? colors.onPrimaryContainer
+                                : colors.onSurface)),
+                  )),
+                ]),
+              ),
+          ],
+        )),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: JapaneseText('${question['suffix'] ?? ''}',
