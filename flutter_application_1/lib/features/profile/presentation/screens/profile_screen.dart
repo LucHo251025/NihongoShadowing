@@ -30,7 +30,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _profileFuture = _loadProfileData();
     _refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) setState(() => _profileFuture = _loadProfileData());
+      if (!mounted) return;
+      final future = _loadProfileData();
+      setState(() {
+        _profileFuture = future;
+      });
     });
   }
 
