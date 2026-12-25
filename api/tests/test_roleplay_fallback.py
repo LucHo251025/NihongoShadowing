@@ -48,6 +48,17 @@ class RoleplayFallbackTests(unittest.TestCase):
         self.assertEqual(calls, ['primary', 'fallback'])
         self.assertEqual(result.ai_reply, 'こんにちは。')
 
+    def test_primary_quota_uses_fallback(self):
+        # Gemini counts quota per model, so the fallback may still answer.
+        calls, result = self.run_reply([429, None])
+        self.assertEqual(calls, ['primary', 'fallback'])
+        self.assertEqual(result.ai_reply, 'こんにちは。')
+
+    def test_quota_on_both_models_reports_failure(self):
+        calls, result = self.run_reply([429, 429])
+        self.assertEqual(calls, ['primary', 'fallback'])
+        self.assertIsNone(result)
+
     def test_bad_key_or_billing_failure_does_not_retry(self):
         for code in (400, 401, 402, 403):
             with self.subTest(code=code):
