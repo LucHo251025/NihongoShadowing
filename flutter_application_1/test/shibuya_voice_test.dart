@@ -48,6 +48,14 @@ void main() {
 
       await tester.tap(find.byTooltip('Nói bằng tiếng Nhật'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Dừng ghi'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không nhận diện được'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Nói bằng tiếng Nhật'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không nhận diện được'), findsNothing);
       speech.result('下書き', complete: false);
       await tester.tap(find.text('Hủy'));
       await tester.pumpAndSettle();

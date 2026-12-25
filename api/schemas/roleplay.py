@@ -1,7 +1,13 @@
-from pydantic import BaseModel
-from typing import List, Optional
-from datetime import datetime
+from pydantic import AfterValidator, BaseModel
+from typing import Annotated, List, Optional
+from datetime import datetime, timezone
 from enum import Enum
+
+def _mark_utc(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+# The database stores naive UTC; without the offset clients read it as local time.
+UtcDatetime = Annotated[datetime, AfterValidator(_mark_utc)]
 
 class RoleplayMode(str, Enum):
     keigo = "keigo"
@@ -38,7 +44,7 @@ class SessionResp(BaseModel):
     id: int
     scenario_id: int
     mode: RoleplayMode
-    created_at: datetime
+    created_at: UtcDatetime
 
     class Config:
         from_attributes = True
@@ -63,7 +69,7 @@ class RoleplayMessageResp(BaseModel):
     content: str
     grammar_correction: Optional[GrammarCorrectionSchema] = None
     suggestions: Optional[List[str]] = None
-    created_at: datetime
+    created_at: UtcDatetime
 
     class Config:
         from_attributes = True
@@ -77,8 +83,8 @@ class SessionHistoryResp(BaseModel):
     message_count: int
     last_message: Optional[str] = None
     last_role: Optional[str] = None
-    created_at: datetime
-    last_message_at: Optional[datetime] = None
+    created_at: UtcDatetime
+    last_message_at: Optional[UtcDatetime] = None
 
 class SessionHistoryDetailResp(BaseModel):
     id: int
@@ -86,5 +92,5 @@ class SessionHistoryDetailResp(BaseModel):
     mode: RoleplayMode
     scenario_title: str
     scenario_description: Optional[str] = None
-    created_at: datetime
+    created_at: UtcDatetime
     messages: List[RoleplayMessageResp] = []

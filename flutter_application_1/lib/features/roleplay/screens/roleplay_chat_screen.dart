@@ -53,6 +53,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       widget.roleplayService ?? RoleplayService();
   int? _sessionId;
   bool _isLoading = false;
+  static const _noSpeechMessage =
+      'Không nhận diện được lời nói. Hãy thử lại hoặc nhập bằng bàn phím.';
   String? _requestError;
   DateTime? _rateLimitUntil;
   Timer? _cooldownTimer;
@@ -107,7 +109,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
           _finishMicState();
           _showMicError(
             _currentVoiceText.isEmpty
-                ? 'Không nhận diện được lời nói. Hãy thử lại hoặc nhập bằng bàn phím.'
+                ? _noSpeechMessage
                 : 'Micro đã dừng. Bạn có thể sửa câu đã nhận diện trước khi gửi.',
           );
         },
@@ -524,6 +526,9 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       _showMicError('Không thể dừng micro. Hãy thử lại.');
     } finally {
       _finishMicState();
+      if (_currentVoiceText.isEmpty && _requestError == null) {
+        _showMicError(_noSpeechMessage);
+      }
       await _cancelSpeech();
       _stoppingMic = false;
     }
