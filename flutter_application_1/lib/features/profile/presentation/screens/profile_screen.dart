@@ -169,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _SheetHandle(),
                   const SizedBox(height: 18),
                   Text(
-                    'Edit profile',
+                    'Chỉnh sửa hồ sơ',
                     style: TextStyle(
                       color: AppColors.primaryText(context),
                       fontSize: 22,
@@ -179,19 +179,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 18),
                   _ProfileTextField(
                     controller: nameController,
-                    label: 'Display name',
+                    label: 'Tên hiển thị',
                     icon: Icons.badge_outlined,
                   ),
                   const SizedBox(height: 16),
                   _ReadOnlyProfileInfoTile(
                     label: 'Email',
-                    value: email?.isNotEmpty == true ? email! : 'No email',
+                    value: email?.isNotEmpty == true ? email! : 'Chưa có email',
                     icon: Icons.email_outlined,
                   ),
                   if (phoneNumber?.isNotEmpty == true) ...[
                     const SizedBox(height: 12),
                     _ReadOnlyProfileInfoTile(
-                      label: 'Phone number',
+                      label: 'Số điện thoại',
                       value: phoneNumber!,
                       icon: Icons.phone_outlined,
                     ),
@@ -216,7 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         });
                       } catch (e) {
                         if (mounted) {
-                          _showSnack('Could not upload avatar: $e');
+                          _showSnack('Không tải được ảnh đại diện: $e');
                         }
                       } finally {
                         if (context.mounted) {
@@ -244,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       onPressed: () async {
                         if (nameController.text.trim().isEmpty) {
-                          _showSnack('Display name is required.');
+                          _showSnack('Vui lòng nhập tên hiển thị.');
                           return;
                         }
 
@@ -259,11 +259,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         } on FirebaseAuthException catch (e) {
                           _showSnack(AuthService.getVietnameseError(e));
                         } catch (e) {
-                          _showSnack('Could not update profile: $e');
+                          _showSnack('Không cập nhật được hồ sơ: $e');
                         }
                       },
                       icon: const Icon(Icons.save_outlined),
-                      label: const Text('Save changes'),
+                      label: const Text('Lưu thay đổi'),
                     ),
                   ),
                 ],
@@ -277,7 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     nameController.dispose();
 
     if (saved == true && mounted) {
-      _showSnack('Profile updated.');
+      _showSnack('Đã cập nhật hồ sơ.');
       setState(() {});
     }
   }
@@ -294,7 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final path = file.path;
     final bytes = file.bytes;
     if ((path == null || path.isEmpty) && (bytes == null || bytes.isEmpty)) {
-      throw Exception('Could not read selected image.');
+      throw Exception('Không đọc được ảnh đã chọn.');
     }
 
     final request = http.MultipartRequest(
@@ -329,7 +329,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final rawUrl = payload['url']?.toString();
     if (rawUrl == null || rawUrl.isEmpty) {
-      throw Exception('Upload response did not include an image URL.');
+      throw Exception('Máy chủ không trả về đường dẫn ảnh.');
     }
 
     final absoluteUrl =
@@ -341,14 +341,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete account?'),
+        title: const Text('Xóa tài khoản?'),
         content: const Text(
-          'This removes your Firebase account from this device session. You may need to sign in again recently before Firebase allows deletion.',
+          'Tài khoản đăng nhập của bạn sẽ bị xóa vĩnh viễn và không thể khôi phục. Có thể bạn cần đăng nhập lại trước khi xóa.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Hủy'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -356,7 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: const Text('Xóa'),
           ),
         ],
       ),
@@ -369,7 +369,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } on FirebaseAuthException catch (e) {
       _showSnack(AuthService.getVietnameseError(e));
     } catch (e) {
-      _showSnack('Could not delete account: $e');
+      _showSnack('Không xóa được tài khoản: $e');
     }
   }
 
@@ -377,12 +377,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final shouldSignOut = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text('You will return to the login screen.'),
+        title: const Text('Đăng xuất?'),
+        content: const Text('Bạn sẽ quay về màn hình đăng nhập.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Hủy'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -390,7 +390,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Sign out'),
+            child: const Text('Đăng xuất'),
           ),
         ],
       ),
@@ -486,8 +486,8 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayName = (user?.displayName?.trim().isNotEmpty ?? false)
         ? user!.displayName!.trim()
-        : 'Learner';
-    final email = user?.email ?? 'No email';
+        : 'Học viên';
+    final email = user?.email ?? 'Chưa có email';
     final photoUrl = user?.photoURL;
 
     return Column(
@@ -761,12 +761,12 @@ class _StatsGrid extends StatelessWidget {
   }
 
   static String _formatStudyTime(int seconds) {
-    if (seconds < 60) return '${seconds}s';
+    if (seconds < 60) return '$seconds giây';
     final minutes = seconds ~/ 60;
-    if (minutes < 60) return '${minutes}m';
+    if (minutes < 60) return '$minutes phút';
     final hours = minutes ~/ 60;
     final remain = minutes % 60;
-    return remain == 0 ? '${hours}h' : '${hours}h ${remain}m';
+    return remain == 0 ? '$hours giờ' : '$hours giờ $remain phút';
   }
 }
 
@@ -816,12 +816,15 @@ class _StatTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppColors.primaryText(context),
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: AppColors.primaryText(context),
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
         ],
@@ -943,7 +946,7 @@ class _ActivityChartPainter extends CustomPainter {
     final today = DateTime.now();
     final days = List.generate(7, (index) {
       final day = today.subtract(Duration(days: 6 - index));
-      const names = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const names = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
       return names[day.weekday - 1];
     });
     const bottomLabelHeight = 24.0;
@@ -1042,20 +1045,20 @@ class _AccountActions extends StatelessWidget {
         children: [
           _ActionRow(
             icon: Icons.edit_outlined,
-            label: 'Edit profile',
+            label: 'Chỉnh sửa hồ sơ',
             onTap: onEditProfile,
           ),
           Divider(height: 1, color: AppColors.divider(context)),
           _ActionRow(
             icon: Icons.delete_outline,
-            label: 'Delete account',
+            label: 'Xóa tài khoản',
             color: AppColors.errorRed,
             onTap: onDeleteAccount,
           ),
           Divider(height: 1, color: AppColors.divider(context)),
           _ActionRow(
             icon: Icons.logout_rounded,
-            label: 'Sign out',
+            label: 'Đăng xuất',
             color: AppColors.toriiRed,
             onTap: onSignOut,
           ),
@@ -1241,7 +1244,7 @@ class _AvatarPicker extends StatelessWidget {
               child: _Avatar(
                 photoUrl: hasPhoto ? photoUrl : null,
                 displayName:
-                    displayName.trim().isEmpty ? 'Learner' : displayName.trim(),
+                    displayName.trim().isEmpty ? 'Học viên' : displayName.trim(),
               ),
             ),
           ),
@@ -1252,7 +1255,7 @@ class _AvatarPicker extends StatelessWidget {
               children: [
                 Text(
                   fileName ??
-                      (hasPhoto ? 'Current avatar' : 'No avatar selected'),
+                      (hasPhoto ? 'Ảnh hiện tại' : 'Chưa chọn ảnh'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1262,7 +1265,7 @@ class _AvatarPicker extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'JPG, PNG, or WebP',
+                  'JPG, PNG hoặc WebP',
                   style: TextStyle(
                     color: AppColors.tertiaryText(context),
                     fontSize: 12,
@@ -1281,13 +1284,13 @@ class _AvatarPicker extends StatelessWidget {
             )
           else ...[
             IconButton(
-              tooltip: 'Choose image',
+              tooltip: 'Chọn ảnh',
               onPressed: onPick,
               icon: const Icon(Icons.photo_library_outlined),
             ),
             if (hasPhoto)
               IconButton(
-                tooltip: 'Remove avatar',
+                tooltip: 'Xóa ảnh',
                 onPressed: onRemove,
                 icon: const Icon(Icons.close_rounded),
               ),
