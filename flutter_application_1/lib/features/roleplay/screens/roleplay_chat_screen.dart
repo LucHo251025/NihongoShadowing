@@ -70,7 +70,6 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
   final Stopwatch _recordingClock = Stopwatch();
   Timer? _recordingTicker;
   double _soundLevel = 0;
-  Map<String, dynamic>? _pendingReply;
   SampleAudioPlayer? _aiPlayer;
   Completer<void>? _aiPlayback;
   String? _playbackError;
@@ -190,7 +189,6 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
     } finally {
       if (mounted && _aiPlayback == playback) {
         setState(() => _aiPlayback = null);
-        _showPendingReply();
       }
     }
   }
@@ -213,16 +211,10 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
     });
     if (!playback.isCompleted) playback.complete();
     await _stopAiAudio();
-    if (mounted) {
-      setState(() => _aiStopping = false);
-      _showPendingReply();
-    }
+    if (mounted) setState(() => _aiStopping = false);
   }
 
-  void _showPendingReply() {
-    final response = _pendingReply;
-    _pendingReply = null;
-    if (response == null) return;
+  void _showReply(Map<String, dynamic> response) {
     if (widget.conversationStyle == 'learning' &&
         response['grammar_correction'] is Map<String, dynamic>) {
       _addGrammarFeedback(
@@ -330,6 +322,11 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
   }
 
   Future<void> _handleSendText(String text) async {
+    // Suggestions are visible while the voice plays, so sending one skips it.
+    if (_aiPlayback != null) {
+      await _skipAiVoice();
+      if (!mounted) return;
+    }
     final trimmedText = text.trim();
     if (trimmedText.isEmpty ||
         _sessionId == null ||
@@ -363,13 +360,11 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       _textController.clear();
       _addMessage(trimmedText, true);
 
-      setState(() {
-        _isLoading = false;
-        _pendingReply = response;
-      });
+      setState(() => _isLoading = false);
       FocusScope.of(context).unfocus();
+      // Show the text at once; waiting for the voice made replies feel slow.
+      _showReply(response);
       unawaited(_playAiVoice(response['ai_reply'] as String));
-      if (!_aiSpeaking) _showPendingReply();
     } catch (e) {
       if (!mounted) return;
       final status = e is RoleplayRequestException ? e.statusCode : null;

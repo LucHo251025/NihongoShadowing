@@ -20,7 +20,7 @@ if _main_key and _main_key not in _GEMINI_KEY_POOL:
 _reading_converter = kakasi()
 
 # Seconds before the fallback model is started alongside a slow primary model.
-_HEDGE_DELAY_SECONDS = float(os.getenv("GEMINI_ROLEPLAY_HEDGE_SECONDS", "6"))
+_HEDGE_DELAY_SECONDS = float(os.getenv("GEMINI_ROLEPLAY_HEDGE_SECONDS", "2"))
 _REQUEST_TIMEOUT_SECONDS = 20
 
 
