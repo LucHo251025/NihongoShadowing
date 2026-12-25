@@ -6,6 +6,7 @@ import 'package:flutter_application_1/features/roleplay/roleplay_service.dart';
 import 'package:flutter_application_1/features/roleplay/screens/roleplay_chat_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/features/roleplay/widgets/grammar_feedback_box.dart';
+import 'package:flutter_application_1/features/roleplay/widgets/suggestion_tray.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -181,22 +182,30 @@ void main() {
                   .first)
               .alignment,
           Alignment.centerRight);
-      await tester.ensureVisible(find.text(suggestion));
-      await tester.pumpAndSettle();
-      expect(tester.getCenter(find.text(suggestion)).dx, greaterThan(640));
       expect(
           tester.widget<TextField>(find.byType(TextField)).readOnly, isFalse);
 
-      // Sending a suggestion while the reply is spoken skips the voice.
+      // Suggestions stay hidden until asked for, then only fill the answer box.
+      expect(find.text(suggestion), findsNothing);
+      await tester.tap(find.text('Cần gợi ý?'));
+      await tester.pumpAndSettle();
+      expect(find.text('NGHĨA CỦA CÂU'), findsOneWidget);
       await tester.tap(find.text(suggestion));
       await tester.pumpAndSettle();
+      expect(spoken, [opener, reply]);
+      expect(find.text('Bạn có thể nói'), findsNothing);
+      expect(find.text('Đổi gợi ý'), findsOneWidget);
+      expect(
+          tester.widget<TextField>(find.byType(TextField)).controller?.text,
+          suggestion);
+
+      await tester.tap(find.byTooltip('Gửi câu trả lời'));
+      await tester.pumpAndSettle();
       expect(spoken, [opener, reply, reply]);
-      expect(find.text('Yamada đang nói…'), findsOneWidget);
-      await tester.ensureVisible(find.text(suggestion).last);
+      expect(find.byType(SuggestionTray), findsNothing);
+      audio.complete();
       await tester.pumpAndSettle();
-      await tester.tap(find.text(suggestion).last);
-      await tester.pumpAndSettle();
-      expect(spoken, [opener, reply, reply, reply]);
+      expect(find.text('Cần gợi ý?'), findsOneWidget);
     },
         () => MockClient((request) async {
               if (request.url.path.endsWith('/tts/sample')) {
@@ -205,8 +214,8 @@ void main() {
                     headers: {'content-type': 'audio/mpeg'});
               }
               if (request.url.path.endsWith('/chat')) {
-                return http.Response(
-                    jsonEncode({
+                return http.Response.bytes(
+                    utf8.encode(jsonEncode({
                       'ai_reply': reply,
                       'grammar_correction': {
                         'error': 'MY ANSWER',
@@ -214,7 +223,8 @@ void main() {
                         'explanation': 'Explanation',
                       },
                       'suggestions': [suggestion],
-                    }),
+                      'suggestion_translations': ['NGHĨA CỦA CÂU'],
+                    })),
                     200,
                     headers: {'content-type': 'application/json'});
               }

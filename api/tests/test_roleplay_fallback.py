@@ -61,6 +61,16 @@ class RoleplayFallbackTests(unittest.TestCase):
         self.assertIsNone(result)
 
 
+class RoleplayGrammarTests(unittest.TestCase):
+    def test_broken_choice_question_is_repaired(self):
+        fix = gemini_service._fix_choice_particle
+        self.assertEqual(fix('ホットとアイス、どちらなさいますか？'), 'ホットとアイス、どちらになさいますか？')
+        self.assertEqual(fix('どちらにななさいますか。'), 'どちらになさいますか。')
+        self.assertEqual(fix('どのサイズなさいますか？'), 'どのサイズになさいますか？')
+        for correct in ('どちらになさいますか？', 'サイズはいかがなさいますか？', '何をなさいますか？'):
+            self.assertEqual(fix(correct), correct)
+
+
 class SlowPrimaryClient:
     """Primary hangs (never answers); fallback answers at once."""
 

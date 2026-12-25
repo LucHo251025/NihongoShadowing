@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 from typing import List
 
 from google import genai
@@ -22,6 +23,13 @@ _reading_converter = kakasi()
 # Seconds before the fallback model is started alongside a slow primary model.
 _HEDGE_DELAY_SECONDS = float(os.getenv("GEMINI_ROLEPLAY_HEDGE_SECONDS", "2"))
 _REQUEST_TIMEOUT_SECONDS = 20
+
+# The fallback model sometimes writes どちらなさいますか or どちらにななさいますか.
+_CHOICE_PARTICLE = re.compile(r"(どちら|どれ|どのサイズ)(?:に?な)?(?=なさいます)")
+
+
+def _fix_choice_particle(text: str) -> str:
+    return _CHOICE_PARTICLE.sub(r"\1に", text)
 
 
 class RoleplayAIUnavailable(Exception):
@@ -65,6 +73,9 @@ Your tasks:
 1. Reply naturally in character. Carry forward facts from earlier turns (order,
    size, takeaway or dine-in). Ask only for information that is still missing.
 2. {learning_instructions}
+3. Learners copy your Japanese, so ai_reply and suggestions must be natural and
+   grammatically correct. Check every particle before answering. In KEIGO,
+   when offering a choice, write AとB、どちらになさいますか.
 
 You MUST completely adhere to the following JSON structure. Output only valid JSON without any markdown block formatting code. For natural style, suggestions must be an empty array and grammar_correction must be null. For learning style, suggestions must have exactly 3 items; grammar_correction must be null or an object.
 {{
@@ -83,7 +94,7 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
         _config = types.GenerateContentConfig(
             system_instruction=system_instruction,
             response_mime_type="application/json",
-            temperature=0.7,
+            temperature=0.4,
         )
         model_name = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
         fallback = os.getenv("GEMINI_ROLEPLAY_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
@@ -116,11 +127,13 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
                 reply = parsed["ai_reply"]
                 if not isinstance(reply, str) or not reply.strip():
                     raise ValueError("Empty roleplay reply")
+                reply = _fix_choice_particle(reply)
 
                 grammar = None
                 suggestions = []
                 if conversation_style == "learning":
-                    suggestions = parsed.get("suggestions") or []
+                    suggestions = [_fix_choice_particle(text) for text in parsed.get("suggestions") or []
+                                   if isinstance(text, str)]
                     if parsed.get("grammar_correction"):
                         grammar = GrammarCorrectionSchema(**parsed["grammar_correction"])
 

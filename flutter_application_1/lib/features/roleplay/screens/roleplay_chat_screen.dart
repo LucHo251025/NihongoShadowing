@@ -5,7 +5,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../widgets/chat_bubble.dart';
 import '../widgets/roleplay_mic_button.dart';
 import '../widgets/grammar_feedback_box.dart';
-import '../widgets/suggestion_chips.dart';
+import '../widgets/suggestion_tray.dart';
 import '../roleplay_service.dart';
 import '../roleplay_theme.dart';
 import 'roleplay_history_screen.dart';
@@ -60,6 +60,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
   Timer? _cooldownTimer;
 
   final List<Widget> _chatItems = [];
+  List<({String text, String? translation})> _suggestions = const [];
+  bool _suggestionsOpen = false;
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -233,13 +235,36 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
         .whereType<String>()
         .toList();
     if (widget.conversationStyle == 'learning' && suggestions.isNotEmpty) {
-      setState(() => _chatItems.add(Align(
-            alignment: Alignment.centerRight,
-            child: SuggestionChips(
-                suggestions: suggestions, onSelect: _handleSendText),
-          )));
-      _scrollToBottom();
+      final translations =
+          (response['suggestion_translations'] as List<dynamic>? ?? [])
+              .whereType<String>()
+              .toList();
+      final translated = translations.length == suggestions.length;
+      setState(() => _suggestions = [
+            for (final (index, text) in suggestions.indexed)
+              (text: text, translation: translated ? translations[index] : null),
+          ]);
     }
+  }
+
+  String? get _chosenSuggestion => _suggestions
+      .map((suggestion) => suggestion.text)
+      .where((text) => text == _textController.text)
+      .firstOrNull;
+
+  void _setSuggestionsOpen(bool open) {
+    if (open) FocusScope.of(context).unfocus();
+    setState(() => _suggestionsOpen = open);
+    if (open) _scrollToBottom();
+  }
+
+  /// Fills the answer box only, so the learner can read or edit before sending.
+  void _chooseSuggestion(String text) {
+    _textController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _setSuggestionsOpen(false);
   }
 
   int get _remainingCooldownSeconds {
@@ -324,11 +349,6 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
   }
 
   Future<void> _handleSendText(String text) async {
-    // Suggestions are visible while the voice plays, so sending one skips it.
-    if (_aiPlayback != null) {
-      await _skipAiVoice();
-      if (!mounted) return;
-    }
     final trimmedText = text.trim();
     if (trimmedText.isEmpty ||
         _sessionId == null ||
@@ -360,6 +380,9 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       );
       if (!mounted) return;
       _textController.clear();
+      // Suggestions answer the previous line only, so they go once it is answered.
+      _suggestions = const [];
+      _suggestionsOpen = false;
       _addMessage(trimmedText, true);
 
       setState(() => _isLoading = false);
@@ -427,7 +450,9 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       final japanese = locales.where((locale) =>
           locale.localeId.toLowerCase().split(RegExp('[-_]')).first == 'ja');
       final localeId = japanese.isEmpty ? 'ja_JP' : japanese.first.localeId;
-      _textBeforeCurrentSegment = _textController.text.trimRight();
+      // Reading a chosen suggestion aloud replaces it instead of repeating it.
+      _textBeforeCurrentSegment =
+          _chosenSuggestion == null ? _textController.text.trimRight() : '';
       if (_textBeforeCurrentSegment.isNotEmpty)
         _textBeforeCurrentSegment += ' ';
       _currentVoiceText = '';
@@ -772,8 +797,20 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
             ),
           if (_isRecording)
             _buildRecordingPanel(context)
-          else
+          else ...[
+            if (_suggestions.isNotEmpty && !_isLoading && !_aiSpeaking)
+              ListenableBuilder(
+                listenable: _textController,
+                builder: (context, _) => SuggestionTray(
+                  suggestions: _suggestions,
+                  open: _suggestionsOpen,
+                  chosen: _chosenSuggestion,
+                  onOpenChanged: _setSuggestionsOpen,
+                  onSelect: _chooseSuggestion,
+                ),
+              ),
             _buildComposer(context),
+          ],
         ],
       ),
     );
@@ -1115,6 +1152,9 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
                             vertical: 15,
                           ),
                         ),
+                        onTap: () {
+                          if (_suggestionsOpen) _setSuggestionsOpen(false);
+                        },
                         onSubmitted: (value) {
                           if (!disabled) _handleSendText(value);
                         },
