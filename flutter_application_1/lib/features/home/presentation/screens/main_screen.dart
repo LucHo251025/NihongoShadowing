@@ -32,6 +32,9 @@ class _MainScreenState extends State<MainScreen> {
 
   int _roadmapRefreshKey = 0;
 
+  // Keeps the open page alive when rotation swaps the bottom bar and sidebar.
+  final _pageKey = GlobalKey();
+
   final _homeScreen = const HomeScreen();
   final _shadowingScreen = const ShadowingTopicListScreen();
   final _chatScreen = const ScenarioSelectionScreen();
@@ -72,6 +75,7 @@ class _MainScreenState extends State<MainScreen> {
         final useSidebar = constraints.maxWidth >= 760;
         final sidebarExpanded = _railExpanded ?? constraints.maxWidth >= 1200;
         final page = AnimatedSwitcher(
+          key: _pageKey,
           duration: const Duration(milliseconds: 280),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
