@@ -897,6 +897,9 @@ async def evaluate_flashcard(
             if result is None:
                 return {'status': 'no_speech'}
             score, transcript = result
+            # Azure can report silence as recognized speech with only punctuation.
+            if not _flashcard_reading(transcript):
+                return {'status': 'no_speech'}
             matched = _flashcard_reading(transcript) in {
                 _flashcard_reading(word), _flashcard_reading(reference)
             }
@@ -914,7 +917,7 @@ async def evaluate_flashcard(
     if GOOGLE_API_KEY:
         try:
             transcript, _ = await _google_stt(raw, 'flashcard.wav', short_sample=True)
-            if not transcript:
+            if not _flashcard_reading(transcript or ''):
                 return {'status': 'no_speech'}
             matched = _flashcard_reading(transcript) in {
                 _flashcard_reading(word), _flashcard_reading(reference)
