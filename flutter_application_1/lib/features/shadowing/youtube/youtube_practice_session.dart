@@ -23,6 +23,7 @@ class YoutubePracticeSession extends StatefulWidget {
     required this.demo,
     required this.initialRange,
     required this.onRangeConfirmed,
+    required this.onBack,
     this.historyUser,
     this.initialHistory,
   });
@@ -34,6 +35,7 @@ class YoutubePracticeSession extends StatefulWidget {
   final YoutubePracticeHistoryEntry? initialHistory;
   final void Function(String videoId, String title, PracticeRange range)
       onRangeConfirmed;
+  final VoidCallback onBack;
 
   @override
   State<YoutubePracticeSession> createState() => _YoutubePracticeSessionState();
@@ -468,7 +470,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   @override
   Widget build(BuildContext context) {
     final range = _range;
-    return LayoutBuilder(builder: (context, constraints) {
+    final page = LayoutBuilder(builder: (context, constraints) {
       final sideBySide = constraints.maxWidth >= _twoColumnMinWidth;
       final scrollPanels =
           sideBySide && constraints.maxHeight >= _minHeightForPanelScrolling;
@@ -525,6 +527,20 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
             );
       return scrollPanels ? content : SingleChildScrollView(child: content);
     });
+    // This page is not a route, so system Back would otherwise close the app.
+    return YoutubeValueBuilder(
+      controller: _player.controller,
+      buildWhen: (previous, next) =>
+          previous.fullScreenOption != next.fullScreenOption,
+      builder: (context, value) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          // In fullscreen, the player handles Back by leaving fullscreen.
+          if (!didPop && !value.fullScreenOption.enabled) widget.onBack();
+        },
+        child: page,
+      ),
+    );
   }
 
   Widget _buildVideoPane(

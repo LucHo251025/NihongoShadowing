@@ -74,6 +74,7 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
                         initialHistory: _initialHistory,
                         historyUser: widget.historyUser,
                         onRangeConfirmed: widget.onRangeConfirmed,
+                        onBack: widget.onBack,
                       ),
                     ),
                   ],
