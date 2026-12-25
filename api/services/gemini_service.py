@@ -155,11 +155,14 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
 
         for key_index, key in enumerate(_GEMINI_KEY_POOL):
             try:
-                return await _first_reply(lambda model: ask(key, model), models)
+                # Another key keeps the better model; on the last key use the fallback.
+                last_key = key_index + 1 == len(_GEMINI_KEY_POOL)
+                return await _first_reply(
+                    lambda model: ask(key, model), models, fallback_on_quota=last_key)
             except Exception as exc:
                 code = getattr(exc, "code", None)
                 # Rotate keys only on quota; other failures already tried every model.
-                if code == 429 and key_index + 1 < len(_GEMINI_KEY_POOL):
+                if code == 429 and not last_key:
                     continue
                 raise RoleplayAIUnavailable(60 if code == 429 else 10) from exc
 
@@ -169,15 +172,20 @@ def _is_transient(error: BaseException) -> bool:
             or isinstance(error, asyncio.TimeoutError))
 
 
-async def _first_reply(ask, models: List[str]):
+async def _first_reply(ask, models: List[str], fallback_on_quota: bool = False):
     """Return the first successful reply, hedging slow models.
 
     The primary model sometimes hangs until the timeout. Rather than wait for
     it, the next model starts after _HEDGE_DELAY_SECONDS (or as soon as the
     current one fails transiently) and whichever answers first wins. Other
-    errors, such as a bad key or quota (429), stop at once: another model with
-    the same key would fail the same way.
+    errors, such as a bad key, stop at once: another model with the same key
+    would fail the same way. Quota (429) is counted per model, so with
+    fallback_on_quota the next model is tried as well.
     """
+    def recoverable(error: BaseException) -> bool:
+        return (_is_transient(error)
+                or (fallback_on_quota and getattr(error, "code", None) == 429))
+
     pending: set[asyncio.Task] = set()
     errors: list[BaseException] = []
 
@@ -198,7 +206,7 @@ async def _first_reply(ask, models: List[str]):
             winner = settle(done)
             if winner is not None:
                 return winner.result()
-            fatal = next((e for e in errors if not _is_transient(e)), None)
+            fatal = next((e for e in errors if not recoverable(e)), None)
             if fatal is not None:
                 raise fatal
         while pending:
@@ -206,7 +214,7 @@ async def _first_reply(ask, models: List[str]):
             winner = settle(done)
             if winner is not None:
                 return winner.result()
-            fatal = next((e for e in errors if not _is_transient(e)), None)
+            fatal = next((e for e in errors if not recoverable(e)), None)
             if fatal is not None:
                 raise fatal
         raise errors[-1]
