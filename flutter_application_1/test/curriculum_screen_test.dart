@@ -719,6 +719,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: CurriculumScreen(api: api)));
     await tester.pumpAndSettle();
     expect(find.text('N5 · 02'), findsOneWidget);
+    expect(find.text('Tôi là sinh viên.'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     await press(tester, 'Kiểm tra đáp án');
     expect(api.submissions, isEmpty);

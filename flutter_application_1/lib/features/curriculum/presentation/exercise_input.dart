@@ -66,8 +66,8 @@ class ExerciseInput extends StatelessWidget {
                   .titleLarge
                   ?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          for (final option in blank['options'] as List)
-            _choice(context, option,
+          for (final (position, option) in (blank['options'] as List).indexed)
+            _choice(context, position, option,
                 selection: index < selected.length ? selected[index] : '',
                 onSelect: (id) {
               final answers = List.generate(
@@ -83,7 +83,8 @@ class ExerciseInput extends StatelessWidget {
     }
     if (options.isNotEmpty) {
       return Column(children: [
-        for (final option in options) _choice(context, option),
+        for (final (position, option) in options.indexed)
+          _choice(context, position, option),
       ]);
     }
     return TextField(
@@ -104,7 +105,7 @@ class ExerciseInput extends StatelessWidget {
     );
   }
 
-  Widget _choice(BuildContext context, dynamic option,
+  Widget _choice(BuildContext context, int position, dynamic option,
       {String? selection, ValueChanged<String>? onSelect}) {
     final colors = Theme.of(context).colorScheme;
     final selected = (selection ?? controller.text) == option['id'];
@@ -135,7 +136,7 @@ class ExerciseInput extends StatelessWidget {
                       selected ? colors.primary : colors.surfaceContainerLow,
                   foregroundColor:
                       selected ? colors.onPrimary : colors.onSurfaceVariant,
-                  child: Text((option['id'] as String).toUpperCase(),
+                  child: Text(String.fromCharCode(65 + position),
                       style: const TextStyle(
                           fontSize: 17, fontWeight: FontWeight.w700)),
                 ),
