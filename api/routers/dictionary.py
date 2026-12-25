@@ -118,10 +118,22 @@ def _pos_vi(pos_en: str) -> str:
 
 
 
+# "để" ở đây là một phần của từ, không phải "để" dịch từ "to".
+_KEEP_DE = re.compile(r"để (?:lại|mắt|ý|dành|tâm|bụng|tang)\b", re.IGNORECASE)
+
+
+def _tidy_meaning(en: str, vi: str) -> str:
+    """Bỏ chữ "để" thừa khi dịch động từ: "to see" → "để xem" → "xem"."""
+    vi = vi.strip()
+    if en.startswith("to ") and vi.lower().startswith("để ") and not _KEEP_DE.match(vi):
+        return vi[3:].lstrip()
+    return vi
+
+
 async def _translate_batch(client: httpx.AsyncClient, texts: list[str]) -> list[str]:
     """
     Dịch một list string sang tiếng Việt bằng cách gộp thành 1 request duy nhất.
-    Dùng separator '||' để tách kết quả.
+    Mỗi nghĩa nằm trên một dòng để Google dịch riêng từng nghĩa.
     Nếu thất bại → trả về texts gốc.
     """
     translated = await _try_translate(client, texts)
@@ -133,9 +145,10 @@ async def _try_translate(client: httpx.AsyncClient, texts: list[str]) -> list[st
     if not texts:
         return []
 
-    separator = " || "
-    joined    = separator.join(t.strip() for t in texts if t.strip())
-    if not joined:
+    # Nối bằng " || " khiến Google coi cả chuỗi là một câu ("to eat" → "đi ăn").
+    lines  = [" ".join(t.split()) for t in texts]
+    joined = "\n".join(lines)
+    if not joined.strip():
         return texts
 
     try:
@@ -154,12 +167,10 @@ async def _try_translate(client: httpx.AsyncClient, texts: list[str]) -> list[st
         if resp.status_code == 200:
             data        = resp.json()
             raw_vi      = "".join(part[0] for part in data[0] if part[0])
-            parts       = raw_vi.split("||")
-            result      = [p.strip() for p in parts]
-
-            while len(result) < len(texts):
-                result.append(texts[len(result)])
-            return result[: len(texts)]
+            parts       = raw_vi.split("\n")
+            # Lệch số dòng thì không biết nghĩa nào ứng với dòng nào.
+            if len(parts) == len(lines):
+                return [_tidy_meaning(en, vi) for en, vi in zip(lines, parts)]
     except Exception:
         pass
 
@@ -214,7 +225,8 @@ async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> tuple[li
             en_defs = sense.get("english_definitions", [])
 
             start, end = sense_en_ranges[i]
-            vi_defs    = all_vi_defs[start:end]
+            # Nhiều từ tiếng Anh gần nghĩa có thể dịch ra cùng một từ tiếng Việt.
+            vi_defs    = list(dict.fromkeys(all_vi_defs[start:end]))
 
             senses_out.append({
                 "parts_of_speech_vi":  [_pos_vi(p) for p in pos_en],
