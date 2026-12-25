@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/kagego_logo.dart';
 import 'package:flutter_application_1/features/onboarding/presentation/screens/onboarding_welcome_screen.dart';
 import 'package:flutter_application_1/features/onboarding/presentation/screens/level_selection_screen.dart';
 import 'package:flutter_application_1/features/auth/services/auth_service.dart';
@@ -62,11 +63,8 @@ class _SplashView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80,
-              height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFBC2428),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(18),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFFBC2428).withValues(alpha: 0.3),
@@ -75,9 +73,7 @@ class _SplashView extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Center(
-                child: Text('🗾', style: TextStyle(fontSize: 40)),
-              ),
+              child: const KageGoLogo(size: 80),
             ),
             const SizedBox(height: 20),
             const Text(
