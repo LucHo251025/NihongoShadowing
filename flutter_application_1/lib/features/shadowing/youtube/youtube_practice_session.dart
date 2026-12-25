@@ -101,8 +101,12 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         return Center(
           child: SizedBox(
             width: width,
+            // A swipe while scrolling must not open fullscreen by accident; the
+            // player's own fullscreen button does that.
             child: YoutubePlayer(
-                controller: _player.controller, aspectRatio: width / height),
+                controller: _player.controller,
+                aspectRatio: width / height,
+                enableFullScreenOnVerticalDrag: false),
           ),
         );
       },

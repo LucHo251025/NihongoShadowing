@@ -11,7 +11,8 @@ class YoutubePracticePlayer extends ChangeNotifier {
       params: assessment
           ? const YoutubePlayerParams(
               showControls: false, enableKeyboard: false)
-          : const YoutubePlayerParams(showControls: true),
+          : const YoutubePlayerParams(
+              showControls: true, showFullscreenButton: true),
       onWebResourceError: (error) {
         if (isFatalWebError(error, playerReady: _state != PlayerState.unknown)) {
           _setError('Không tải được player YouTube.');
