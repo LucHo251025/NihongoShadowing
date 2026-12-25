@@ -38,7 +38,8 @@ class _ChatBubbleState extends State<ChatBubble> {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = AppColors.primaryText(context);
+    final foreground =
+        isUser ? RoleplayTheme.onAction : AppColors.primaryText(context);
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -99,7 +100,7 @@ class _ChatBubbleState extends State<ChatBubble> {
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: isUser
-                            ? RoleplayTheme.inset(context)
+                            ? RoleplayTheme.actionBackground
                             : AppColors.surface(context),
                         borderRadius: BorderRadius.only(
                           topLeft: const Radius.circular(20),
