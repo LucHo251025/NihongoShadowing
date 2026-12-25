@@ -51,6 +51,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Word pieces leave room between the reading and the border',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: FuriganaScope(
+          texts: const {
+            '学校': [
+              {'text': '学校', 'reading': 'がっこう'},
+            ],
+          },
+          child: ExerciseInput(
+            question: const {
+              'type': 'star_order',
+              'star_index': 0,
+              'options': [
+                {'id': 'a', 'text': '学校'},
+                {'id': 'b', 'text': 'へ'},
+              ],
+            },
+            controller: controller,
+            enabled: true,
+            onChanged: (_) {},
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    ));
+
+    final button = tester.getRect(find.ancestor(
+        of: find.text('学校'), matching: find.byType(OutlinedButton)));
+    expect(tester.getRect(find.text('がっこう')).top - button.top,
+        greaterThanOrEqualTo(6));
+    expect(button.bottom - tester.getRect(find.text('学校')).bottom,
+        greaterThanOrEqualTo(6));
+  });
+
   testWidgets('Choices are lettered by position and answered by id',
       (tester) async {
     final controller = TextEditingController();
