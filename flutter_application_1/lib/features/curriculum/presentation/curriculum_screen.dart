@@ -1080,7 +1080,7 @@ class _StudyLessonState extends State<_StudyLesson> {
           ],
         ),
       ),
-      if (question['translation_vi'] != null && _next['action'] != 'vocab_test') ...[
+      if (question['translation_vi'] != null) ...[
         const SizedBox(height: 10),
         Text(question['translation_vi'] as String,
             style: theme.textTheme.bodyLarge

@@ -50,4 +50,33 @@ void main() {
     expect(firstKanji.top, closeTo(secondKanji.top, 1));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Choices are lettered by position and answered by id',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    String? answer;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ExerciseInput(
+          question: const {
+            'type': 'multiple_choice_cloze',
+            'options': [
+              {'id': 'c', 'text': 'か'},
+              {'id': 'a', 'text': 'さ'},
+            ],
+          },
+          controller: controller,
+          enabled: true,
+          onChanged: (value) => answer = value,
+          onSubmit: () {},
+        ),
+      ),
+    ));
+    expect(find.text('C'), findsNothing);
+    expect(tester.getTopLeft(find.text('A')).dy,
+        lessThan(tester.getTopLeft(find.text('B')).dy));
+    await tester.tap(find.text('A'));
+    expect(answer, 'c');
+  });
 }

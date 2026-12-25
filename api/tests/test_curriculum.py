@@ -263,6 +263,23 @@ class CurriculumTests(unittest.TestCase):
         self.assertIsNone(catalog[0]['current_stage'])
         self.assertTrue(catalog[1]['unlocked'])
 
+    def test_kana_quiz_answers_cannot_be_guessed_from_a_pattern(self):
+        from api.scripts.add_kana_foundation import build
+        from api.services.curriculum_service import public_exercise
+        exercises = build()['exercises']
+        positions, wrong = [], []
+        for exercise in exercises:
+            answer = exercise['accepted_answers'][0]
+            shown = public_exercise(CurriculumExercise(content=exercise))['options']
+            self.assertCountEqual(shown, exercise['options'])
+            self.assertEqual(len({o['text'] for o in shown}), 4)
+            positions.append([o['id'] for o in shown].index(answer))
+            wrong += [o['text'] for o in shown if o['id'] != answer]
+        self.assertEqual(set(positions), {0, 1, 2, 3})
+        for period in range(1, 6):
+            self.assertNotEqual(positions[period:], positions[:-period])
+        self.assertEqual({wrong.count(text) for text in wrong}, {3})
+
     def test_kana_install_does_not_relock_existing_n5_learner(self):
         self.start()
         before = self.get('/progress')

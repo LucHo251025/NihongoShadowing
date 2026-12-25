@@ -1,6 +1,7 @@
 """Rule-based grading; model output never changes scores or progression."""
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 import json
 import unicodedata
 
@@ -79,7 +80,13 @@ def exercises(db, unit_id, stage):
 def public_exercise(row):
     keys = ("exercise_id", "unit_id", "target_item_ids", "type", "prompt", "options",
             "sentence_ja", "translation_vi", "prefix", "suffix", "star_index", "jlpt_item_type", "blanks")
-    return {key: row.content[key] for key in keys if key in row.content}
+    result = {key: row.content[key] for key in keys if key in row.content}
+    if result.get("type") == "multiple_choice_cloze" and "options" in result:
+        # Authored positions can follow a pattern. Grading uses option ids, so a
+        # stable per-question order hides it without touching saved answers.
+        result["options"] = sorted(result["options"], key=lambda option: sha256(
+            f"{result.get('exercise_id')}:{option['id']}".encode()).digest())
+    return result
 
 
 def canonical_exercise_id(key, replacements):

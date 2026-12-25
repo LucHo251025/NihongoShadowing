@@ -62,8 +62,8 @@ def build():
                           'translation_vi': f'Hàng {sounds[0]} · {script}', 'meaning_language': 'vi'})
             # One short recognition check per row; not a claim of full kana mastery.
             answer = chars[0]
-            pool = [r[column][0] for r in ROWS if r[column][0] != answer]
-            choices = [answer] + pool[:3]
+            # Rotate the wrong choices so the answer is not the only unfamiliar kana.
+            choices = [answer] + [ROWS[(index + step) % len(ROWS)][column][0] for step in (1, 3, 4)]
             offset = index % 4
             choices = choices[offset:] + choices[:offset]
             exercise_id = f'{UNIT_ID}:{script.lower()}:{index}:v1'
