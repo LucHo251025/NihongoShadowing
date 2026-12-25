@@ -89,6 +89,45 @@ void main() {
         greaterThanOrEqualTo(6));
   });
 
+  testWidgets('Answer slots share one size when a long piece wraps',
+      (tester) async {
+    final controller = TextEditingController(text: '["a","b"]');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 320,
+            child: ExerciseInput(
+              question: const {
+                'type': 'star_order',
+                'star_index': 0,
+                'options': [
+                  {'id': 'a', 'text': '歌ったりします'},
+                  {'id': 'b', 'text': 'と'},
+                  {'id': 'c', 'text': '友達'},
+                  {'id': 'd', 'text': 'は'},
+                ],
+              },
+              controller: controller,
+              enabled: true,
+              onChanged: (_) {},
+              onSubmit: () {},
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    final slots = find.byType(OutlinedButton);
+    final first = tester.getSize(slots.at(0));
+    expect(first.height, greaterThan(55));
+    for (var index = 1; index < 4; index++) {
+      expect(tester.getSize(slots.at(index)), first);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Choices are lettered by position and answered by id',
       (tester) async {
     final controller = TextEditingController();
