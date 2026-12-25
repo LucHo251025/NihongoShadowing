@@ -49,6 +49,13 @@ class FlashcardPronunciationTests(unittest.TestCase):
         assess.assert_called_once_with(self.clip, 'ほん')
         self.assertEqual(self._submit(b'not audio').status_code, 422)
 
+    @patch.object(evaluation, 'AZURE_SPEECH_KEY', 'test key')
+    def test_silence_is_not_scored_as_a_wrong_pronunciation(self):
+        for transcript in ('', '。', ' . '):
+            with self.subTest(transcript=transcript), patch.object(
+                    evaluation, '_assess_flashcard_with_azure', return_value=(0, transcript)):
+                self.assertEqual(self._submit().json(), {'status': 'no_speech'})
+
     @patch.object(evaluation, 'AZURE_SPEECH_KEY', '')
     @patch.object(evaluation, 'GOOGLE_API_KEY', '')
     @patch.object(evaluation.flashcard_speech, 'available', return_value=False)
