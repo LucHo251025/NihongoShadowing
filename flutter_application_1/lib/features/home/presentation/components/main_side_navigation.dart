@@ -55,8 +55,11 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final showLabels = constraints.maxWidth >= 166;
+            // Tighter on a phone held sideways, so every item stays in view.
+            final short = constraints.maxHeight < 420;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(15, 18, 16, 18),
+              padding: EdgeInsets.fromLTRB(
+                  15, short ? 4 : 18, 16, short ? 4 : 18),
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
@@ -76,11 +79,11 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: short ? 2 : 24),
                 for (final (index, (icon, selectedIcon, label))
                     in _items.indexed)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: EdgeInsets.symmetric(vertical: short ? 1 : 4),
                     child: Semantics(
                       selected: widget.currentIndex == index,
                       label: showLabels ? null : label,
