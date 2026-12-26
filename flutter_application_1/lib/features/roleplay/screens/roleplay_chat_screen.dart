@@ -62,6 +62,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
   final List<Widget> _chatItems = [];
   List<({String text, String? translation})> _suggestions = const [];
   bool _suggestionsOpen = false;
+  GlobalKey _lastReplyKey = GlobalKey();
+  Orientation? _orientation;
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -252,10 +254,30 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       .where((text) => text == _textController.text)
       .firstOrNull;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final orientation = MediaQuery.orientationOf(context);
+    final rotated = _orientation != null && _orientation != orientation;
+    _orientation = orientation;
+    if (rotated && _suggestionsOpen) _showLastReply();
+  }
+
   void _setSuggestionsOpen(bool open) {
     if (open) FocusScope.of(context).unfocus();
     setState(() => _suggestionsOpen = open);
-    if (open) _scrollToBottom();
+    if (open) _showLastReply();
+  }
+
+  /// Keeps the question readable above the open suggestions. On a tall screen
+  /// this is the same as scrolling to the bottom.
+  void _showLastReply() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final reply = _lastReplyKey.currentContext;
+      if (!mounted || reply == null) return;
+      unawaited(Scrollable.ensureVisible(reply,
+          duration: const Duration(milliseconds: 250), curve: Curves.easeOut));
+    });
   }
 
   /// Fills the answer box only, so the learner can read or edit before sending.
@@ -306,8 +328,10 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
   void _addMessage(String text, bool isUser,
       {bool canListen = false, String? reading, String? translation}) {
     if (!mounted) return;
+    if (!isUser) _lastReplyKey = GlobalKey();
     setState(() {
       _chatItems.add(ChatBubble(
+        key: isUser ? null : _lastReplyKey,
         text: text,
         isUser: isUser,
         canListen: canListen,
