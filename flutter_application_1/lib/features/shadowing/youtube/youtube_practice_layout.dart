@@ -14,6 +14,7 @@ class YoutubePracticeLayout extends StatelessWidget {
     required this.header,
     required this.player,
     required this.playerHasFixedSize,
+    required this.playback,
     required this.controls,
     required this.transcript,
   });
@@ -23,6 +24,7 @@ class YoutubePracticeLayout extends StatelessWidget {
   static const _aspectRatio = 16 / 9;
   // YouTube needs 200, plus the loading line under the video.
   static const _minPlayerHeight = 204.0;
+  static const _playbackHeight = 56.0;
   static const _twoPanelMinWidth = 800.0;
   static const _twoPanelMinHeight = 620.0;
   static const _videoBesideMinWidth = 560.0;
@@ -32,15 +34,26 @@ class YoutubePracticeLayout extends StatelessWidget {
 
   /// False when [player] is an error message that sizes itself.
   final bool playerHasFixedSize;
+
+  /// Stays under the video, so it is in reach wherever the page is scrolled.
+  final Widget playback;
   final PracticePanel controls;
   final PracticePanel transcript;
 
-  Widget _player(double width, double maxHeight) => playerHasFixedSize
-      ? SizedBox(
-          height: math.max(
-              _minPlayerHeight, math.min(width / _aspectRatio, maxHeight)),
-          child: player)
-      : player;
+  Widget _player(double width, double maxHeight) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (playerHasFixedSize)
+            SizedBox(
+                height: math.max(_minPlayerHeight,
+                    math.min(width / _aspectRatio, maxHeight)),
+                child: player)
+          else
+            player,
+          playback,
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +106,9 @@ class YoutubePracticeLayout extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: playerWidth, child: _player(playerWidth, height)),
+        SizedBox(
+            width: playerWidth,
+            child: _player(playerWidth, height - _playbackHeight)),
         const SizedBox(width: _panelGap),
         Expanded(
           child: SingleChildScrollView(

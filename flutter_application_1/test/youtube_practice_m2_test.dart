@@ -62,10 +62,6 @@ void main() {
           practice: practice,
           scrollable: true,
           hasPlayerError: false,
-          playing: true,
-          canPlay: true,
-          onTogglePlayback: () {},
-          onSeek: null,
         ),
       ),
     ));

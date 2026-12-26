@@ -9,6 +9,7 @@ import 'youtube_demo_lesson.dart';
 import 'youtube_check_dialog.dart';
 import 'youtube_history_api.dart';
 import 'youtube_notebook.dart';
+import 'youtube_playback_bar.dart';
 import 'youtube_practice_controller.dart';
 import 'youtube_practice_controls.dart';
 import 'youtube_practice_layout.dart';
@@ -480,6 +481,15 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       header: widget.header,
       player: _buildPlayer(),
       playerHasFixedSize: playerError == null,
+      playback: playerError != null
+          ? const SizedBox.shrink()
+          : YoutubePlaybackBar(
+              practice: _practice,
+              playing: _player.state == PlayerState.playing,
+              canPlay: ready && _player.state != PlayerState.buffering,
+              onTogglePlayback: _togglePlayback,
+              onSeek: ready && _player.duration != null ? _skip : null,
+            ),
       controls: _buildControls,
       transcript: (context, scrollable) => YoutubePracticeTranscript(
         range: _confirmedRange,
@@ -489,10 +499,6 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         practice: _practice,
         scrollable: scrollable,
         hasPlayerError: playerError != null,
-        playing: _player.state == PlayerState.playing,
-        canPlay: ready && _player.state != PlayerState.buffering,
-        onTogglePlayback: _togglePlayback,
-        onSeek: ready && _player.duration != null ? _skip : null,
         onLookup: (sentence) =>
             lookupYoutubeSubtitle(context, widget.videoId, sentence),
       ),
