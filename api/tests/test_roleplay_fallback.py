@@ -92,6 +92,32 @@ class RoleplayPolitenessTests(unittest.TestCase):
         self.assertNotIn('plain form', gemini_service._politeness_rule('keigo'))
 
 
+class RoleplayRoleTests(unittest.TestCase):
+    def test_prompt_names_both_roles_when_they_are_swapped(self):
+        # Same wording as _scenarioContext in roleplay_chat_screen.dart.
+        context = (
+            'Bạn đang gọi đồ uống tại một quán cà phê. Người học đóng vai Nhân viên quán. '
+            'AI đóng vai Khách gọi món (Tại quán cà phê). Lời mở đầu của AI: すみません。')
+        prompts = []
+
+        class Client(FakeClient):
+            async def generate_content(self, **kwargs):
+                prompts.append(kwargs['config'].system_instruction)
+                return await super().generate_content(**kwargs)
+
+        with patch.object(gemini_service, '_GEMINI_KEY_POOL', ['key']), patch.object(
+            gemini_service.genai, 'Client', side_effect=lambda **kwargs: Client([], [None], **kwargs)
+        ):
+            asyncio.run(gemini_service.RoleplayAIService.generate_reply(
+                'Cafe', context, 'keigo', [], 'かしこまりました。'))
+        self.assertIn('you are Khách gọi món; the learner is Nhân viên quán.', prompts[0])
+        self.assertIn('Every suggestion is spoken by Nhân viên quán to Khách gọi món', prompts[0])
+
+    def test_description_without_roles_adds_nothing(self):
+        self.assertEqual(gemini_service._role_rule('Một cuộc trò chuyện.'), '')
+        self.assertEqual(gemini_service._role_rule(''), '')
+
+
 class SlowPrimaryClient:
     """Primary hangs (never answers); fallback answers at once."""
 

@@ -56,6 +56,28 @@ def _politeness_rule(mode: str) -> str:
     return _PLAIN_RULE if mode.lower() == "plain" else _KEIGO_RULE
 
 
+# roleplay_chat_screen.dart puts both roles in the scenario description.
+_ROLES = re.compile(r"Người học đóng vai ([^.]+)\. AI đóng vai ([^.(]+)")
+
+
+def _role_rule(scenario_desc: str) -> str:
+    """Say who plays whom: the context reads the same when the roles are swapped."""
+    match = _ROLES.search(scenario_desc)
+    if match is None:
+        return ""
+    learner, partner = (role.strip() for role in match.groups())
+    return (
+        f"Roles: you are {partner}; the learner is {learner}. These roles decide who says what, "
+        "even if the context describes the scene from the other side.\n"
+        f"- ai_reply is spoken by {partner}.\n"
+        f"- Every suggestion is spoken by {learner} to {partner}, right after ai_reply. "
+        f"If {learner} serves customers, suggestions are service lines: confirm the order or "
+        "request, ask for missing details, give the price or guide the customer, always in です・ます. "
+        f"They never order, request or choose as {partner} would, and never repeat ai_reply. "
+        "suggestion_translations keep the same speaker and listener."
+    )
+
+
 class RoleplayAIUnavailable(Exception):
     def __init__(self, retry_after_seconds: int):
         super().__init__("Roleplay AI is temporarily unavailable.")
@@ -90,6 +112,7 @@ class RoleplayAIService:
 You are an AI Japanese conversation partner playing a role in a roleplay scenario.
 Scenario: {scenario_title}
 Context: {scenario_desc}
+{_role_rule(scenario_desc)}
 Politeness Mode: {mode.upper()}
 {_politeness_rule(mode)}
 Practice Style: {conversation_style.upper()}
