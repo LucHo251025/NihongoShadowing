@@ -31,6 +31,8 @@ class YoutubePracticeScreen extends StatefulWidget {
 
 class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
   Key _playerKey = UniqueKey();
+  // Keeps the typed link when a new video replaces the session.
+  final _formKey = GlobalKey();
   late String _videoId = widget.videoId;
   late YoutubePracticeHistoryEntry? _initialHistory = widget.initialHistory;
 
@@ -56,28 +58,21 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
               constraints: const BoxConstraints(maxWidth: 1320),
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    YoutubeVideoForm(
-                      initialVideoId: widget.videoId,
-                      demoVideoId: demo?.videoId,
-                      onOpen: _openVideo,
-                    ),
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: YoutubePracticeSession(
-                        key: _playerKey,
-                        videoId: _videoId,
-                        demo: demo?.videoId == _videoId ? demo : null,
-                        initialRange: _initialHistory?.range,
-                        initialHistory: _initialHistory,
-                        historyUser: widget.historyUser,
-                        onRangeConfirmed: widget.onRangeConfirmed,
-                        onBack: widget.onBack,
-                      ),
-                    ),
-                  ],
+                child: YoutubePracticeSession(
+                  key: _playerKey,
+                  videoId: _videoId,
+                  demo: demo?.videoId == _videoId ? demo : null,
+                  initialRange: _initialHistory?.range,
+                  initialHistory: _initialHistory,
+                  historyUser: widget.historyUser,
+                  onRangeConfirmed: widget.onRangeConfirmed,
+                  onBack: widget.onBack,
+                  header: YoutubeVideoForm(
+                    key: _formKey,
+                    initialVideoId: widget.videoId,
+                    demoVideoId: demo?.videoId,
+                    onOpen: _openVideo,
+                  ),
                 ),
               ),
             ),

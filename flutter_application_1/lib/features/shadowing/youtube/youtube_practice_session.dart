@@ -11,6 +11,7 @@ import 'youtube_history_api.dart';
 import 'youtube_notebook.dart';
 import 'youtube_practice_controller.dart';
 import 'youtube_practice_controls.dart';
+import 'youtube_practice_layout.dart';
 import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
 import 'youtube_practice_transcript.dart';
@@ -24,6 +25,7 @@ class YoutubePracticeSession extends StatefulWidget {
     required this.initialRange,
     required this.onRangeConfirmed,
     required this.onBack,
+    required this.header,
     this.historyUser,
     this.initialHistory,
   });
@@ -36,19 +38,15 @@ class YoutubePracticeSession extends StatefulWidget {
   final void Function(String videoId, String title, PracticeRange range)
       onRangeConfirmed;
   final VoidCallback onBack;
+  final Widget header;
 
   @override
   State<YoutubePracticeSession> createState() => _YoutubePracticeSessionState();
 }
 
 class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
-  static const _twoColumnMinWidth = 800.0;
-  static const _minHeightForPanelScrolling = 540.0;
-  static const _panelGap = 24.0;
   static const _playerAspectRatio = 16 / 9;
   static const _minPlayerHeight = 200.0;
-  static const _desktopPlayerHeightRatio = 0.48;
-  static const _singleColumnPlayerHeightRatio = 0.64;
   static const _restDuration = Duration(seconds: 2);
 
   late final YoutubePracticePlayer _player;
@@ -106,6 +104,9 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
             child: YoutubePlayer(
                 controller: _player.controller,
                 aspectRatio: width / height,
+                // Turning the device re-opens fullscreen after every Back, so
+                // the transcript could not be reached sideways.
+                autoFullScreen: false,
                 enableFullScreenOnVerticalDrag: false),
           ),
         );
@@ -473,64 +474,29 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
 
   @override
   Widget build(BuildContext context) {
-    final range = _range;
-    final page = LayoutBuilder(builder: (context, constraints) {
-      final sideBySide = constraints.maxWidth >= _twoColumnMinWidth;
-      final scrollPanels =
-          sideBySide && constraints.maxHeight >= _minHeightForPanelScrolling;
-      final playerHeight = math.max(
-        _minPlayerHeight,
-        math.min(
-          constraints.maxWidth / _playerAspectRatio,
-          constraints.maxHeight *
-              (sideBySide
-                  ? _desktopPlayerHeightRatio
-                  : _singleColumnPlayerHeightRatio),
-        ),
-      );
-      final video = _buildVideoPane(
-        range,
-        playerHeight: playerHeight,
-        scrollControls: scrollPanels,
-      );
-      final ready =
-          _player.error == null && _player.state != PlayerState.unknown;
-      final transcript = YoutubePracticeTranscript(
+    final playerError = _player.error;
+    final ready = playerError == null && _player.state != PlayerState.unknown;
+    final page = YoutubePracticeLayout(
+      header: widget.header,
+      player: _buildPlayer(),
+      playerHasFixedSize: playerError == null,
+      controls: _buildControls,
+      transcript: (context, scrollable) => YoutubePracticeTranscript(
         range: _confirmedRange,
         sentences: _transcript?.sentences,
-        subtitleControls:
-            _player.error == null ? _buildSubtitleControls() : null,
+        subtitleControls: playerError == null ? _buildSubtitleControls() : null,
         activeSentence: _activeSentence,
         practice: _practice,
-        scrollable: scrollPanels,
-        hasPlayerError: _player.error != null,
+        scrollable: scrollable,
+        hasPlayerError: playerError != null,
         playing: _player.state == PlayerState.playing,
         canPlay: ready && _player.state != PlayerState.buffering,
         onTogglePlayback: _togglePlayback,
         onSeek: ready && _player.duration != null ? _skip : null,
         onLookup: (sentence) =>
             lookupYoutubeSubtitle(context, widget.videoId, sentence),
-      );
-      final content = sideBySide
-          ? Row(
-              crossAxisAlignment: scrollPanels
-                  ? CrossAxisAlignment.stretch
-                  : CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: video),
-                if (scrollPanels)
-                  const VerticalDivider(width: _panelGap)
-                else
-                  const SizedBox(width: _panelGap),
-                Expanded(flex: 2, child: transcript),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [video, const SizedBox(height: _panelGap), transcript],
-            );
-      return scrollPanels ? content : SingleChildScrollView(child: content);
-    });
+      ),
+    );
     // This page is not a route, so system Back would otherwise close the app.
     return YoutubeValueBuilder(
       controller: _player.controller,
@@ -547,14 +513,30 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     );
   }
 
-  Widget _buildVideoPane(
-    PracticeRange? range, {
-    required double playerHeight,
-    required bool scrollControls,
-  }) {
+  Widget _buildPlayer() {
+    if (_player.error case final error?) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text('$error Bạn có thể mở link trực tiếp trên YouTube.'),
+        ),
+      );
+    }
+    return Column(children: [
+      Expanded(child: _playerView),
+      SizedBox(
+        height: 4,
+        child: _player.state == PlayerState.buffering
+            ? const LinearProgressIndicator(semanticsLabel: 'Đang tải video')
+            : null,
+      ),
+    ]);
+  }
+
+  Widget _buildControls(BuildContext context, bool scrollable) {
+    if (_player.error != null) return const SizedBox.shrink();
+    final range = _range;
     final duration = _player.duration;
-    final playerError = _player.error;
-    final buffering = _player.state == PlayerState.buffering;
     final controls = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -583,39 +565,21 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (playerError != null)
-          Card(
-              child: Padding(
-            padding: const EdgeInsets.all(16),
-            child:
-                Text('$playerError Bạn có thể mở link trực tiếp trên YouTube.'),
-          ))
-        else ...[
-          SizedBox(height: playerHeight, child: _playerView),
-          SizedBox(
-            height: 4,
-            child: buffering
-                ? const LinearProgressIndicator(
-                    semanticsLabel: 'Đang tải video')
-                : null,
+        if (scrollable)
+          Expanded(
+            child: SingleChildScrollView(primary: false, child: controls),
+          )
+        else
+          controls,
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.icon(
+            onPressed: _canCheck && !_openingCheck ? _showCheck : null,
+            icon: const Icon(Icons.fact_check_outlined),
+            label: const Text('Kiểm tra'),
           ),
-          const SizedBox(height: 16),
-          if (scrollControls)
-            Expanded(
-              child: SingleChildScrollView(primary: false, child: controls),
-            )
-          else
-            controls,
-          const SizedBox(height: 16),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.icon(
-              onPressed: _canCheck && !_openingCheck ? _showCheck : null,
-              icon: const Icon(Icons.fact_check_outlined),
-              label: const Text('Kiểm tra'),
-            ),
-          ),
-        ],
+        ),
       ],
     );
   }
