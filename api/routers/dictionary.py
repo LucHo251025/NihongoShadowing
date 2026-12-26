@@ -226,6 +226,24 @@ async def _try_translate(client: httpx.AsyncClient, texts: list[str]) -> list[st
 _NAME_TYPES = {"Wikipedia definition", "Place"}
 
 
+_VULGAR_TAG = "Vulgar expression or word"
+
+
+def _without_vulgar(items: list[dict]) -> list[dict]:
+    """Bỏ nghĩa tục (kể cả ở từ thường như 出る); từ chỉ có nghĩa tục thì bỏ cả từ."""
+    clean = []
+    for item in items:
+        senses = item.get("senses", [])
+        kept = [sense for sense in senses if _VULGAR_TAG not in sense.get("tags", [])]
+        # Còn lại toàn tên riêng (bài Wikipedia về chính nghĩa tục đó) thì cũng bỏ.
+        if len(kept) < len(senses) and all(
+            not _NAME_TYPES.isdisjoint(sense.get("parts_of_speech", [])) for sense in kept
+        ):
+            continue
+        clean.append({**item, "senses": kept})
+    return clean
+
+
 def _dictionary_senses(senses: list[dict]) -> list[dict]:
     """Bỏ mục tên riêng nếu từ đã có nghĩa từ điển."""
     real = [sense for sense in senses
@@ -240,7 +258,7 @@ async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> tuple[li
     (tối đa TRANSLATE_CONCURRENCY request cùng lúc), giữ nguyên thứ tự.
     Trả về (entries, đã dịch được hết hay chưa).
     """
-    items     = raw.get("data", [])[:MAX_ENTRIES]
+    items     = _without_vulgar(raw.get("data", []))[:MAX_ENTRIES]
     semaphore = asyncio.Semaphore(TRANSLATE_CONCURRENCY)
     failed    = False
 

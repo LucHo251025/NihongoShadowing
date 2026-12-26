@@ -65,6 +65,16 @@ class DictionaryTranslationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(dictionary._dictionary_senses([noun, place, wiki]), [noun])
         self.assertEqual(dictionary._dictionary_senses([place, wiki]), [place, wiki])
 
+    def test_vulgar_meanings_are_hidden(self):
+        noun = {"parts_of_speech": ["Noun"], "tags": []}
+        vulgar = {"parts_of_speech": ["Noun"], "tags": ["Slang", "Vulgar expression or word"]}
+        wiki = {"parts_of_speech": ["Wikipedia definition"], "tags": []}
+        clean = dictionary._without_vulgar
+        self.assertEqual(clean([{"slug": "駅弁", "senses": [noun, vulgar, wiki]}]),
+                         [{"slug": "駅弁", "senses": [noun, wiki]}])
+        self.assertEqual(clean([{"senses": [vulgar]}, {"senses": [vulgar, wiki]}]), [])
+        self.assertEqual(clean([{"senses": [wiki]}]), [{"senses": [wiki]}])
+
     def test_only_the_extra_de_is_removed(self):
         tidy = dictionary._tidy_meaning
         self.assertEqual(tidy("to see", "để xem"), "xem")
