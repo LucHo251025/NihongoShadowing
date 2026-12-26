@@ -71,6 +71,8 @@ _POS_MAP: dict[str, str] = {
     "Intransitive verb":                   "Nội động từ",
     "i-adjective":                         "Tính từ い",
     "na-adjective":                        "Tính từ な",
+    "I-adjective (keiyoushi)":             "Tính từ い",
+    "Na-adjective (keiyodoshi)":           "Tính từ な",
     "Adverb":                              "Phó từ",
     "Adverb taking the 'to' particle":     "Phó từ (と)",
     "Conjunction":                         "Liên từ",
@@ -130,18 +132,58 @@ def _tidy_meaning(en: str, vi: str) -> str:
     return vi
 
 
-async def _translate_batch(client: httpx.AsyncClient, texts: list[str]) -> list[str]:
+# Giới từ phụ như "to leave (for)" làm Google dịch sai thành "để lại (cho)".
+_LONE_PREPOSITION = re.compile(
+    r"\s*\((?:for|from|to|towards?|with|at|in|on|of|by|into|onto|up|out|off)\)", re.IGNORECASE)
+# "counter" đứng riêng bị dịch thành "quầy" (hàng) thay vì từ đếm.
+_COUNTER_FOR = re.compile(r"^counter for\b", re.IGNORECASE)
+# Dấu phẩy nằm ngoài ngoặc: "treo (áo, tranh), móc" → "treo (áo, tranh)" và "móc".
+_OUTER_COMMA = re.compile(r",\s*(?![^()]*\))")
+
+
+def _split_meanings(en_defs: list[str], vi: str) -> list[str]:
+    """Tách dòng đã dịch của một nhóm nghĩa thành từng nghĩa, bỏ nghĩa trùng."""
+    if any(_OUTER_COMMA.search(en) for en in en_defs):
+        # Bản thân nghĩa có dấu phẩy nên không biết tách ở đâu.
+        parts = [vi]
+    else:
+        parts = _OUTER_COMMA.split(vi)
+    verb = "to " if en_defs[0].startswith("to ") else ""
+    unique: dict[str, str] = {}
+    for part in parts:
+        part = _tidy_meaning(verb, part)
+        # Google dịch "to rent" thành "cho thuê", ngược nghĩa với 借りる.
+        if part.lower() == "cho thuê" and "to rent" in en_defs:
+            part = "thuê"
+        if part:
+            unique.setdefault(part.lower(), part)
+    return list(unique.values())
+
+
+async def _translate_groups(
+    client: httpx.AsyncClient, groups: list[list[str]]
+) -> list[list[str]] | None:
     """
-    Dịch một list string sang tiếng Việt bằng cách gộp thành 1 request duy nhất.
-    Mỗi nghĩa nằm trên một dòng để Google dịch riêng từng nghĩa.
-    Nếu thất bại → trả về texts gốc.
+    Dịch từng nhóm nghĩa, mỗi nhóm một dòng, để các từ trong nhóm làm rõ nghĩa
+    cho nhau: "sound" đứng một mình thành "âm thanh", đứng cạnh "safe, secure"
+    thì thành "ổn định". Trả về None khi không dịch được.
     """
-    translated = await _try_translate(client, texts)
-    return texts if translated is None else translated
+    lines = [
+        ", ".join(_COUNTER_FOR.sub("used to count", _LONE_PREPOSITION.sub("", en)) for en in group)
+        for group in groups
+    ]
+    translated = await _try_translate(client, lines)
+    if translated is None:
+        return None
+    return [_split_meanings(group, vi) if group else []
+            for group, vi in zip(groups, translated)]
 
 
 async def _try_translate(client: httpx.AsyncClient, texts: list[str]) -> list[str] | None:
-    """Như _translate_batch nhưng trả về None khi không dịch được."""
+    """
+    Dịch một list string sang tiếng Việt bằng 1 request, mỗi phần tử một dòng.
+    Trả về None khi không dịch được.
+    """
     if not texts:
         return []
 
@@ -180,6 +222,17 @@ async def _try_translate(client: httpx.AsyncClient, texts: list[str]) -> list[st
 
 
 
+# Jisho trộn thêm tên riêng: 学校 có địa danh "Gakkou" và bài Wikipedia "School".
+_NAME_TYPES = {"Wikipedia definition", "Place"}
+
+
+def _dictionary_senses(senses: list[dict]) -> list[dict]:
+    """Bỏ mục tên riêng nếu từ đã có nghĩa từ điển."""
+    real = [sense for sense in senses
+            if _NAME_TYPES.isdisjoint(sense.get("parts_of_speech", []))]
+    return real or senses
+
+
 async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> tuple[list[dict], bool]:
     """
     Xử lý các entry Jisho với 1 client chung.
@@ -199,39 +252,24 @@ async def _parse_and_translate(raw: dict, client: httpx.AsyncClient) -> tuple[li
         jlpt      = item.get("jlpt",       [])
         is_common = item.get("is_common",   False)
 
-        senses_raw = item.get("senses", [])[:MAX_SENSES]
-
-
-        all_en_defs: list[str] = []
-        sense_en_ranges: list[tuple[int, int]] = []
-
-        for sense in senses_raw:
-            en_defs = sense.get("english_definitions", [])
-            start   = len(all_en_defs)
-            all_en_defs.extend(en_defs)
-            sense_en_ranges.append((start, len(all_en_defs)))
-
+        senses_raw = _dictionary_senses(item.get("senses", []))[:MAX_SENSES]
+        en_groups  = [sense.get("english_definitions", []) for sense in senses_raw]
 
         async with semaphore:
-            all_vi_defs = await _try_translate(client, all_en_defs)
-        if all_vi_defs is None:
-            failed      = True
-            all_vi_defs = all_en_defs
-
+            vi_groups = await _translate_groups(client, en_groups)
+        if vi_groups is None:
+            failed    = True
+            vi_groups = en_groups
 
         senses_out = []
         for i, sense in enumerate(senses_raw):
             pos_en  = sense.get("parts_of_speech", [])
             en_defs = sense.get("english_definitions", [])
 
-            start, end = sense_en_ranges[i]
-            # Nhiều từ tiếng Anh gần nghĩa có thể dịch ra cùng một từ tiếng Việt.
-            vi_defs    = list(dict.fromkeys(all_vi_defs[start:end]))
-
             senses_out.append({
                 "parts_of_speech_vi":  [_pos_vi(p) for p in pos_en],
                 "parts_of_speech_en":  pos_en,
-                "vi_definitions":       vi_defs,
+                "vi_definitions":       vi_groups[i],
                 "english_definitions":  en_defs,
                 "tags":                 sense.get("tags",         []),
                 "info":                 sense.get("info",         []),
@@ -324,7 +362,8 @@ async def get_kanji_detail(character: str):
 
         data        = resp.json()
         meanings_en = data.get("meanings", [])
-        meanings_vi = await _translate_batch(client, meanings_en)
+        groups      = await _translate_groups(client, [meanings_en]) if meanings_en else [[]]
+        meanings_vi = meanings_en if groups is None else groups[0]
 
     return {
         "kanji":        data.get("kanji"),
