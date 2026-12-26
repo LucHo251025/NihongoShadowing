@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../presentation/components/furigana_text.dart';
 import 'youtube_demo_lesson.dart';
@@ -24,10 +25,6 @@ class YoutubePracticeTranscript extends StatefulWidget {
     required this.practice,
     required this.scrollable,
     required this.hasPlayerError,
-    required this.playing,
-    required this.canPlay,
-    required this.onTogglePlayback,
-    required this.onSeek,
     this.onLookup,
     this.subtitleControls,
   });
@@ -38,10 +35,6 @@ class YoutubePracticeTranscript extends StatefulWidget {
   final YoutubePracticeController practice;
   final bool scrollable;
   final bool hasPlayerError;
-  final bool playing;
-  final bool canPlay;
-  final VoidCallback onTogglePlayback;
-  final ValueChanged<Duration>? onSeek;
   final ValueChanged<YoutubePracticeSentence>? onLookup;
   final Widget? subtitleControls;
 
@@ -51,10 +44,67 @@ class YoutubePracticeTranscript extends StatefulWidget {
 }
 
 class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
-  static const _seekStep = Duration(seconds: 5);
   static const _kanjiFontSize = 16.0;
   _TranscriptMode _mode = _TranscriptMode.japanese;
   bool _showTranslation = true;
+  final _cueKeys = Expando<GlobalKey>();
+  YoutubePracticeSentence? _lastActive;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.activeSentence.addListener(_followActiveSentence);
+  }
+
+  @override
+  void didUpdateWidget(YoutubePracticeTranscript oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeSentence != widget.activeSentence) {
+      oldWidget.activeSentence.removeListener(_followActiveSentence);
+      widget.activeSentence.addListener(_followActiveSentence);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.activeSentence.removeListener(_followActiveSentence);
+    super.dispose();
+  }
+
+  /// Keeps the spoken sentence in view, unless the learner scrolled away from
+  /// it to read or change something else.
+  void _followActiveSentence() {
+    final active = widget.activeSentence.value;
+    final previous = _lastActive;
+    if (active == null || identical(active, previous)) return;
+    _lastActive = active;
+    final target = _cueContext(active);
+    if (target == null) return;
+    final before = previous == null ? null : _cueContext(previous);
+    final following =
+        before == null && widget.scrollable || _isInView(before ?? target);
+    final position = Scrollable.maybeOf(target)?.position;
+    if (!following || (position?.isScrollingNotifier.value ?? true)) return;
+    Scrollable.ensureVisible(target,
+        alignment: .3,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut);
+  }
+
+  BuildContext? _cueContext(YoutubePracticeSentence sentence) =>
+      _cueKeys[sentence]?.currentContext;
+
+  bool _isInView(BuildContext cue) {
+    final box = cue.findRenderObject();
+    final position = Scrollable.maybeOf(cue)?.position;
+    if (box is! RenderBox || position == null) return false;
+    final viewport = RenderAbstractViewport.of(box);
+    // Both offsets leave out the area under a pinned video.
+    final atTop = viewport.getOffsetToReveal(box, 0).offset;
+    final atBottom = viewport.getOffsetToReveal(box, 1).offset;
+    return position.pixels < atTop + box.size.height &&
+        position.pixels > atBottom - box.size.height;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,8 +141,6 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
         if (widget.subtitleControls case final controls?) controls,
         if (showCues) _buildDisplayOptions(),
         if (widget.scrollable) Expanded(child: content) else content,
-        const Divider(height: 1),
-        _buildPlaybackBar(),
       ],
     );
   }
@@ -126,100 +174,67 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
       valueListenable: widget.activeSentence,
       builder: (context, active, child) {
         final colors = Theme.of(context).colorScheme;
-        return ListView.builder(
-          primary: false,
-          shrinkWrap: !widget.scrollable,
-          physics:
-              widget.scrollable ? null : const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          itemCount: cues.length,
-          itemBuilder: (context, index) {
-            final sentence = cues[index];
-            final selected = identical(active, sentence);
-            final time = (start: sentence.startTime, end: sentence.endTime);
-            final title = switch (_mode) {
-              _TranscriptMode.japanese => Text(sentence.kanji),
-              _TranscriptMode.furigana => Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FuriganaText(
-                    text: sentence.kanji,
-                    furigana: sentence.furiganaHtml,
-                    kanjiFontSize: _kanjiFontSize,
-                    furiganaFontSize: _kanjiFontSize / 2,
-                    kanjiColor: selected ? colors.primary : colors.onSurface,
-                    furiganaColor: colors.primary,
-                  ),
-                ),
-              _TranscriptMode.kana => Text(sentence.kana ?? sentence.kanji),
-            };
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-              child: ListTile(
-                leading: const Icon(Icons.play_arrow),
-                title: title,
-                trailing: widget.onLookup == null
-                    ? null
-                    : IconButton(
-                        tooltip: 'Tra từ trong câu',
-                        onPressed: () => widget.onLookup!(sentence),
-                        icon: const Icon(Icons.translate),
-                      ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_showTranslation && sentence.meaning.isNotEmpty)
-                      Text(sentence.meaning),
-                    Text(formatPracticeRange(time, precise: true)),
-                  ],
-                ),
-                selected: selected,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: selected
-                      ? BorderSide(color: colors.primary)
-                      : BorderSide.none,
-                ),
-                onTap: () => widget.practice.playSentence(sentence, range),
-              ),
-            );
-          },
+        // Every sentence is laid out, so any of them can be scrolled to.
+        final list = Column(
+          children: [
+            const SizedBox(height: 4),
+            for (final sentence in cues)
+              _buildCue(sentence, range, colors, identical(active, sentence)),
+            const SizedBox(height: 4),
+          ],
         );
+        return widget.scrollable
+            ? SingleChildScrollView(primary: false, child: list)
+            : list;
       },
     );
   }
 
-  Widget _buildPlaybackBar() {
-    final practice = widget.practice;
-    final onSeek = widget.onSeek;
-    final playing = widget.playing;
-    return ListenableBuilder(
-      listenable: practice,
-      builder: (context, child) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildCue(YoutubePracticeSentence sentence, PracticeRange range,
+      ColorScheme colors, bool selected) {
+    final time = (start: sentence.startTime, end: sentence.endTime);
+    final title = switch (_mode) {
+      _TranscriptMode.japanese => Text(sentence.kanji),
+      _TranscriptMode.furigana => Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FuriganaText(
+            text: sentence.kanji,
+            furigana: sentence.furiganaHtml,
+            kanjiFontSize: _kanjiFontSize,
+            furiganaFontSize: _kanjiFontSize / 2,
+            kanjiColor: selected ? colors.primary : colors.onSurface,
+            furiganaColor: colors.primary,
+          ),
+        ),
+      _TranscriptMode.kana => Text(sentence.kana ?? sentence.kanji),
+    };
+    return Padding(
+      key: _cueKeys[sentence] ??= GlobalKey(),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      child: ListTile(
+        leading: const Icon(Icons.play_arrow),
+        title: title,
+        trailing: widget.onLookup == null
+            ? null
+            : IconButton(
+                tooltip: 'Tra từ trong câu',
+                onPressed: () => widget.onLookup!(sentence),
+                icon: const Icon(Icons.translate),
+              ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconButton.outlined(
-              tooltip: 'Lùi ${_seekStep.inSeconds} giây',
-              onPressed: onSeek == null ? null : () => onSeek(-_seekStep),
-              icon: const Icon(Icons.replay_5),
-            ),
-            const SizedBox(width: 12),
-            IconButton.filled(
-              tooltip: playing ? 'Tạm dừng' : 'Phát',
-              onPressed: widget.canPlay && !practice.resting
-                  ? widget.onTogglePlayback
-                  : null,
-              icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-            ),
-            const SizedBox(width: 12),
-            IconButton.outlined(
-              tooltip: 'Tiến ${_seekStep.inSeconds} giây',
-              onPressed: onSeek == null ? null : () => onSeek(_seekStep),
-              icon: const Icon(Icons.forward_5),
-            ),
+            if (_showTranslation && sentence.meaning.isNotEmpty)
+              Text(sentence.meaning),
+            Text(formatPracticeRange(time, precise: true)),
           ],
         ),
+        selected: selected,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: selected ? BorderSide(color: colors.primary) : BorderSide.none,
+        ),
+        onTap: () => widget.practice.playSentence(sentence, range),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const player = Key('player');
   const transcript = Key('transcript');
+  const playback = Key('playback');
 
   Widget panel(Key key, bool scrollable) => scrollable
       ? ListView(primary: false, children: [SizedBox(key: key, height: 1200)])
@@ -23,6 +24,7 @@ void main() {
               ? const ColoredBox(key: player, color: Colors.black)
               : const Text('Lỗi video', key: player),
           playerHasFixedSize: playerHasFixedSize,
+          playback: const SizedBox(key: playback, height: 56),
           controls: (_, scrollable) => panel(const Key('controls'), scrollable),
           transcript: (_, scrollable) => panel(transcript, scrollable),
         ),
@@ -50,7 +52,9 @@ void main() {
       final after = tester.getRect(find.byKey(player));
       expect(after.top, greaterThanOrEqualTo(0), reason: '$size');
       expect(after.size, before.size, reason: '$size');
-      expect(after.bottom, lessThan(size.height), reason: '$size');
+      final bar = tester.getRect(find.byKey(playback));
+      expect(bar.top, after.bottom, reason: '$size');
+      expect(bar.bottom, lessThanOrEqualTo(size.height), reason: '$size');
     }
   });
 
