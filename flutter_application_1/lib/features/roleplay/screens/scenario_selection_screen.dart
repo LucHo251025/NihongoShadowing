@@ -51,7 +51,10 @@ class _ScenarioSelectionScreenState extends State<ScenarioSelectionScreen> {
     return Scaffold(
       backgroundColor: RoleplayTheme.canvas(context),
       appBar: AppBar(
-        backgroundColor: AppColors.surface(context),
+        // Beside the floating sidebar a white bar would look cut off.
+        backgroundColor: MediaQuery.sizeOf(context).width >= 760
+            ? RoleplayTheme.canvas(context)
+            : AppColors.surface(context),
         foregroundColor: text,
         title: const Text('Luyện hội thoại'),
         actions: [

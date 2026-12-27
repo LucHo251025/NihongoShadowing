@@ -2,6 +2,9 @@
 
 class AppColors {
   static const learningAccent = Color(0xFFFF4D6D);
+
+  /// Deep red for buttons and selected items: readable with white or on white.
+  static const learningAction = Color(0xFFB81F43);
   static const learningBackground = Color(0xFFF8F9FE);
   static const learningAccentSurface = Color(0xFFFFEBF0);
 

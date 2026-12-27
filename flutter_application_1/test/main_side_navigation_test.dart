@@ -60,6 +60,46 @@ void main() {
     }
   });
 
+  testWidgets('The page fills the window behind the floating sidebar',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (size, expanded, inset) in const [
+      (Size(1440, 900), true, 244.0),
+      (Size(820, 1180), false, 96.0),
+      (Size(800, 336), false, 96.0),
+    ]) {
+      tester.view.physicalSize = size;
+      double? given;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SidebarOverlay(
+            key: ValueKey(size),
+            expanded: expanded,
+            verticalMargin: 4,
+            pageBuilder: (leftInset) {
+              given = leftInset;
+              return const Placeholder();
+            },
+            sidebar: MainSideNavigation(
+              currentIndex: 0,
+              expanded: expanded,
+              showBrand: size.height > 580,
+              user: _user,
+              onTap: (_) {},
+              onToggle: () {},
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$size');
+      expect(tester.getRect(find.byType(Placeholder)), Offset.zero & size);
+      expect(given, inset);
+      expect(tester.getRect(find.byType(MainSideNavigation)).right, inset);
+    }
+  });
+
   testWidgets('Every item is in view on a phone held sideways', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

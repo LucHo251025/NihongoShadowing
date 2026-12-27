@@ -18,16 +18,18 @@ class HomeHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
 
-          const Row(
+          Row(
             children: [
-              KageGoLogo(size: 34),
-              SizedBox(width: 10),
+              const KageGoLogo(size: 34),
+              const SizedBox(width: 10),
               Text(
                 'KageGo',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFFFF4D6D),
+                  color: AppColors.isDark(context)
+                      ? AppColors.sakuraPink
+                      : AppColors.learningAction,
                   letterSpacing: -0.5,
                 ),
               ),
