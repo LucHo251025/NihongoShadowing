@@ -103,7 +103,7 @@ void main() {
   testWidgets('Every item is in view on a phone held sideways', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    for (final height in const [336.0, 359.0, 900.0]) {
+    for (final height in const [300.0, 336.0, 359.0, 900.0]) {
       tester.view.physicalSize = Size(800, height);
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
