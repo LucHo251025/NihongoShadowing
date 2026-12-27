@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/widgets/kagego_logo.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_dashboard_page.dart';
-import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_lessons_page.dart';
+import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_curriculum_page.dart';
+import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_items_page.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_roleplay_page.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_segments_page.dart';
 import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_topics_page.dart';
-import 'package:flutter_application_1/features/admin/presentation/screens/pages/admin_vocabularies_page.dart';
 import 'package:flutter_application_1/features/admin/presentation/widgets/admin_ui.dart';
 import 'package:flutter_application_1/features/admin/services/admin_api_service.dart';
 
@@ -21,29 +21,13 @@ class AdminShellScreen extends StatefulWidget {
 class _AdminShellScreenState extends State<AdminShellScreen> {
   final AdminApiService _api = AdminApiService();
   AdminSection _section = AdminSection.dashboard;
-  int? _initialLessonIdForVocab;
-  int? _initialLessonIdForTopic;
-
-  void _navigateToVocab(int lessonId) {
-    setState(() {
-      _initialLessonIdForVocab = lessonId;
-      _section = AdminSection.vocabularies;
-    });
-  }
-
-  void _navigateToTopic(int lessonId) {
-    setState(() {
-      _initialLessonIdForTopic = lessonId;
-      _section = AdminSection.topics;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final title = switch (_section) {
       AdminSection.dashboard => 'Tổng quan Admin',
       AdminSection.lessons => 'Lộ trình bài học',
-      AdminSection.vocabularies => 'Quản lý từ vựng',
+      AdminSection.vocabularies => 'Từ vựng, kanji và ngữ pháp',
       AdminSection.topics => 'Chủ đề Shadowing',
       AdminSection.segments => 'Phân đoạn & Danh mục',
       AdminSection.roleplay => 'Quản lý Roleplay',
@@ -64,15 +48,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
             _AdminSidebar(
               current: _section,
               onChanged: (section) {
-                setState(() {
-                  _section = section;
-                  if (section == AdminSection.vocabularies) {
-                    _initialLessonIdForVocab = null;
-                  }
-                  if (section == AdminSection.topics) {
-                    _initialLessonIdForTopic = null;
-                  }
-                });
+                setState(() => _section = section);
               },
             ),
             Expanded(
@@ -157,21 +133,11 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
       case AdminSection.dashboard:
         return AdminDashboardPage(api: _api);
       case AdminSection.lessons:
-        return AdminLessonsPage(
-          api: _api,
-          onNavigateToVocab: _navigateToVocab,
-          onNavigateToTopic: _navigateToTopic,
-        );
+        return AdminCurriculumPage(api: _api);
       case AdminSection.vocabularies:
-        return AdminVocabulariesPage(
-          api: _api,
-          initialLessonId: _initialLessonIdForVocab,
-        );
+        return AdminItemsPage(api: _api);
       case AdminSection.topics:
-        return AdminTopicsPage(
-          api: _api,
-          initialLessonId: _initialLessonIdForTopic,
-        );
+        return AdminTopicsPage(api: _api);
       case AdminSection.segments:
         return AdminSegmentsPage(api: _api);
       case AdminSection.roleplay:

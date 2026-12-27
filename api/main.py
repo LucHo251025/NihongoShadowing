@@ -29,6 +29,7 @@ from .routers import (
     dictionary as router_dictionary,
     roleplay as router_roleplay,
     admin as router_admin,
+    admin_curriculum as router_admin_curriculum,
     upload as router_upload,
     category as router_category,
     segments as router_segments,
@@ -78,6 +79,7 @@ app.include_router(router_progress.router)
 app.include_router(router_dictionary.router)
 app.include_router(router_roleplay.router)
 app.include_router(router_admin.router)
+app.include_router(router_admin_curriculum.router)
 app.include_router(router_upload.router)
 app.include_router(router_category.router)
 app.include_router(router_segments.router)
