@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 from api.database import Base, get_db
 from api.models.curriculum import CurriculumUnit, CurriculumExercise, CurriculumProgress, CurriculumAttempt
 from api.routers.curriculum import router
+from api.tests.learner_header import use_header_learner
 
 class StatisticsTest(unittest.TestCase):
     def setUp(self):
@@ -22,6 +23,7 @@ class StatisticsTest(unittest.TestCase):
             with self.sessions() as db:
                 yield db
         app.dependency_overrides[get_db] = database
+        use_header_learner(app)
         self.client = TestClient(app)
         self.headers = {'X-Firebase-UID': 'alice'}
         with self.sessions() as db:

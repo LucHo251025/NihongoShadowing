@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/auth/presentation/screens/auth_gate.dart';
 import 'package:flutter_application_1/features/auth/services/auth_service.dart';
@@ -51,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final uri = Uri.parse('${ApiConfig.baseUrl}/curriculum/statistics').replace(
       queryParameters: {'offset_minutes': '${DateTime.now().timeZoneOffset.inMinutes}'},
     );
-    final response = await http.get(uri, headers: {'X-Firebase-UID': uid});
+    final response = await http.get(uri, headers: await learnerHeaders());
     if (response.statusCode != 200) throw StateError('Không tải được thống kê.');
     final statistics = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     return _ProfileData(

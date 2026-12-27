@@ -2,17 +2,18 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 import 'package:flutter_application_1/features/curriculum/presentation/study_theme.dart';
 import 'package:flutter_application_1/features/roadmap/models/roadmap_model.dart';
 
-Future<List<LessonModel>> loadRoadmapLessons(String? uid, String level) async {
+Future<List<LessonModel>> loadRoadmapLessons(String level) async {
   final uri = Uri.parse('${ApiConfig.baseUrl}/curriculum/units')
       .replace(queryParameters: {'level': level});
   final response = await http.get(
     uri,
-    headers: {'X-Firebase-UID': uid ?? 'mock_user_id'},
+    headers: await learnerHeaders(),
   );
   if (response.statusCode != 200) {
     throw StateError('Không tải được lộ trình.');

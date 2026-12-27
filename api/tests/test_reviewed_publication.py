@@ -20,6 +20,7 @@ from api.routers.curriculum import router
 from api.scripts.seed_curriculum import seed
 from api.scripts.publish_reviewed_questions import publish,DEFAULT,digest
 from api.services.curriculum_service import exercises,grade,now,public_exercise,test_context,test_result
+from api.tests.learner_header import use_header_learner
 
 
 class ReviewedPublicationTests(unittest.TestCase):
@@ -77,6 +78,7 @@ class ReviewedPublicationTests(unittest.TestCase):
             with Session(self.engine) as db:
                 yield db
         app.dependency_overrides[get_db]=override
+        use_header_learner(app)
         with Session(self.engine) as db:
             db.add(CurriculumProgress(uid='test-user',unit_id='n5-u001',state={'kana_ready':True,'flashcards':{'completed':True}}));db.commit()
         response=TestClient(app).get('/curriculum/units/n5-u001/stages/vocab_test/questions',headers={'x-firebase-uid':'test-user'})

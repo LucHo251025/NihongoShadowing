@@ -13,6 +13,7 @@ from api.database import Base, get_db
 from api.models.curriculum import CurriculumGenerationRun, CurriculumExercise, CurriculumProgress
 from api.routers.curriculum import router
 from api.scripts.install_n4_kaiwa import build, install
+from api.tests.learner_header import use_header_learner
 
 
 class N4KaiwaTests(unittest.TestCase):
@@ -25,6 +26,7 @@ class N4KaiwaTests(unittest.TestCase):
             with Session(self.engine) as db:
                 yield db
         self.app.dependency_overrides[get_db] = db_session
+        use_header_learner(self.app)
         self.client = TestClient(self.app)
         self.headers = {'X-Firebase-UID':'course-test'}
 

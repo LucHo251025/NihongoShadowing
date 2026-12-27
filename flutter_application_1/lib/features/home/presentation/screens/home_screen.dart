@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<_RoadmapProgress> _loadRoadmap(String uid) async {
     final level = await UserPrefsService().getLevel(uid) ?? 'N5';
-    final lessons = await loadRoadmapLessons(uid, level);
+    final lessons = await loadRoadmapLessons(level);
     if (mounted && lessons.isNotEmpty) {
       final completed = lessons
           .where((lesson) => lesson.status == LessonStatus.completed)

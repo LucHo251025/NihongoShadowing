@@ -5,10 +5,14 @@ from typing import List
 from ..database import get_db
 from ..schemas import shadowing_result as schemas
 from ..crud import shadowing_result as crud
+from ..services.firebase_auth import require_admin
 
 router = APIRouter(
     prefix="/shadowing/results",
-    tags=["Shadowing Results"]
+    tags=["Shadowing Results"],
+    # These rows use a plain number for the user, which cannot be tied to a
+    # sign-in, and the app does not call them.
+    dependencies=[Depends(require_admin)],
 )
 
 @router.post("/", response_model=schemas.ShadowingResult, status_code=status.HTTP_201_CREATED)

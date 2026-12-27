@@ -49,7 +49,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final level =
         uid == null ? 'N5' : await UserPrefsService().getLevel(uid) ?? 'N5';
-    final lessons = await loadRoadmapLessons(uid, level);
+    final lessons = await loadRoadmapLessons(level);
     final chapters = buildRoadmapChapters(level, lessons);
     if (uid != null) {
       try {

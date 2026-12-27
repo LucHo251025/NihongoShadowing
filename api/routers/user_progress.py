@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from ..database import get_db
 from ..schemas import user_progress as schemas
 from ..crud import user_progress as crud
+from ..services.firebase_auth import require_learner
 from ..models.lesson import Lesson
 from ..models.user_progress import UserProgress as UserProgressModel
 
@@ -14,19 +15,9 @@ router = APIRouter(
 )
 
 
-def _get_uid(x_firebase_uid: Optional[str] = Header(None)) -> str:
-    """Lấy Firebase UID từ header X-Firebase-UID.
-    Flutter gửi kèm header này sau khi đăng nhập Firebase.
-    """
-    if not x_firebase_uid or x_firebase_uid == "null" or x_firebase_uid == "undefined":
-        return "mock_user_id"
-    return x_firebase_uid
-
-
-
 @router.get("/", response_model=List[schemas.UserProgress])
 def get_all_progress(
-    uid: str = Depends(_get_uid),
+    uid: str = Depends(require_learner),
     db: Session = Depends(get_db),
 ):
     """Lấy tiến độ tất cả lesson của user hiện tại (dùng cho Roadmap Screen)."""
@@ -36,7 +27,7 @@ def get_all_progress(
 
 @router.get("/summary")
 def get_progress_summary(
-    uid: str = Depends(_get_uid),
+    uid: str = Depends(require_learner),
     db: Session = Depends(get_db),
 ):
     """
@@ -107,7 +98,7 @@ def get_progress_summary(
 @router.get("/{lesson_id}", response_model=schemas.UserProgress)
 def get_lesson_progress(
     lesson_id: int,
-    uid: str = Depends(_get_uid),
+    uid: str = Depends(require_learner),
     db: Session = Depends(get_db),
 ):
     """Lấy tiến độ của user cho 1 lesson cụ thể."""
@@ -133,7 +124,7 @@ def get_lesson_progress(
 def update_progress(
     lesson_id: int,
     body: schemas.UserProgressUpdate,
-    uid: str = Depends(_get_uid),
+    uid: str = Depends(require_learner),
     db: Session = Depends(get_db),
 ):
     """
@@ -157,7 +148,7 @@ def update_progress(
 @router.delete("/{lesson_id}", status_code=204)
 def reset_progress(
     lesson_id: int,
-    uid: str = Depends(_get_uid),
+    uid: str = Depends(require_learner),
     db: Session = Depends(get_db),
 ):
     """Reset toàn bộ tiến độ của user cho 1 lesson (học lại từ đầu)."""
