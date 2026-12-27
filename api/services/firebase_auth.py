@@ -1,12 +1,12 @@
 import hashlib
 import os
-from functools import partial
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.auth import exceptions
-from google.auth.transport.requests import Request
 from google.oauth2 import id_token
+
+from .youtube_identity import _firebase_cert_request
 
 
 _bearer = HTTPBearer(auto_error=False)
@@ -28,7 +28,9 @@ def _verified_claims(
     ).split(",")
     try:
         claims = id_token.verify_firebase_token(
-            credentials.credentials, partial(Request(), timeout=8)
+            credentials.credentials, _firebase_cert_request,
+            # A computer clock a few seconds behind must not refuse a fresh sign-in.
+            clock_skew_in_seconds=10,
         )
     except exceptions.TransportError as exc:
         raise HTTPException(status_code=503, detail="Firebase verification unavailable.") from exc
@@ -47,6 +49,11 @@ def _verified_claims(
         raise unauthorized
 
     return claims
+
+
+def require_learner(claims: dict = Depends(_verified_claims)) -> str:
+    """The Firebase uid that learning progress is stored under."""
+    return claims["sub"]
 
 
 def require_firebase_owner(claims: dict = Depends(_verified_claims)) -> str:

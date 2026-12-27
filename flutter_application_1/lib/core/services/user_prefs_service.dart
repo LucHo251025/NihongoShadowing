@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter/foundation.dart';
 
 
@@ -16,20 +17,12 @@ class UserPrefsService {
   UserPrefsService._internal();
 
 
-  Map<String, String> _headers(String uid) {
-    return {
-      'Content-Type': 'application/json',
-      'X-Firebase-UID': uid,
-    };
-  }
-
-
   Future<String?> getLevel(String uid) async {
 
     try {
       final res = await http.get(
         Uri.parse('$_base/profile/'),
-        headers: _headers(uid),
+        headers: await learnerHeaders(json: true),
       );
       if (res.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(utf8.decode(res.bodyBytes));
@@ -66,7 +59,7 @@ class UserPrefsService {
     try {
       final res = await http.put(
         Uri.parse('$_base/profile/level'),
-        headers: _headers(uid),
+        headers: await learnerHeaders(json: true),
         body: json.encode({'jlpt_level': level}),
       );
       if (res.statusCode != 200) {

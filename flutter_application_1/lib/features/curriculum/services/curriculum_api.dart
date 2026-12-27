@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 
@@ -45,7 +46,7 @@ class HttpCurriculumApi implements CurriculumApi, FlashcardMarkApi, MistakeMarkA
   Future<void> recordStudyTime(String eventId, int seconds) async {
     final response = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/curriculum/study-time'),
-      headers: {'Content-Type': 'application/json', 'X-Firebase-UID': uid},
+      headers: await learnerHeaders(json: true),
       body: jsonEncode({'event_id': eventId, 'seconds': seconds}),
     );
     if (response.statusCode != 200) {
@@ -56,7 +57,7 @@ class HttpCurriculumApi implements CurriculumApi, FlashcardMarkApi, MistakeMarkA
   Future<dynamic> _request(String path,
       {bool post = false, Map<String, dynamic>? body}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/curriculum/units/$unitId$path');
-    final headers = {'Content-Type': 'application/json', 'X-Firebase-UID': uid};
+    final headers = await learnerHeaders(json: true);
     final response = post
         ? await http.post(uri,
             headers: headers, body: body == null ? null : jsonEncode(body))

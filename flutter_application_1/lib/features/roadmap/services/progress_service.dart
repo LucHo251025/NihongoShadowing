@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter/foundation.dart';
 
 
@@ -9,25 +9,11 @@ class ProgressService {
   static String get _base => ApiConfig.baseUrl;
 
 
-  static Future<String> _getUid() async {
-    return FirebaseAuth.instance.currentUser?.uid ?? 'mock_user_id';
-  }
-
-
-  static Future<Map<String, String>> _headers() async {
-    final uid = await _getUid();
-    return {
-      'Content-Type': 'application/json',
-      'X-Firebase-UID': uid,
-    };
-  }
-
-
   static Future<Map<String, dynamic>?> getProgress(int lessonId) async {
     try {
       final res = await http.get(
         Uri.parse('$_base/progress/$lessonId'),
-        headers: await _headers(),
+        headers: await learnerHeaders(json: true),
       );
       if (res.statusCode == 200) {
         return json.decode(utf8.decode(res.bodyBytes));
@@ -43,7 +29,7 @@ class ProgressService {
     try {
       final res = await http.get(
         Uri.parse('$_base/progress/'),
-        headers: await _headers(),
+        headers: await learnerHeaders(json: true),
       );
       if (res.statusCode == 200) {
         final List<dynamic> data = json.decode(utf8.decode(res.bodyBytes));
@@ -91,7 +77,7 @@ class ProgressService {
     try {
       final res = await http.patch(
         Uri.parse('$_base/progress/$lessonId'),
-        headers: await _headers(),
+        headers: await learnerHeaders(json: true),
         body: json.encode(body),
       );
       if (res.statusCode != 200) {

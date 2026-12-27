@@ -3,9 +3,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 from datetime import timedelta
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,6 +17,7 @@ from ..services.curriculum_achievements import award_n5, public_award
 from ..models.curriculum import CurriculumAchievement
 from ..services.vocabulary_localization import localized_feedback
 from ..services.furigana import with_furigana
+from ..services.firebase_auth import require_learner
 
 router = APIRouter(prefix="/curriculum", tags=["Curriculum pilot"])
 
@@ -25,14 +25,6 @@ router = APIRouter(prefix="/curriculum", tags=["Curriculum pilot"])
 def reading_assistance(db, unit_id, payload):
     unit = service.unit_or_404(db, unit_id)
     return with_furigana(payload, unit.content['level'])
-
-
-def learner(x_firebase_uid: Annotated[str, Header(min_length=1, max_length=128)]):
-    # Same identity transport as the existing app. Token verification belongs at
-    # the deployment auth boundary; this header alone is only suitable for local pilot use.
-    if x_firebase_uid.strip().lower() in {"null", "undefined", ""}:
-        raise HTTPException(401, "Learner identity required")
-    return x_firebase_uid
 
 
 def transaction_db(db: Session = Depends(get_db)):
@@ -78,7 +70,7 @@ class StudyTime(StrictBody):
 
 
 @router.post('/study-time')
-def record_study_time(body: StudyTime, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def record_study_time(body: StudyTime, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     existing = db.query(CurriculumStudyTime).filter_by(uid=uid, event_id=body.event_id).first()
     if existing:
         if existing.seconds != body.seconds:
@@ -90,7 +82,7 @@ def record_study_time(body: StudyTime, uid: str = Depends(learner), db: Session 
 
 
 @router.get('/statistics')
-def statistics(offset_minutes: int = Query(default=0, ge=-720, le=840), uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def statistics(offset_minutes: int = Query(default=0, ge=-720, le=840), uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     attempts = db.query(CurriculumAttempt).filter_by(uid=uid).all()
     progress = db.query(CurriculumProgress).filter_by(uid=uid).all()
     units = {unit.id: unit for unit in db.query(CurriculumUnit).all()}
@@ -121,7 +113,7 @@ def statistics(offset_minutes: int = Query(default=0, ge=-720, le=840), uid: str
 
 @router.get('/practice/n5')
 def n5_practice(unit_id: str | None = None, limit: int = Query(default=100, ge=1, le=2000),
-                uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+                uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     query = db.query(CurriculumExercise).filter_by(stage='jlpt_practice')
     if unit_id:
         query = query.filter_by(unit_id=unit_id)
@@ -138,7 +130,7 @@ def n5_practice(unit_id: str | None = None, limit: int = Query(default=100, ge=1
 
 
 @router.post('/practice/answers')
-def practice_answer(body: Submission, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def practice_answer(body: Submission, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     old = db.query(CurriculumAttempt).filter_by(uid=uid, request_id=body.request_id).first()
     if old:
         if (old.stage != 'jlpt_practice' or old.exercise_id != body.exercise_id or old.answer != body.answer
@@ -161,7 +153,7 @@ def practice_answer(body: Submission, uid: str = Depends(learner), db: Session =
 
 
 @router.get('/achievements')
-def achievements(uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def achievements(uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     award_n5(db,uid)
     rows = db.query(CurriculumAchievement).filter_by(uid=uid).order_by(
         CurriculumAchievement.earned_at.desc()).all()
@@ -171,7 +163,7 @@ def achievements(uid: str = Depends(learner), db: Session = Depends(transaction_
 
 
 @router.get("/units")
-def list_units(level: str | None = None, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def list_units(level: str | None = None, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     if level is not None and level not in {"N5", "N4", "N3", "N2", "N1"}:
         raise HTTPException(422, "Unknown level")
     states = {p.unit_id: p.state for p in db.query(CurriculumProgress).filter_by(uid=uid).all()}
@@ -220,7 +212,7 @@ def shadowing(unit_id: str, db: Session = Depends(transaction_db)):
 
 
 @router.get("/units/{unit_id}/progress")
-def get_progress(unit_id: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def get_progress(unit_id: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     row = service.progress(db, uid, unit_id)
     service.refresh_legacy_retries(db, uid, unit, row)
@@ -236,7 +228,7 @@ def get_progress(unit_id: str, uid: str = Depends(learner), db: Session = Depend
 
 
 @router.post("/units/{unit_id}/prerequisites")
-def prerequisites(unit_id: str, body: KanaReady, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def prerequisites(unit_id: str, body: KanaReady, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     row = service.progress(db, uid, unit_id)
     row.state = {**row.state, "kana_ready": body.kana_ready, "kana_verification": "pilot_self_report"}
@@ -246,7 +238,7 @@ def prerequisites(unit_id: str, body: KanaReady, uid: str = Depends(learner), db
 
 
 @router.post("/units/{unit_id}/flashcard-mark")
-def set_flashcard_mark(unit_id: str, body: FlashcardMark, uid: str = Depends(learner),
+def set_flashcard_mark(unit_id: str, body: FlashcardMark, uid: str = Depends(require_learner),
                        db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     item = db.get(CurriculumItem, body.item_id)
@@ -267,7 +259,7 @@ def set_flashcard_mark(unit_id: str, body: FlashcardMark, uid: str = Depends(lea
 
 
 @router.post("/units/{unit_id}/mistake-mark")
-def set_mistake_mark(unit_id: str, body: MistakeMark, uid: str = Depends(learner),
+def set_mistake_mark(unit_id: str, body: MistakeMark, uid: str = Depends(require_learner),
                      db: Session = Depends(transaction_db)):
     service.unit_or_404(db, unit_id)
     wrong_attempt = db.query(CurriculumAttempt).filter_by(
@@ -287,7 +279,7 @@ def set_mistake_mark(unit_id: str, body: MistakeMark, uid: str = Depends(learner
 
 
 @router.post("/units/{unit_id}/stages/{stage}/complete")
-def acknowledge(unit_id: str, stage: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def acknowledge(unit_id: str, stage: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     if stage == "shadowing_handoff":
         raise HTTPException(409, "Shadowing chưa mở học")
     if stage not in {"flashcards", "grammar_lesson"}:
@@ -303,7 +295,7 @@ def acknowledge(unit_id: str, stage: str, uid: str = Depends(learner), db: Sessi
 
 
 @router.get("/units/{unit_id}/stages/{stage}/questions")
-def questions(unit_id: str, stage: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def questions(unit_id: str, stage: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     row = service.progress(db, uid, unit_id)
     service.refresh_legacy_retries(db, uid, unit, row)
@@ -320,7 +312,7 @@ def questions(unit_id: str, stage: str, uid: str = Depends(learner), db: Session
 
 
 @router.post("/units/{unit_id}/answers")
-def answer(unit_id: str, body: Submission, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def answer(unit_id: str, body: Submission, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     result=service.submit(db, uid, unit_id, body)
     exercise=db.get(CurriculumExercise,body.exercise_id)
     if exercise.stage=='vocab_test':
@@ -333,13 +325,13 @@ def answer(unit_id: str, body: Submission, uid: str = Depends(learner), db: Sess
 
 
 @router.get('/units/{unit_id}/stages/vocab_test/results')
-def vocabulary_results(unit_id: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def vocabulary_results(unit_id: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     service.unit_or_404(db,unit_id)
     return reading_assistance(db,unit_id,service.vocabulary_results(db,uid,unit_id))
 
 
 @router.post("/units/{unit_id}/stages/{stage}/retry")
-def retry(unit_id: str, stage: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def retry(unit_id: str, stage: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     row = service.progress(db, uid, unit_id)
     was_failed = row.state.get(stage, {}).get('failed')
@@ -363,7 +355,7 @@ def retry(unit_id: str, stage: str, uid: str = Depends(learner), db: Session = D
 
 
 @router.get("/units/{unit_id}/reviews")
-def reviews(unit_id: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def reviews(unit_id: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     result = []
     vocab,finished=service.vocabulary_round(db,uid,unit_id)
@@ -388,12 +380,12 @@ def reviews(unit_id: str, uid: str = Depends(learner), db: Session = Depends(tra
 
 
 @router.post("/units/{unit_id}/reviews/answers")
-def review_answer(unit_id: str, body: Submission, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def review_answer(unit_id: str, body: Submission, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     return reading_assistance(db,unit_id,service.submit(db, uid, unit_id, body, review=True))
 
 
 @router.get("/units/{unit_id}/mistakes")
-def mistakes(unit_id: str, uid: str = Depends(learner), db: Session = Depends(transaction_db)):
+def mistakes(unit_id: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     vocab,finished=service.vocabulary_round(db,uid,unit_id)
     marks = set(service.progress(db, uid, unit_id).state.get('mistake_marks', []))

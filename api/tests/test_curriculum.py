@@ -24,6 +24,7 @@ from api.routers.curriculum import router
 from api.scripts.seed_curriculum import seed, SEED
 from api.services.curriculum_service import now, normalize
 from api.services.curriculum_service import exercises as active_exercises
+from api.tests.learner_header import use_header_learner
 
 
 class CurriculumTests(unittest.TestCase):
@@ -383,6 +384,7 @@ class CurriculumTests(unittest.TestCase):
             with self.sessions() as db:
                 yield db
         app.dependency_overrides[get_db] = override
+        use_header_learner(app)
         self.client = TestClient(app)
         self.headers = {"X-Firebase-UID": "learner-a"}
         self.prefix = "/curriculum/units/n5-u001"

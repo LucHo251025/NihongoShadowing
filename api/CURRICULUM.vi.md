@@ -68,8 +68,8 @@ các bảng liên quan vào `backups`; kiểm thử HTTP dùng SQLite riêng.
 ## Contract cho Flutter
 
 Gốc `{unit}` = `/curriculum/units/n5-u001`. Các endpoint học cá nhân yêu cầu
-`X-Firebase-UID`. Header này là định danh pilot của app hiện tại, **chưa xác thực
-Firebase ID token**; chỉ dùng local tới khi có lớp xác thực.
+`Authorization: Bearer <Firebase ID token>`. Máy chủ xác minh token và lấy mã người
+học từ đó; header `X-Firebase-UID` cũ không còn được dùng.
 
 | Method và đường dẫn | Nội dung |
 |---|---|

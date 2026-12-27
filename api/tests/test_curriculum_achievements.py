@@ -11,6 +11,7 @@ from api.models.curriculum import CurriculumUnit,CurriculumProgress,CurriculumAc
 from api.routers.curriculum import router
 from api.services.curriculum_achievements import N5_UNITS
 from api.services.curriculum_service import STAGES
+from api.tests.learner_header import use_header_learner
 
 
 class AchievementTests(unittest.TestCase):
@@ -28,6 +29,7 @@ class AchievementTests(unittest.TestCase):
         def override():
             with Session(self.engine) as db: yield db
         app.dependency_overrides[get_db]=override
+        use_header_learner(app)
         self.client=TestClient(app)
 
     def tearDown(self):
