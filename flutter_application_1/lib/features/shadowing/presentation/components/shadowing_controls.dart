@@ -151,7 +151,7 @@ class _SampleButton extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            isPlaying ? 'ĐANG PHÁT' : 'SAMPLE',
+            isPlaying ? 'ĐANG PHÁT' : 'NGHE MẪU',
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,
