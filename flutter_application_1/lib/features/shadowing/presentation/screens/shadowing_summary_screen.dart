@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/content_width.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'dart:math' as math;
 
@@ -102,7 +103,7 @@ class _ShadowingSummaryScreenState extends State<ShadowingSummaryScreen>
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
+            child: ContentWidth(child: Column(
               children: [
                 const SizedBox(height: 20),
 
@@ -263,7 +264,7 @@ class _ShadowingSummaryScreenState extends State<ShadowingSummaryScreen>
 
                 const SizedBox(height: 32),
               ],
-            ),
+            )),
           ),
         ),
       ),

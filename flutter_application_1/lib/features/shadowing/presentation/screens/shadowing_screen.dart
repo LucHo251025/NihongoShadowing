@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/content_width.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
@@ -735,7 +736,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           SafeArea(
             child: Column(
               children: [
-                ShadowingHeader(
+                ContentWidth(child: ShadowingHeader(
                   currentIndex: _currentIndex + 1,
                   totalCount: _sentences.length,
                   isBlindMode: _isBlindMode,
@@ -743,11 +744,11 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                   segmentTitle: _sentences.isNotEmpty
                       ? _sentences[_currentIndex].title
                       : null,
-                ),
-                _buildSegmentProgressBar(),
+                )),
+                ContentWidth(child: _buildSegmentProgressBar()),
                 Expanded(
                   child: SingleChildScrollView(
-                    child: Column(
+                    child: ContentWidth(child: Column(
                       children: [
                     const SizedBox(height: 24),
 
@@ -842,18 +843,18 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                       ),
                     ]
                   ],
-                ),
+                )),
               ),
             ),
 
-            ShadowingControls(
+            ContentWidth(child: ShadowingControls(
               isRecording: _isRecording,
               isPlayingSample: _isPlayingSample,
               onRecordPressed: _toggleRecording,
               onPlaySample: _playSample,
               onSpeedToggle: _toggleSpeed,
               currentSpeed: _currentSpeed,
-            ),
+            )),
             const SizedBox(height: 16),
               ],
             ),
