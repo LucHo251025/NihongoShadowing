@@ -5,6 +5,9 @@ import 'package:flutter_application_1/core/theme/app_colors.dart';
 
 
 
+// Without kanji the reading would only repeat the sentence.
+final _kanji = RegExp(r'[\u3400-\u9fff々]');
+
 class FuriganaText extends StatelessWidget {
   final String text;
   final String furigana;
@@ -28,7 +31,7 @@ class FuriganaText extends StatelessWidget {
     if (furigana.isNotEmpty && furigana.contains('<ruby>')) {
 
       return _buildFromRubyHtml(furigana);
-    } else if (furigana.isNotEmpty) {
+    } else if (furigana.isNotEmpty && text.contains(_kanji)) {
 
       return _buildSimpleFurigana(text, furigana);
     } else if (text.isNotEmpty) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/shadowing/presentation/components/topic_cover.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_screen.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
@@ -459,10 +460,10 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                         ApiConfig.mediaUrl(topic['image_url'].toString()),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
-                            _buildGradientFallback(title, ''),
+                            TopicCover(title: title),
                       )
                     else
-                      _buildGradientFallback(title, ''),
+                      TopicCover(title: title),
                     Positioned(
                       top: 12,
                       left: 14,
@@ -477,7 +478,7 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                           ],
                         ),
                         child: Text(
-                          '$segmentsCount segments',
+                          '$segmentsCount câu',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -561,36 +562,6 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGradientFallback(String title, String kanji) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _kPrimary.withValues(alpha: 0.12),
-            _kPrimary.withValues(alpha: 0.05),
-          ],
-        ),
-      ),
-      child: Center(
-        child: Text(
-          title.isNotEmpty
-              ? (title.length > 14 ? '${title.substring(0, 14)}…' : title)
-              : (kanji.isNotEmpty
-                  ? (kanji.length > 10 ? '${kanji.substring(0, 10)}…' : kanji)
-                  : '日本語'),
-          style: TextStyle(
-            fontSize: title.isNotEmpty ? 18 : 24,
-            fontWeight: FontWeight.w800,
-            color: _kPrimary.withValues(alpha: 0.35),
-            letterSpacing: title.isNotEmpty ? 0 : 1,
           ),
         ),
       ),
