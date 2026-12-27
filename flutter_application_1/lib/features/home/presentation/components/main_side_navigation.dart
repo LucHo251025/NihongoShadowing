@@ -145,6 +145,11 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
               final showLabels = constraints.maxWidth >= 200;
               // Tighter on a phone held sideways, so every item stays in view.
               final short = constraints.maxHeight < 420;
+              // What is left after the menu button and the gaps, for each item.
+              final itemHeight = short
+                  ? ((constraints.maxHeight - 58) / _items.length - 2)
+                      .clamp(40.0, 52.0)
+                  : 52.0;
               return Padding(
                 padding:
                     EdgeInsets.fromLTRB(15, short ? 4 : 18, 16, short ? 4 : 16),
@@ -164,7 +169,8 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
                             Padding(
                               padding:
                                   EdgeInsets.symmetric(vertical: short ? 1 : 3),
-                              child: _item(index, item, accent, showLabels),
+                              child: _item(
+                                  index, item, accent, showLabels, itemHeight),
                             ),
                         ],
                       ),
@@ -227,7 +233,7 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
       );
 
   Widget _item(int index, (IconData, IconData, String) item, Color accent,
-      bool showLabels) {
+      bool showLabels, double height) {
     final (icon, selectedIcon, label) = item;
     final selected = widget.currentIndex == index;
     return Semantics(
@@ -244,7 +250,7 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
             children: [
               SizedBox(
                 width: 52,
-                height: 52,
+                height: height,
                 child: Icon(
                   selected ? selectedIcon : icon,
                   color: selected ? accent : AppColors.secondaryText(context),

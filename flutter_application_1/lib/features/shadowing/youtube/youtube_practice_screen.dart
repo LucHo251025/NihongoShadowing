@@ -45,10 +45,13 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
   @override
   Widget build(BuildContext context) {
     // The video and its buttons need nearly all the height of a sideways phone.
-    final short = MediaQuery.sizeOf(context).height < 420;
+    final height = MediaQuery.sizeOf(context).height;
+    final short = height < 420;
+    // The smallest phones also lose height to the status and gesture bars.
+    final tiny = height < 370;
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: short ? 48 : null,
+        toolbarHeight: tiny ? 44 : (short ? 48 : null),
         leading: BackButton(onPressed: widget.onBack),
         title: const Text('Shadowing YouTube'),
       ),
@@ -61,7 +64,7 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
               constraints: const BoxConstraints(maxWidth: 1320),
               child: Padding(
                 padding: short
-                    ? const EdgeInsets.fromLTRB(20, 8, 20, 0)
+                    ? EdgeInsets.fromLTRB(20, tiny ? 0 : 8, 20, 0)
                     : const EdgeInsets.all(20),
                 child: YoutubePracticeSession(
                   key: _playerKey,
