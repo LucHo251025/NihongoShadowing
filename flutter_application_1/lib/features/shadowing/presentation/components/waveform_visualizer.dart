@@ -62,7 +62,7 @@ class _WaveformVisualizerState extends State<WaveformVisualizer> with SingleTick
         children: [
           if (!widget.isUser)
             Text(
-              'AI VOICE ANALYZING...',
+              'NGHE MẪU RỒI NÓI THEO',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,

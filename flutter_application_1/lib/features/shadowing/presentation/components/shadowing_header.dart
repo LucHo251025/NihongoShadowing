@@ -48,7 +48,7 @@ class ShadowingHeader extends StatelessWidget {
                 children: [
                   if (isBlindMode)
                     const Text(
-                      'STAGE 2: BLIND\nSHADOWING',
+                      'BƯỚC 2: ĐỌC ẨN CHỮ',
                       style: TextStyle(
                         color: AppColors.learningAction,
                         fontWeight: FontWeight.bold,

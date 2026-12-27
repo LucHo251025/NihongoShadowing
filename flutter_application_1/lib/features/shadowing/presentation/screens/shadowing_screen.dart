@@ -801,7 +801,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                             ),
                           ),
                           child: Text(
-                            ((_dynamicFeedback?.accuracy ?? 0) < 50) ? 'Chưa Pass: Cần đọc lại thử thách' :
+                            ((_dynamicFeedback?.accuracy ?? 0) < 50) ? 'Chưa đạt: Đọc lại câu này' :
                             (!_isBlindMode ? 'Bước tiếp theo: Đọc ẩn chữ' :
                                (_currentIndex < _sentences.length - 1 ? 'Câu tiếp theo' : 'Hoàn thành bài học')),
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -809,7 +809,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                         ),
                       ),
                     ] else if (_isBlindMode || _isRecording) ...[
-                      const Text('USER VOICE',style: TextStyle(color: AppColors.learningAction, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 1.5)),
+                      const Text('GIỌNG CỦA BẠN',style: TextStyle(color: AppColors.learningAction, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 1.5)),
                       const SizedBox(height: 8),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -821,7 +821,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                               Row(children: [
                                 Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.learningAction, shape: BoxShape.circle)),
                                 const SizedBox(width: 4),
-                                const Text('LIVE', style: TextStyle(color: AppColors.learningAction, fontWeight: FontWeight.bold, fontSize: 10)),
+                                const Text('ĐANG THU', style: TextStyle(color: AppColors.learningAction, fontWeight: FontWeight.bold, fontSize: 10)),
                               ])
                           ],
                         ),
@@ -872,7 +872,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     Color boxColor = allCorrect ? AppColors.successGreenLight : (isFailed ? Colors.orange.shade50 : Colors.red.shade50);
     Color statusColor = allCorrect ? AppColors.successGreen : (isFailed ? Colors.orange : AppColors.learningAction);
     IconData statusIcon = allCorrect ? Icons.check_circle_rounded : (isFailed ? Icons.warning_rounded : Icons.cancel_rounded);
-    String statusText = allCorrect ? 'Phát âm chính xác!' : (isFailed ? 'Chưa Pass (Cải thiện thêm nhé)' : 'Có từ chưa chuẩn');
+    String statusText = allCorrect ? 'Phát âm chính xác!' : (isFailed ? 'Chưa đạt (Cải thiện thêm nhé)' : 'Có từ chưa chuẩn');
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),

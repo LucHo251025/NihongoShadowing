@@ -149,7 +149,7 @@ class ShadowingCard extends StatelessWidget {
                   color: AppColors.learningAction,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text('BLIND MODE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                child: const Text('ẨN CHỮ', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
               ),
             ),
             Center(
