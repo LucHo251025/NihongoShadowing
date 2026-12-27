@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 import 'package:record/record.dart';
@@ -78,7 +79,8 @@ class _PronunciationDialogState extends State<_PronunciationDialog> {
     try {
       final response = await http
           .get(
-              Uri.parse('${ApiConfig.baseUrl}/evaluate/flashcard/capabilities'))
+              Uri.parse('${ApiConfig.baseUrl}/evaluate/flashcard/capabilities'),
+              headers: await learnerHeaders())
           .timeout(const Duration(seconds: 5));
       available = response.statusCode == 200 &&
           jsonDecode(response.body)['server_assessment'] == true;
@@ -191,6 +193,7 @@ class _PronunciationDialogState extends State<_PronunciationDialog> {
       if (_serverAssessment == true) {
         final request = http.MultipartRequest(
             'POST', Uri.parse('${ApiConfig.baseUrl}/evaluate/flashcard'))
+          ..headers.addAll(await learnerHeaders())
           ..fields['word'] = widget.word
           ..fields['reading'] = widget.reading
           ..files.add(http.MultipartFile.fromBytes('audio', clip,
@@ -269,7 +272,7 @@ class _PronunciationDialogState extends State<_PronunciationDialog> {
       final response = await http
           .post(
             Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
-            headers: {'Content-Type': 'application/json'},
+            headers: await learnerHeaders(json: true),
             body: jsonEncode({
               'text': widget.reading.isEmpty ? widget.word : widget.reading,
               'speed': 0.8,

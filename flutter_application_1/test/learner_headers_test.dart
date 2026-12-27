@@ -4,6 +4,7 @@ import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 import 'package:flutter_application_1/features/curriculum/services/achievement_api.dart';
 import 'package:flutter_application_1/features/curriculum/services/curriculum_api.dart';
+import 'package:flutter_application_1/features/dictionary/services/dictionary_service.dart';
 import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
 import 'package:flutter_application_1/features/roadmap/services/roadmap_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,24 @@ void main() {
           reason: '${request.url}');
       expect(request.headers.containsKey('X-Firebase-UID'), isFalse);
     }
+  });
+
+  test('Dictionary requests carry the sign-in', () async {
+    debugIdToken = () async => 'token';
+    final sent = <String?>[];
+    await http.runWithClient(() async {
+      // The replies do not matter here, only the request headers.
+      await expectLater(DictionaryService.search('hon'), throwsException);
+      await expectLater(DictionaryService.fetchKanjiDetail('x'), throwsException);
+      await expectLater(
+          DictionaryService.search('hon', token: 'team'), throwsException);
+    }, () {
+      return MockClient((request) async {
+        sent.add(request.headers['Authorization']);
+        return http.Response('', 503);
+      });
+    });
+    expect(sent, ['Bearer token', 'Bearer token', 'Bearer team']);
   });
 
   test('Without a sign-in nothing is sent', () async {

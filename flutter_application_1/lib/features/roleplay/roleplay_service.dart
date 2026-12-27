@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 
@@ -45,7 +46,7 @@ class RoleplayService {
     final response = await http
         .post(
           Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
-          headers: {'Content-Type': 'application/json'},
+          headers: await learnerHeaders(json: true),
           body: jsonEncode(
               {'text': text, 'speed': 0.9, 'voice_gender': 'female'}),
         )

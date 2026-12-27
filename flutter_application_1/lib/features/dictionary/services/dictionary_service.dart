@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
 import 'package:flutter_application_1/features/dictionary/models/dictionary_models.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 
 class DictionaryService {
   static String get _baseUrl => ApiConfig.baseUrl;
@@ -14,7 +15,9 @@ class DictionaryService {
         '$_baseUrl/dictionary/search?q=${Uri.encodeComponent(keyword)}&page=$page');
     final response = await http.get(
       uri,
-      headers: {if (token != null) 'Authorization': 'Bearer $token'},
+      headers: token == null
+          ? await learnerHeaders()
+          : {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 12));
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
@@ -27,7 +30,9 @@ class DictionaryService {
   static Future<KanjiDetail> fetchKanjiDetail(String character) async {
     final uri =
         Uri.parse('$_baseUrl/dictionary/kanji/${Uri.encodeComponent(character)}');
-    final response = await http.get(uri).timeout(const Duration(seconds: 10));
+    final response = await http
+        .get(uri, headers: await learnerHeaders())
+        .timeout(const Duration(seconds: 10));
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
       return KanjiDetail.fromJson(data as Map<String, dynamic>);

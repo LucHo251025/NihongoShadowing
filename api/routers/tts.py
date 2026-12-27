@@ -26,9 +26,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from ..media_paths import UPLOAD_DIR
-from ..services.firebase_auth import require_admin
+from ..services.firebase_auth import require_admin, require_learner
 
-router = APIRouter(prefix="/tts", tags=["Text-to-Speech (Shadowing Sample)"])
+# Speech is billed per use, so only signed-in learners may ask for it.
+router = APIRouter(
+    prefix="/tts",
+    tags=["Text-to-Speech (Shadowing Sample)"],
+    dependencies=[Depends(require_learner)],
+)
 logger = logging.getLogger(__name__)
 
 
