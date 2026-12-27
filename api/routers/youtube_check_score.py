@@ -1,4 +1,3 @@
-from difflib import SequenceMatcher
 import os
 from typing import Annotated, Literal
 from uuid import UUID
@@ -10,7 +9,7 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .evaluation import _jp_mora_split
+from ..services.youtube_check_marks import TextMark, compare_reading
 from ..database import get_db
 from ..models.youtube_check_history import YoutubeCheckAttempt
 from ..services.youtube_check_speech import MAX_AUDIO_BYTES, read_recording, recognize_japanese
@@ -26,6 +25,9 @@ class YoutubeCheckScore(BaseModel):
     score: int | None = None
     recognized_text: str | None = None
     message: str | None = None
+    # The two sentences in pieces, with the places where they differ.
+    reference_marks: list[TextMark] | None = None
+    recognized_marks: list[TextMark] | None = None
 
 
 def _not_scored(message: str) -> YoutubeCheckScore:
@@ -102,11 +104,12 @@ def _assess(audio: UploadFile, reference_text: str) -> YoutubeCheckScore:
         recognized = recognize_japanese(pcm, duration, key)
         if not any(char.isalnum() for char in recognized):
             return _not_scored("Không nhận diện được lời nói trong bản thu.")
-        expected = _jp_mora_split(reference_text)
-        actual = _jp_mora_split(recognized)
-        if not expected or not actual:
+        comparison = compare_reading(reference_text, recognized)
+        if comparison is None:
             return _not_scored("Không đủ lời thoại để đối chiếu.")
-        score = round(100 * SequenceMatcher(None, expected, actual, autojunk=False).ratio())
     except Exception:
         return _not_scored("Dịch vụ nhận dạng gặp lỗi. Hãy thử chấm lại.")
-    return YoutubeCheckScore(status="scored", score=score, recognized_text=recognized)
+    return YoutubeCheckScore(
+        status="scored", score=comparison.score, recognized_text=recognized,
+        reference_marks=comparison.reference, recognized_marks=comparison.recognized,
+    )

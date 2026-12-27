@@ -56,7 +56,33 @@ void main() {
     addTearDown(client.close);
 
     final result = await submit(client);
-    expect(result, (score: 0, recognized: 'はい', error: null));
+    expect(result, (score: 0, recognized: 'はい', marks: null, error: null));
+  });
+
+  test('reads where the recording differs from the subtitle', () async {
+    final client = MockClient((_) async => http.Response.bytes(
+          utf8.encode(jsonEncode({
+            'status': 'scored',
+            'score': 80,
+            'recognized_text': 'こんばんは。',
+            'reference_marks': [
+              {'text': 'こん', 'correct': true},
+              {'text': 'にち', 'correct': false},
+              {'text': 'は。', 'correct': true},
+            ],
+            'recognized_marks': [
+              {'text': 'こん', 'correct': true},
+              {'text': 'ばん', 'correct': false},
+              {'text': 'は。', 'correct': true},
+            ],
+          })),
+          200,
+        ));
+    addTearDown(client.close);
+
+    final marks = (await submit(client)).marks!;
+    expect(marks.reference[1], (text: 'にち', correct: false));
+    expect(marks.recognized[1], (text: 'ばん', correct: false));
   });
 
   test('leaves the score blank when recognition fails', () async {
@@ -68,7 +94,7 @@ void main() {
     addTearDown(client.close);
 
     final result = await submit(client);
-    expect(result, (score: null, recognized: null, error: 'Thử lại'));
+    expect(result, (score: null, recognized: null, marks: null, error: 'Thử lại'));
   });
 
   test('saved history restores the exact clip and a blank score', () {

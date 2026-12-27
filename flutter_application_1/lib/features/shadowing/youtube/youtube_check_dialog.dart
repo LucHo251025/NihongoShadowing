@@ -10,6 +10,7 @@ import 'package:record/record.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'youtube_check_api.dart';
+import 'youtube_check_marks.dart';
 import 'youtube_check_take.dart';
 import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
@@ -136,6 +137,7 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
       result = (
         score: null,
         recognized: null,
+        marks: null,
         error: error is YoutubeCheckException
             ? error.message
             : 'Chưa chấm được. Hãy kiểm tra kết nối và thử lại.',
@@ -261,7 +263,10 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
                 const SizedBox(height: 8),
                 Text(
                     'Mức khớp lời đọc: ${result?.score == null ? '—' : '${result!.score}/100'}'),
-                if (result?.recognized case final recognized?)
+                if (result?.marks case final marks?) ...[
+                  const SizedBox(height: 8),
+                  YoutubeCheckMarksView(marks: marks),
+                ] else if (result?.recognized case final recognized?)
                   Text('Lời nhận dạng: $recognized'),
                 if (result?.error case final scoringError?) Text(scoringError),
                 if (widget.referenceText == null)
