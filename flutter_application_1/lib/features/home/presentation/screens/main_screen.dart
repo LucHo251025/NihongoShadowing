@@ -115,7 +115,10 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final useSidebar = constraints.maxWidth >= 760;
+        // Sideways, a bottom bar would take the height that pages need.
+        final useSidebar = constraints.maxWidth >= 760 ||
+            (constraints.maxWidth >= 560 &&
+                constraints.maxWidth > constraints.maxHeight);
         final sidebarExpanded = _railExpanded ?? constraints.maxWidth >= 1200;
         // A phone held sideways has no room for the logo and account card.
         final showBrand = useSidebar && constraints.maxHeight >= 580;
