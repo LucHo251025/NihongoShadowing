@@ -67,7 +67,7 @@ class _WaveformVisualizerState extends State<WaveformVisualizer> with SingleTick
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
-                color: color,
+                color: AppColors.learningAction,
               ),
             ),
           if (!widget.isUser) const SizedBox(height: 12),

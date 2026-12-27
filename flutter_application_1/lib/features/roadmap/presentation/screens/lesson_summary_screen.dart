@@ -186,20 +186,20 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.toriiRed.withValues(alpha: 0.1),
+                          color: AppColors.learningAction.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
                             Icon(Icons.flag_rounded,
-                                color: AppColors.toriiRed, size: 14),
+                                color: AppColors.learningAction, size: 14),
                             const SizedBox(width: 6),
                             const Text(
                               'TỔNG KẾT BÀI HỌC',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
-                                color: AppColors.toriiRed,
+                                color: AppColors.learningAction,
                                 letterSpacing: 1.5,
                               ),
                             ),
@@ -227,7 +227,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                             BoxShadow(
                               color: (isPerfect
                                       ? AppColors.goldAccent
-                                      : AppColors.toriiRed)
+                                      : AppColors.learningAction)
                                   .withValues(alpha: 0.25),
                               blurRadius: 40,
                               spreadRadius: 10,
@@ -241,7 +241,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                           size: 80,
                           color: isPerfect
                               ? AppColors.goldAccent
-                              : AppColors.toriiRed,
+                              : AppColors.learningAction,
                         ),
                       ),
 
@@ -252,7 +252,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: AppColors.toriiRed,
+                            color: AppColors.learningAction,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white, width: 2),
                           ),
@@ -284,7 +284,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                           fontWeight: FontWeight.w900,
                           color: isPerfect
                               ? AppColors.goldAccent
-                              : AppColors.toriiRed,
+                              : AppColors.learningAction,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -327,7 +327,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                             label: 'Shadowing',
                             value:
                                 '${widget.shadowingScore.toStringAsFixed(0)}%',
-                            color: AppColors.toriiRed,
+                            color: AppColors.learningAction,
                           ),
                         ),
                         if (widget.showShadowing) const SizedBox(width: 12),
@@ -372,7 +372,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                               child: Padding(
                                 padding: EdgeInsets.all(24),
                                 child: CircularProgressIndicator(
-                                  color: AppColors.toriiRed,
+                                  color: AppColors.learningAction,
                                   strokeWidth: 2,
                                 ),
                               ),
@@ -405,12 +405,12 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.toriiRed,
+                        backgroundColor: AppColors.learningAction,
                         foregroundColor: Colors.white,
                         minimumSize: const Size(double.infinity, 60),
                         elevation: 6,
                         shadowColor:
-                            AppColors.toriiRed.withValues(alpha: 0.35),
+                            AppColors.learningAction.withValues(alpha: 0.35),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),

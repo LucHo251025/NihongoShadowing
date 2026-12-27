@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'dart:convert';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
 import 'package:flutter_application_1/features/roadmap/presentation/screens/flashcard_screen.dart';
@@ -7,7 +8,7 @@ import 'package:flutter_application_1/features/roadmap/presentation/screens/less
 import 'package:flutter_application_1/features/curriculum/presentation/quiz_cheer.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 
-const _kPrimary = Color(0xFFFF4D6D);
+const _kPrimary = AppColors.learningAction;
 const _kPrimaryLight = Color(0xFFFFEBF0);
 const _kBg = Color(0xFFF8F9FE);
 const _kTextDark = Color(0xFF1E293B);

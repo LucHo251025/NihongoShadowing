@@ -97,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(Icons.arrow_back_ios_new,
-                                color: AppColors.toriiRed, size: 18),
+                                color: AppColors.learningAction, size: 18),
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -233,11 +233,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _register,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.toriiRed,
+                              backgroundColor: AppColors.learningAction,
                               foregroundColor: Colors.white,
                               elevation: 4,
                               shadowColor:
-                                  AppColors.toriiRed.withValues(alpha: 0.35),
+                                  AppColors.learningAction.withValues(alpha: 0.35),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16)),
                             ),
@@ -266,7 +266,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 child: const Text(
                                   'Đăng nhập',
                                   style: TextStyle(
-                                      color: AppColors.toriiRed,
+                                      color: AppColors.learningAction,
                                       fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -326,7 +326,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             borderSide: const BorderSide(color: AppColors.slate200)),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.toriiRed, width: 2)),
+            borderSide: const BorderSide(color: AppColors.learningAction, width: 2)),
         errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide(color: Colors.red.shade300)),
