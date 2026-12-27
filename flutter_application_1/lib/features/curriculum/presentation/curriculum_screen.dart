@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 import 'package:flutter_application_1/core/utils/sample_audio_player.dart';
@@ -191,7 +192,7 @@ class _StudyLessonState extends State<_StudyLesson> {
     try {
       final uri = Uri.parse('${ApiConfig.baseUrl}/dictionary/search')
           .replace(queryParameters: {'q': word});
-      final response = await http.get(uri);
+      final response = await http.get(uri, headers: await learnerHeaders());
       if (response.statusCode != 200) {
         throw Exception('Dictionary HTTP ${response.statusCode}');
       }
@@ -247,7 +248,7 @@ class _StudyLessonState extends State<_StudyLesson> {
     try {
       final response = await http.post(
         Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await learnerHeaders(json: true),
         body:
             jsonEncode({'text': word, 'speed': 0.9, 'voice_gender': 'female'}),
       );

@@ -15,6 +15,7 @@ import 'package:flutter_application_1/features/shadowing/presentation/components
 import 'package:flutter_application_1/features/shadowing/presentation/components/shadowing_header.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/waveform_visualizer.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/recommendation_bottom_sheet.dart';
 import 'package:flutter_application_1/features/roadmap/presentation/screens/lesson_summary_screen.dart';
 import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
@@ -302,7 +303,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       if (text.isEmpty) return;
       final response = await http.post(
         Uri.parse('${_baseUrl()}/tts/sample'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await learnerHeaders(json: true),
         body: jsonEncode({'text': text, 'speed': speed, 'voice_gender': 'female'}),
       );
       if (response.statusCode == 200) {
@@ -398,6 +399,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
       try {
         var request = http.MultipartRequest('POST', Uri.parse(apiUrl));
+        request.headers.addAll(await learnerHeaders());
         request.fields['expected_text'] = sentence.kanji.isNotEmpty ? sentence.kanji : sentence.romaji;
         if (sentence.romaji.isNotEmpty) {
            request.fields['romaji'] = sentence.romaji;

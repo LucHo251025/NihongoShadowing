@@ -12,9 +12,10 @@ import json as _json
 from enum import Enum
 from dataclasses import dataclass, field
 from typing import List, Optional
-from fastapi import APIRouter, File, UploadFile, Form, HTTPException
+from fastapi import APIRouter, Depends, File, UploadFile, Form, HTTPException
 from starlette.concurrency import run_in_threadpool
 from ..services import flashcard_speech
+from ..services.firebase_auth import require_learner
 from difflib import SequenceMatcher
 
 
@@ -29,7 +30,12 @@ except Exception:
     def _kanji_to_hira(text: str) -> str:
         return text
 
-router = APIRouter(prefix="/evaluate", tags=["AI Speech Evaluation"])
+# Scoring is billed per use, so only signed-in learners may ask for it.
+router = APIRouter(
+    prefix="/evaluate",
+    tags=["AI Speech Evaluation"],
+    dependencies=[Depends(require_learner)],
+)
 logger = logging.getLogger(__name__)
 
 

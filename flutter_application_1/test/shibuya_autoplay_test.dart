@@ -106,6 +106,7 @@ void main() {
     },
         () => MockClient((request) async {
               if (request.url.path.endsWith('/tts/sample')) {
+                expect(request.headers['Authorization'], 'Bearer test-token');
                 spoken.add(jsonDecode(request.body)['text'] as String);
                 return ttsFails
                     ? http.Response('', 503)
@@ -209,6 +210,7 @@ void main() {
     },
         () => MockClient((request) async {
               if (request.url.path.endsWith('/tts/sample')) {
+                expect(request.headers['Authorization'], 'Bearer test-token');
                 spoken.add(jsonDecode(request.body)['text'] as String);
                 return http.Response.bytes([0xff, 0xfb], 200,
                     headers: {'content-type': 'audio/mpeg'});

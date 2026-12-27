@@ -10,6 +10,7 @@ import 'package:flutter_application_1/features/curriculum/presentation/flashcard
 import 'package:flutter_application_1/features/roadmap/presentation/screens/vocabulary_test_screen.dart';
 import 'package:flutter_application_1/features/roadmap/services/progress_service.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _kPrimary = AppColors.learningAction;
@@ -1124,7 +1125,7 @@ class _AudioButtonState extends State<_AudioButton> {
     try {
       final response = await http.post(
         Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await learnerHeaders(json: true),
         body: jsonEncode(
             {'text': widget.word, 'speed': 0.9, 'voice_gender': 'female'}),
       );

@@ -17,9 +17,13 @@ import time
 from collections import OrderedDict
 
 import httpx
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
-router = APIRouter(prefix="/dictionary", tags=["Dictionary"])
+from ..services.firebase_auth import require_learner
+
+router = APIRouter(
+    prefix="/dictionary", tags=["Dictionary"], dependencies=[Depends(require_learner)]
+)
 
 JISHO_BASE  = "https://jisho.org/api/v1/search/words"
 KANJI_BASE  = "https://kanjiapi.dev/v1/kanji"

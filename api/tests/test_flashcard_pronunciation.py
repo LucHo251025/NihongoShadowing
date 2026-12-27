@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.routers import evaluation
+from api.services.firebase_auth import require_learner
 
 
 class FlashcardPronunciationTests(unittest.TestCase):
@@ -25,6 +26,7 @@ class FlashcardPronunciationTests(unittest.TestCase):
     def setUp(self):
         app = FastAPI()
         app.include_router(evaluation.router)
+        app.dependency_overrides[require_learner] = lambda: "learner"
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
         buffer = io.BytesIO()

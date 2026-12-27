@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
 import 'package:flutter_application_1/core/utils/sample_audio_player.dart';
@@ -75,7 +76,7 @@ class _QuizCheerState extends State<QuizCheer> {
     try {
       final response = await http
           .post(Uri.parse('${ApiConfig.baseUrl}/tts/sample'),
-              headers: {'Content-Type': 'application/json'},
+              headers: await learnerHeaders(json: true),
               body: jsonEncode(
                   {'text': line, 'speed': .9, 'voice_gender': 'female'}))
           .timeout(const Duration(seconds: 8));
