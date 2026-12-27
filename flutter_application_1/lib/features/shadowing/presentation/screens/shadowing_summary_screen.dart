@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'dart:math' as math;
 
-const _kRed    = Color(0xFFFF4D6D);
+const _kRed    = AppColors.learningAction;
 const _kGold   = Color(0xFFFFB800);
 const _kGreen  = Color(0xFF16A34A);
 const _kBg     = Color(0xFFF8F9FE);

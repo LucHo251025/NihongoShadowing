@@ -5,9 +5,9 @@ import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/dictionary/models/dictionary_models.dart';
 import 'package:flutter_application_1/features/dictionary/services/dictionary_service.dart';
 
-const _kPrimary = Color(0xFFFF4D6D);
+const _kPrimary = AppColors.learningAction;
 const _kPrimaryGradient = LinearGradient(
-  colors: [Color(0xFFFF6B4A), Color(0xFFFF4D6D)],
+  colors: [AppColors.learningAccent, AppColors.learningAction],
   begin: Alignment.centerLeft,
   end: Alignment.centerRight,
 );

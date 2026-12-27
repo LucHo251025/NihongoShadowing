@@ -20,7 +20,7 @@ class FuriganaText extends StatelessWidget {
     this.kanjiFontSize = 26.0,
     this.furiganaFontSize = 12.0,
     this.kanjiColor = AppColors.textDark,
-    this.furiganaColor = AppColors.sunRed,
+    this.furiganaColor = AppColors.learningAction,
   });
 
   @override

@@ -29,7 +29,7 @@ class ShadowingCard extends StatelessWidget {
         color: Colors.white.withOpacity(0.9),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.sunRed.withOpacity(0.3),
+          color: AppColors.learningAction.withOpacity(0.3),
           width: 1.5,
         ),
         boxShadow: [
@@ -46,7 +46,7 @@ class ShadowingCard extends StatelessWidget {
           const Text(
             'CÂU TIẾNG NHẬT',
             style: TextStyle(
-              color: AppColors.sunRed,
+              color: AppColors.learningAction,
               fontWeight: FontWeight.bold,
               fontSize: 10,
               letterSpacing: 1.2,
@@ -68,7 +68,7 @@ class ShadowingCard extends StatelessWidget {
 
 
           if (sentence.romaji.isNotEmpty)
-            _buildTranslationRow('ROMAJI', sentence.romaji, AppColors.lightPinkBackground, AppColors.sunRed),
+            _buildTranslationRow('ROMAJI', sentence.romaji, AppColors.lightPinkBackground, AppColors.learningAction),
           if (sentence.romaji.isNotEmpty) const SizedBox(height: 12),
 
           if (sentence.hanViet.isNotEmpty)
@@ -146,7 +146,7 @@ class ShadowingCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.sunRed,
+                  color: AppColors.learningAction,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Text('BLIND MODE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
@@ -164,7 +164,7 @@ class ShadowingCard extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
-                      color: AppColors.sunRed,
+                      color: AppColors.learningAction,
                     ),
                   ),
                   const SizedBox(height: 20),

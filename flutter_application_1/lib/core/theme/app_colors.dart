@@ -97,6 +97,10 @@ class AppColors {
   static Color softAccentSurface(BuildContext context, Color accent) =>
       isDark(context) ? accent.withOpacity(0.18) : accent.withOpacity(0.10);
 
+  /// Accent for text, icons, and marks that sit on [surface].
+  static Color accent(BuildContext context) =>
+      isDark(context) ? sakuraPink : learningAction;
+
   static Color shadow(BuildContext context, {double opacity = 0.05}) =>
       Colors.black.withOpacity(isDark(context) ? opacity * 4 : opacity);
 }

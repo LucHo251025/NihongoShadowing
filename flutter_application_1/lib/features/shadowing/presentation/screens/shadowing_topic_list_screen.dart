@@ -13,7 +13,7 @@ const _kBg = AppColors.learningBackground;
 const _kSurface = Colors.white;
 const _kOnSurface = Color(0xFF2D3142);
 const _kSubtext = Color(0xFF9098A9);
-const _kPrimary = AppColors.learningAccent;
+const _kPrimary = AppColors.learningAction;
 
 class ShadowingTopicListScreen extends StatefulWidget {
   const ShadowingTopicListScreen({super.key});

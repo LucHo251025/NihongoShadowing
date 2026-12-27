@@ -6,7 +6,7 @@ import 'package:flutter_application_1/features/shadowing/models/shadowing_model.
 const _sakuraBg       = Color(0xFFFFF0F5);
 const _sakuraBorder   = Color(0xFFFFB7C5);
 const _sakuraDark     = Color(0xFFB5375A);
-const _sakuraAccent   = Color(0xFFFF6B9D);
+const _sakuraAccent   = AppColors.learningAction;
 
 
 
@@ -217,7 +217,7 @@ class RecommendationBottomSheet extends StatelessWidget {
                 onContinue?.call();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: isCelebrate ? AppColors.sunRed : Colors.white,
+                backgroundColor: isCelebrate ? AppColors.learningAction : Colors.white,
                 foregroundColor: isCelebrate ? Colors.white : _sakuraDark,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 elevation: 0,
@@ -247,7 +247,7 @@ class RecommendationBottomSheet extends StatelessWidget {
       badges.add(_ErrorBadge(
         label: 'Phát âm',
         icon: Icons.record_voice_over_rounded,
-        color: AppColors.sunRed,
+        color: AppColors.learningAction,
         words: errorTypes.pronunciation,
       ));
     }
@@ -334,7 +334,7 @@ class RecommendationBottomSheet extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _miniScore('Phát âm', accuracy, AppColors.sunRed),
+          _miniScore('Phát âm', accuracy, AppColors.learningAction),
           _divider(),
           _miniScore('Ngắt nghỉ', fluency, Colors.orange),
           _divider(),

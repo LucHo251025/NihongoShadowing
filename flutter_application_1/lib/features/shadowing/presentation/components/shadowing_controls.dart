@@ -42,17 +42,17 @@ class ShadowingControls extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppColors.sunRed,
+                color: AppColors.learningAction,
                 shape: BoxShape.circle,
                 boxShadow: [
                   if (isRecording)
                     BoxShadow(
-                      color: AppColors.sunRed.withValues(alpha: 0.4),
+                      color: AppColors.learningAction.withValues(alpha: 0.4),
                       blurRadius: 20,
                       spreadRadius: 10,
                     ),
                   BoxShadow(
-                    color: AppColors.sunRed.withValues(alpha: 0.2),
+                    color: AppColors.learningAction.withValues(alpha: 0.2),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -70,7 +70,7 @@ class ShadowingControls extends StatelessWidget {
           _buildSideButton(
             icon: Icons.speed_rounded,
             label: '×${currentSpeed == 1.0 ? "1.0" : currentSpeed.toString()}',
-            color: AppColors.sunRed,
+            color: AppColors.learningAction,
             onPressed: onSpeedToggle,
           ),
         ],
@@ -131,11 +131,11 @@ class _SampleButton extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isPlaying
-                  ? AppColors.sunRed.withValues(alpha: 0.15)
+                  ? AppColors.learningAction.withValues(alpha: 0.15)
                   : AppColors.lightPinkBackground,
               shape: BoxShape.circle,
               border: isPlaying
-                  ? Border.all(color: AppColors.sunRed, width: 2)
+                  ? Border.all(color: AppColors.learningAction, width: 2)
                   : null,
             ),
             child: isPlaying
@@ -144,10 +144,10 @@ class _SampleButton extends StatelessWidget {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: AppColors.sunRed,
+                      color: AppColors.learningAction,
                     ),
                   )
-                : Icon(Icons.play_arrow_rounded, color: AppColors.sunRed, size: 24),
+                : Icon(Icons.play_arrow_rounded, color: AppColors.learningAction, size: 24),
           ),
           const SizedBox(height: 8),
           Text(
@@ -155,7 +155,7 @@ class _SampleButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: AppColors.sunRed,
+              color: AppColors.learningAction,
             ),
           ),
         ],

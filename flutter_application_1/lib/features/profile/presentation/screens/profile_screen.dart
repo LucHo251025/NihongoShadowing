@@ -85,7 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             }
             final data = snapshot.data ?? _ProfileData.empty();
             return RefreshIndicator(
-              color: AppColors.toriiRed,
+              color: AppColors.accent(context),
               onRefresh: _refresh,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -238,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.toriiRed,
+                        backgroundColor: AppColors.learningAction,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
@@ -386,7 +386,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.toriiRed,
+              backgroundColor: AppColors.learningAction,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(context).pop(true),
@@ -553,13 +553,13 @@ class _ProfileHeader extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.school_outlined,
-                color: AppColors.toriiRed, size: 14),
+            Icon(Icons.school_outlined,
+                color: AppColors.accent(context), size: 14),
             const SizedBox(width: 5),
             Text(
               'Đang học JLPT $targetLevel',
-              style: const TextStyle(
-                color: AppColors.toriiRed,
+              style: TextStyle(
+                color: AppColors.accent(context),
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -630,7 +630,7 @@ class _InitialsAvatar extends StatelessWidget {
         child: Text(
           initials.isEmpty ? 'U' : initials,
           style: const TextStyle(
-            color: AppColors.toriiRed,
+            color: AppColors.learningAction,
             fontSize: 28,
             fontWeight: FontWeight.w900,
           ),
@@ -664,7 +664,7 @@ class _ExperienceCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         child: Row(
           children: [
-            Container(width: 4, height: 96, color: AppColors.toriiRed),
+            Container(width: 4, height: 96, color: AppColors.accent(context)),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(22),
@@ -704,7 +704,7 @@ class _ExperienceCard extends StatelessWidget {
                       ),
                       child: const Icon(
                         Icons.military_tech_rounded,
-                        color: AppColors.toriiRed,
+                        color: AppColors.learningAction,
                         size: 28,
                       ),
                     ),
@@ -736,7 +736,7 @@ class _StatsGrid extends StatelessWidget {
           icon: Icons.style_outlined,
           label: 'THẺ TỪ ĐÃ HỌC',
           value: '${stats.flashcardsDone}',
-          accent: AppColors.toriiRed,
+          accent: AppColors.accent(context),
         ),
         _StatTile(
           icon: Icons.schedule_rounded,
@@ -896,7 +896,7 @@ class _ActivityHistoryCard extends StatelessWidget {
                 child: Text(
                   '$totalWeekXp XP',
                   style: const TextStyle(
-                    color: AppColors.toriiRed,
+                    color: AppColors.learningAction,
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
                   ),
@@ -910,7 +910,7 @@ class _ActivityHistoryCard extends StatelessWidget {
             child: CustomPaint(
               painter: _ActivityChartPainter(
                 values: stats.xpLast7Days,
-                barColor: AppColors.toriiRed,
+                barColor: AppColors.accent(context),
                 mutedColor: AppColors.lightPinkBackground,
                 gridColor: AppColors.divider(context),
                 textColor: AppColors.tertiaryText(context),
@@ -1059,7 +1059,7 @@ class _AccountActions extends StatelessWidget {
           _ActionRow(
             icon: Icons.logout_rounded,
             label: 'Đăng xuất',
-            color: AppColors.toriiRed,
+            color: AppColors.accent(context),
             onTap: onSignOut,
           ),
         ],
