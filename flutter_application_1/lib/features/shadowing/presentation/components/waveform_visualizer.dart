@@ -54,7 +54,7 @@ class _WaveformVisualizerState extends State<WaveformVisualizer> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.isUser ? AppColors.sunRed : AppColors.sakuraPink;
+    final color = widget.isUser ? AppColors.learningAction : AppColors.sakuraPink;
 
     return Center(
       child: Column(

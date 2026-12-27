@@ -241,7 +241,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
               color = const Color(0xFF16A34A);
             }
           } else if (index == _currentIndex) {
-            color = AppColors.sunRed;
+            color = AppColors.learningAction;
           } else {
             color = const Color(0xFFE2E8F0);
           }
@@ -321,7 +321,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Không thể phát audio mẫu: $e'),
-            backgroundColor: AppColors.sunRed,
+            backgroundColor: AppColors.learningAction,
           ),
         );
       }
@@ -577,7 +577,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('⏱️ Đã bật chế độ 0.75x cho lần phát tiếp theo!'),
-            backgroundColor: Color(0xFFFF6B9D),
+            backgroundColor: AppColors.learningAction,
           ),
         );
         break;
@@ -591,7 +591,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('🌸 Đã bật chế độ Hiện Hán-Việt!'),
-            backgroundColor: Color(0xFFFF6B9D),
+            backgroundColor: AppColors.learningAction,
           ),
         );
         break;
@@ -601,7 +601,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('📖 Mở từ: ${plan.targetWord ?? "kho từ vựng"}'),
-            backgroundColor: const Color(0xFFFF6B9D),
+            backgroundColor: AppColors.learningAction,
           ),
         );
         break;
@@ -677,7 +677,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     if (_isLoading) {
        return Scaffold(
          backgroundColor: Colors.white,
-         body: Center(child: CircularProgressIndicator(color: AppColors.toriiRed)),
+         body: Center(child: CircularProgressIndicator(color: AppColors.learningAction)),
        );
     }
 
@@ -767,7 +767,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                     const SizedBox(height: 32),
 
                     if (_isEvaluating) ...[
-                      const Center(child: CircularProgressIndicator(color: AppColors.sunRed)),
+                      const Center(child: CircularProgressIndicator(color: AppColors.learningAction)),
                       const SizedBox(height: 12),
                       const Text('AI đang chấm điểm phát âm...', style: TextStyle(color: AppColors.slate500)),
                       const SizedBox(height: 32),
@@ -791,11 +791,11 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                             });
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: ((_dynamicFeedback?.accuracy ?? 0) < 50) ? Colors.orange : AppColors.sunRed,
+                            backgroundColor: ((_dynamicFeedback?.accuracy ?? 0) < 50) ? Colors.orange : AppColors.learningAction,
                             foregroundColor: Colors.white,
                             minimumSize: const Size(double.infinity, 56),
                             elevation: 4,
-                            shadowColor: (((_dynamicFeedback?.accuracy ?? 0) < 50) ? Colors.orange : AppColors.sunRed).withValues(alpha: 0.4),
+                            shadowColor: (((_dynamicFeedback?.accuracy ?? 0) < 50) ? Colors.orange : AppColors.learningAction).withValues(alpha: 0.4),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -809,7 +809,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                         ),
                       ),
                     ] else if (_isBlindMode || _isRecording) ...[
-                      const Text('USER VOICE',style: TextStyle(color: AppColors.sunRed, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 1.5)),
+                      const Text('USER VOICE',style: TextStyle(color: AppColors.learningAction, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 1.5)),
                       const SizedBox(height: 8),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -819,9 +819,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                             Text(_isRecording ? 'Đang ghi âm...' : 'Sẵn sàng đọc...', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textDark)),
                             if (_isRecording)
                               Row(children: [
-                                Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.sunRed, shape: BoxShape.circle)),
+                                Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.learningAction, shape: BoxShape.circle)),
                                 const SizedBox(width: 4),
-                                const Text('LIVE', style: TextStyle(color: AppColors.sunRed, fontWeight: FontWeight.bold, fontSize: 10)),
+                                const Text('LIVE', style: TextStyle(color: AppColors.learningAction, fontWeight: FontWeight.bold, fontSize: 10)),
                               ])
                           ],
                         ),
@@ -870,7 +870,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     final bool allCorrect = feedback.accuracy >= 80 && _errorWord.isEmpty && !isFailed;
 
     Color boxColor = allCorrect ? AppColors.successGreenLight : (isFailed ? Colors.orange.shade50 : Colors.red.shade50);
-    Color statusColor = allCorrect ? AppColors.successGreen : (isFailed ? Colors.orange : AppColors.sunRed);
+    Color statusColor = allCorrect ? AppColors.successGreen : (isFailed ? Colors.orange : AppColors.learningAction);
     IconData statusIcon = allCorrect ? Icons.check_circle_rounded : (isFailed ? Icons.warning_rounded : Icons.cancel_rounded);
     String statusText = allCorrect ? 'Phát âm chính xác!' : (isFailed ? 'Chưa Pass (Cải thiện thêm nhé)' : 'Có từ chưa chuẩn');
 
@@ -881,7 +881,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         color: Colors.white.withOpacity(0.9),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.sunRed.withOpacity(0.3),
+          color: AppColors.learningAction.withOpacity(0.3),
           width: 1.5,
         ),
         boxShadow: [
@@ -901,7 +901,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: const BoxDecoration(
-                  color: AppColors.sunRed,
+                  color: AppColors.learningAction,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.psychology_outlined, color: Colors.white, size: 16),
@@ -1170,9 +1170,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         return TextSpan(
           text: wordObj.text,
           style: const TextStyle(
-            color: AppColors.sunRed,
+            color: AppColors.learningAction,
             decoration: TextDecoration.underline,
-            decorationColor: AppColors.sunRed,
+            decorationColor: AppColors.learningAction,
           ),
         );
       }
@@ -1181,7 +1181,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
 
   Widget _buildScorePill(String label, int score) {
-    Color color = score >= 80 ? AppColors.successGreen : (score >= 60 ? Colors.orange : AppColors.sunRed);
+    Color color = score >= 80 ? AppColors.successGreen : (score >= 60 ? Colors.orange : AppColors.learningAction);
     Color bgColor = score >= 80 ? AppColors.successGreenLight : (score >= 60 ? Colors.orange.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1));
     return Column(
       children: [

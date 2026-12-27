@@ -310,9 +310,6 @@ class HomeDashboard extends StatelessWidget {
       ];
 }
 
-Color _accent(BuildContext context) =>
-    AppColors.isDark(context) ? AppColors.sakuraPink : AppColors.learningAction;
-
 ShapeBorder _rounded(double radius) =>
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
 
@@ -426,7 +423,7 @@ class _LessonCard extends StatelessWidget {
           _note(context, 'Đang tải lộ trình của bạn…'),
           const SizedBox(height: 14),
           LinearProgressIndicator(
-            color: _accent(context),
+            color: AppColors.accent(context),
             backgroundColor:
                 AppColors.softAccentSurface(context, AppColors.learningAccent),
           ),
@@ -478,9 +475,9 @@ class _LessonCard extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     color: i < done
-                        ? _accent(context)
+                        ? AppColors.accent(context)
                         : i == done
-                            ? _accent(context).withValues(alpha: 0.4)
+                            ? AppColors.accent(context).withValues(alpha: 0.4)
                             : AppColors.border(context),
                     borderRadius: BorderRadius.circular(4),
                   ),
@@ -562,7 +559,7 @@ class _LinkTile extends StatelessWidget {
         color: AppColors.softAccentSurface(context, AppColors.learningAccent),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(link.icon, color: _accent(context), size: 21),
+      child: Icon(link.icon, color: AppColors.accent(context), size: 21),
     );
     final title = Text(
       link.title,

@@ -8,7 +8,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.backgroundLight,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
-        primary: AppColors.primary,
+        primary: AppColors.learningAction,
         brightness: Brightness.light,
       ),
       appBarTheme: const AppBarTheme(

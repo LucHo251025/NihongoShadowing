@@ -38,7 +38,7 @@ class ShadowingHeader extends StatelessWidget {
                     color: AppColors.lightPinkBackground,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_back, color: AppColors.sunRed, size: 20),
+                  child: const Icon(Icons.arrow_back, color: AppColors.learningAction, size: 20),
                 ),
               ),
               const SizedBox(width: 16),
@@ -50,7 +50,7 @@ class ShadowingHeader extends StatelessWidget {
                     const Text(
                       'STAGE 2: BLIND\nSHADOWING',
                       style: TextStyle(
-                        color: AppColors.sunRed,
+                        color: AppColors.learningAction,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                         height: 1.2,
@@ -70,7 +70,7 @@ class ShadowingHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.sunRed.withValues(alpha: 0.75),
+                        color: AppColors.learningAction.withValues(alpha: 0.75),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -101,7 +101,7 @@ class ShadowingHeader extends StatelessWidget {
             child: Text(
               'Có chữ',
               style: TextStyle(
-                color: !isBlindMode ? AppColors.sunRed : AppColors.slate500,
+                color: !isBlindMode ? AppColors.learningAction : AppColors.slate500,
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
               ),
