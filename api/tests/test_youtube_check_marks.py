@@ -43,7 +43,8 @@ class YoutubeCheckMarksTests(unittest.TestCase):
         self.assertEqual(result.score, 100)
 
     def test_pieces_have_the_same_sounds_as_the_score(self):
-        for text in (SENTENCE, "ちょっと待って！", "コーヒーを3杯、ﾀﾞﾒですか？", "ABC ok", "ゃあ"):
+        for text in (SENTENCE, "ちょっと待って！", "コーヒーを3杯、ﾀﾞﾒですか？", "ABC ok", "ゃあ",
+                     "一つ目！\n何を食べますか？\n最近、\n「卵」。"):
             with self.subTest(text):
                 moras, pieces = _pieces(text)
                 self.assertEqual(moras, _jp_mora_split(text))

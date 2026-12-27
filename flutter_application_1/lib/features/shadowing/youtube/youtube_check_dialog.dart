@@ -10,8 +10,9 @@ import 'package:record/record.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'youtube_check_api.dart';
-import 'youtube_check_marks.dart';
+import 'youtube_check_panel.dart';
 import 'youtube_check_take.dart';
+import 'youtube_demo_lesson.dart';
 import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
 
@@ -20,6 +21,7 @@ class YoutubeCheckDialog extends StatefulWidget {
     super.key,
     required this.videoId,
     required this.range,
+    required this.sentences,
     required this.referenceText,
     required this.transcriptVersion,
     required this.title,
@@ -28,6 +30,7 @@ class YoutubeCheckDialog extends StatefulWidget {
 
   final String videoId;
   final PracticeRange range;
+  final List<YoutubePracticeSentence> sentences;
   final String? referenceText;
   final ({String id, int revision})? transcriptVersion;
   final String title;
@@ -48,6 +51,13 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
   String? _error;
   bool _openingMic = false;
   bool _listening = false;
+  bool _stoppedEarly = false;
+  final _position = ValueNotifier<double?>(null);
+  final _levels = ValueNotifier(_silence);
+
+  static final _silence =
+      List<double>.filled(YoutubeCheckPanel.barCount, 0);
+
   http.Client? _scoringClient;
   YoutubeCheckResult? _result;
 
@@ -58,11 +68,12 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
       ..addListener(_onVideoChanged)
       ..open(
         widget.videoId,
-        onPosition: (position, {required playing}) => _take?.onPosition(
-          position,
-          playing: playing,
-          rate: _video.playbackRate,
-        ),
+        onPosition: (position, {required playing}) {
+          final take = _take;
+          if (take == null) return;
+          if (playing) _position.value = position;
+          take.onPosition(position, playing: playing, rate: _video.playbackRate);
+        },
         onEnded: () => _take?.onEnded(),
       );
     _audioEnded = _audio.onPlayerComplete.listen((_) {
@@ -87,9 +98,25 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
       _error = null;
       _result = null;
       _openingMic = true;
+      _stoppedEarly = false;
       _take = take;
     });
+    _position.value = null;
+    _levels.value = _silence;
     _recordingTask = _capture(take);
+  }
+
+  /// Keeps what was read so far, but leaves scoring it to the learner.
+  void _stopEarly() {
+    _stoppedEarly = true;
+    _take?.finish();
+  }
+
+  Uint8List _showLevel(Uint8List pcm) {
+    if (mounted) {
+      _levels.value = [..._levels.value.skip(1), microphoneLevel(pcm)];
+    }
+    return pcm;
   }
 
   Future<void> _scoreRecording() async {
@@ -162,12 +189,13 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
           if (!mounted) {
             throw const YoutubeCheckException('Đã đóng màn kiểm tra.');
           }
-          return _recorder.startStream(const RecordConfig(
+          final input = await _recorder.startStream(const RecordConfig(
             encoder: AudioEncoder.pcm16bits,
             sampleRate: YoutubeCheckTake.sampleRate,
             numChannels: 1,
             echoCancel: true,
           ));
+          return input.map(_showLevel);
         },
         stopMic: _recorder.stop,
         playClip: () {
@@ -195,11 +223,19 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
       }
       if (mounted) setState(() => _take = null);
     }
+    if (mounted && _recording != null && !_stoppedEarly) {
+      await _scoreRecording();
+    }
   }
 
   Future<void> _listenBack() async {
     final recording = _recording;
-    if (recording == null || _listening) return;
+    if (recording == null) return;
+    if (_listening) {
+      await _audio.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
     setState(() {
       _listening = true;
       _error = null;
@@ -222,6 +258,8 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
     _take?.finish('Đã đóng màn kiểm tra.');
     _video.removeListener(_onVideoChanged);
     _video.dispose();
+    _position.dispose();
+    _levels.dispose();
     unawaited(_audioEnded.cancel());
     unawaited(_audio.dispose());
     final pending = _recordingTask ?? Future<void>.value();
@@ -230,83 +268,31 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final working = _take != null;
-    final scoring = _scoringClient != null;
-    final result = _result;
-    final error = _error ?? _video.error;
-    final ready = _video.error == null && _video.state != PlayerState.unknown;
-    return AlertDialog(
-      title: const Text('Kiểm tra Shadowing'),
-      content: SizedBox(
-        width: 520,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IgnorePointer(
-                  child: YoutubePlayer(controller: _video.controller)),
-              const SizedBox(height: 12),
-              Text(
-                  'Đoạn ${formatPracticeRange(widget.range, precise: true)} · Một lượt ở 1×'),
-              const SizedBox(height: 8),
-              Text(working
-                  ? (_openingMic ? 'Đang mở micro…' : 'Đang thu âm…')
-                  : _recording != null
-                      ? 'Đã thu xong. Bạn có thể nghe lại hoặc thu lại.'
-                      : 'Dùng tai nghe để giảm tiếng video lọt vào micro.'),
-              if (error != null)
-                Text(error,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error)),
-              if (!working && _recording != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                    'Mức khớp lời đọc: ${result?.score == null ? '—' : '${result!.score}/100'}'),
-                if (result?.marks case final marks?) ...[
-                  const SizedBox(height: 8),
-                  YoutubeCheckMarksView(marks: marks),
-                ] else if (result?.recognized case final recognized?)
-                  Text('Lời nhận dạng: $recognized'),
-                if (result?.error case final scoringError?) Text(scoringError),
-                if (widget.referenceText == null)
-                  const Text('Chọn đoạn bao trọn các câu phụ đề để chấm.'),
-              ],
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 8,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(working ? 'Hủy' : 'Đóng'),
-            ),
-            if (!working && _recording != null)
-              OutlinedButton(
-                onPressed: _listening ? null : _listenBack,
-                child: Text(_listening ? 'Đang nghe…' : 'Nghe lại'),
-              ),
-            if (!working && _recording != null && widget.referenceText != null)
-              OutlinedButton(
-                onPressed: scoring ? null : _scoreRecording,
-                child: Text(scoring
-                    ? 'Đang chấm…'
-                    : result?.error != null
-                        ? 'Thử chấm lại'
-                        : 'Chấm bài'),
-              ),
-            if (!working)
-              FilledButton(
-                onPressed: ready && !_listening && !scoring ? _start : null,
-                child: Text(_recording == null ? 'Bắt đầu thu' : 'Thu lại'),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => YoutubeCheckPanel(
+        video: IgnorePointer(
+            child: YoutubePlayer(controller: _video.controller)),
+        range: widget.range,
+        sentences: widget.sentences,
+        stage: _take != null
+            ? (_openingMic
+                ? YoutubeCheckStage.openingMic
+                : YoutubeCheckStage.recording)
+            : _scoringClient != null
+                ? YoutubeCheckStage.scoring
+                : _recording != null
+                    ? YoutubeCheckStage.recorded
+                    : YoutubeCheckStage.idle,
+        position: _position,
+        levels: _levels,
+        ready: _video.error == null && _video.state != PlayerState.unknown,
+        canScore: widget.referenceText != null,
+        listening: _listening,
+        result: _result,
+        error: _error ?? _video.error,
+        onStart: _start,
+        onStop: _stopEarly,
+        onListen: _listenBack,
+        onScore: _scoreRecording,
+        onClose: () => Navigator.of(context).pop(),
+      );
 }

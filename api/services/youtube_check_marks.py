@@ -46,12 +46,16 @@ def _pieces(text: str) -> tuple[list[str], list[tuple[str, set[int]]]]:
             places.add(len(moras) - 1)
         return places
 
-    for written, reading in _reading_parts(text):
-        reading = unicodedata.normalize("NFKC", reading)
-        if _KANA.fullmatch(written) and len(written) == len(reading):
-            pieces.extend((char, read(sound)) for char, sound in zip(written, reading))
-        else:
-            pieces.append((written, read(reading)))
+    # Line by line: pykakasi repeats the punctuation before a line break.
+    for number, line in enumerate(text.splitlines()):
+        if number:
+            pieces.append(("\n", set()))
+        for written, reading in _reading_parts(line):
+            reading = unicodedata.normalize("NFKC", reading)
+            if _KANA.fullmatch(written) and len(written) == len(reading):
+                pieces.extend((char, read(sound)) for char, sound in zip(written, reading))
+            else:
+                pieces.append((written, read(reading)))
     return moras, pieces
 
 

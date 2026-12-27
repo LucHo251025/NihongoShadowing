@@ -69,28 +69,35 @@ class _Sentence extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final right = dark ? const Color(0xFF6EE7B7) : const Color(0xFF047857);
     final wrong = dark ? const Color(0xFFFDA4AF) : const Color(0xFFB91C1C);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-        Text.rich(
-          TextSpan(children: [
-            for (final mark in marks)
-              TextSpan(
-                text: mark.text,
-                style: mark.correct
-                    ? TextStyle(color: right)
-                    : TextStyle(
-                        color: wrong,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
-                        decorationColor: wrong,
-                      ),
-              ),
-          ]),
-          style: const TextStyle(fontSize: 18, height: 1.5),
+    return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: .05),
+          borderRadius: BorderRadius.circular(14),
         ),
-      ],
-    );
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            Text.rich(
+              TextSpan(children: [
+                for (final mark in marks)
+                  TextSpan(
+                    text: mark.text,
+                    style: mark.correct
+                        ? TextStyle(color: right)
+                        : TextStyle(
+                            color: wrong,
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.underline,
+                            decorationColor: wrong,
+                          ),
+                  ),
+              ]),
+              style: const TextStyle(fontSize: 18, height: 1.5),
+            ),
+          ],
+        ));
   }
 }

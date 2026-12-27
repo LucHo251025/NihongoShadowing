@@ -431,6 +431,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         builder: (context) => YoutubeCheckDialog(
           videoId: widget.videoId,
           range: range,
+          sentences: [
+            for (final cue in transcript.sentences)
+              if (cue.isWithin(range)) cue,
+          ],
           referenceText: transcript.assessmentReference(range),
           transcriptVersion: transcript.transcriptVersion,
           title: _player.title,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'youtube_practice_range.dart';
@@ -7,6 +8,21 @@ class YoutubeCheckException implements Exception {
   const YoutubeCheckException(this.message);
 
   final String message;
+}
+
+/// How loud 16-bit [pcm] is, from 0 (silence) to 1 (a voice close to the mic).
+double microphoneLevel(Uint8List pcm) {
+  final samples = pcm.length ~/ 2;
+  if (samples == 0) return 0;
+  final data = ByteData.sublistView(pcm);
+  var sum = 0.0;
+  for (var i = 0; i < samples; i++) {
+    final sample = data.getInt16(i * 2, Endian.little) / 32768;
+    sum += sample * sample;
+  }
+  if (sum == 0) return 0;
+  final decibels = 10 * log(sum / samples) / ln10;
+  return ((decibels + 50) / 40).clamp(0.0, 1.0);
 }
 
 class YoutubeCheckTake {
