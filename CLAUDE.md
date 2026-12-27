@@ -19,7 +19,7 @@ Flutter (chạy trong `flutter_application_1/`):
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d chrome
+flutter run -d chrome --web-port 8081   # cổng cố định để Chrome giữ phiên đăng nhập
 flutter devices
 ```
 
