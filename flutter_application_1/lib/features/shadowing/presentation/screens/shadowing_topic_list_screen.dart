@@ -126,6 +126,7 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     return Scaffold(
       backgroundColor: _kBg,
       body: SafeArea(
+        bottom: false,
         // Keep the practice view in this tab so the main navigation stays visible.
         // The width limit belongs to the topic page, which is built separately.
         child: YoutubePracticeLibrary(
@@ -264,7 +265,8 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     final tabs = <String?>[..._categoryNames]..insert(1, null);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+      padding: EdgeInsets.fromLTRB(
+          20, 0, 20, MediaQuery.paddingOf(context).bottom + 24),
       children: [
         const SizedBox(height: 20),
         const Text(

@@ -118,16 +118,20 @@ class _YoutubePracticeLibraryState extends State<YoutubePracticeLibrary> {
   Widget build(BuildContext context) {
     final active = _activeVideo;
     if (active != null) {
-      return YoutubePracticeScreen(
-        videoId: active.videoId,
-        demoLesson: _demo,
-        initialHistory: active.entry,
-        historyUser: _historyUser,
-        onBack: () {
-          setState(() => _activeVideo = null);
-          unawaited(_loadHistory());
-        },
-        onRangeConfirmed: _saveRange,
+      return SafeArea(
+        // The player and controls fill the view, so keep them above the bar.
+        top: false,
+        child: YoutubePracticeScreen(
+          videoId: active.videoId,
+          demoLesson: _demo,
+          initialHistory: active.entry,
+          historyUser: _historyUser,
+          onBack: () {
+            setState(() => _activeVideo = null);
+            unawaited(_loadHistory());
+          },
+          onRangeConfirmed: _saveRange,
+        ),
       );
     }
 

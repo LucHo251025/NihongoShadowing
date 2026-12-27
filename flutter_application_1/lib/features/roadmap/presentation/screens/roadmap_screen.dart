@@ -183,6 +183,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
       data: studyTheme(context),
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: FutureBuilder<RoadmapModel>(
             future: _roadmap,
             builder: (context, snapshot) {
@@ -247,7 +248,8 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 onRefresh: _refresh,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                  padding: EdgeInsets.fromLTRB(
+                      16, 20, 16, MediaQuery.paddingOf(context).bottom + 24),
                   children: [
                     Center(
                         child: ConstrainedBox(

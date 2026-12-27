@@ -66,6 +66,7 @@ class _ScenarioSelectionScreenState extends State<ScenarioSelectionScreen> {
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1160),
@@ -78,7 +79,8 @@ class _ScenarioSelectionScreenState extends State<ScenarioSelectionScreen> {
                       ? 2
                       : 1;
               return ListView(
-                padding: EdgeInsets.fromLTRB(inset, 22, inset, 32),
+                padding: EdgeInsets.fromLTRB(inset, 22, inset,
+                    MediaQuery.paddingOf(context).bottom + 24),
                 children: [
                   Text('Chọn tình huống',
                       style: theme.headlineMedium
