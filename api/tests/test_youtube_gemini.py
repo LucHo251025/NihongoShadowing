@@ -34,7 +34,7 @@ class YoutubeGeminiTests(unittest.TestCase):
                         }})
                     return httpx.Response(200, json={"candidates": [{
                         "content": {"role": "model", "parts": [{"text": json.dumps({"cues": [{
-                            "start_ms": 25123, "end_ms": 28002,
+                            "start": "00:25.123", "end": "00:28.002",
                             "text_ja": "こんにちは。", "translation_vi": "Xin chào.",
                         }]})}]}, "finishReason": "STOP",
                     }]})
@@ -144,7 +144,7 @@ class YoutubeGeminiTests(unittest.TestCase):
 
     def test_sends_the_youtube_uri_as_clipped_video_and_requires_bilingual_cues(self):
         sdk_client = genai.Client
-        cue = {"start_ms": 25123, "end_ms": 28002, "text_ja": "こんにちは。", "translation_vi": "Xin chào."}
+        cue = {"start": "00:25.123", "end": "00:28.002", "text_ja": "こんにちは。", "translation_vi": "Xin chào."}
         reply = {"cues": [cue]}
 
         def respond(request):
@@ -175,7 +175,19 @@ class YoutubeGeminiTests(unittest.TestCase):
         ):
             result = youtube_gemini.generate_youtube_cues("9FTKDAXKpKY", 24011, 36789)
             self.assertEqual(result.cues[0].translation_vi, "Xin chào.")
-            reply["cues"] = [{"text_ja": "こんにちは。"}]
-            with self.assertRaises(youtube_gemini.YoutubeGenerationError) as failed:
-                youtube_gemini.generate_youtube_cues("9FTKDAXKpKY", 24011, 36789)
-            self.assertEqual(failed.exception.status, 502)
+            self.assertEqual((result.cues[0].start_ms, result.cues[0].end_ms), (25123, 28002))
+            for bad in ({"text_ja": "こんにちは。"}, {**cue, "start": "101030"}):
+                reply["cues"] = [bad]
+                with self.assertRaises(youtube_gemini.YoutubeGenerationError) as failed:
+                    youtube_gemini.generate_youtube_cues("9FTKDAXKpKY", 24011, 36789)
+                self.assertEqual(failed.exception.status, 502)
+
+    def test_times_after_the_first_minute_and_hour_are_read_as_clock_times(self):
+        for clock, milliseconds in [
+            ("00:07.320", 7_320), ("01:01.030", 61_030), ("01:40", 100_000),
+            ("02:05.5", 125_500), ("01:02:03.004", 3_723_004), ("75:00.000", 4_500_000),
+        ]:
+            self.assertEqual(youtube_gemini._milliseconds(clock), milliseconds, clock)
+        for milliseconds in (0, 61_030, 3_723_004):
+            self.assertEqual(
+                youtube_gemini._milliseconds(youtube_gemini._clock(milliseconds)), milliseconds)
