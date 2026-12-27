@@ -5,6 +5,7 @@ import 'package:flutter_application_1/features/curriculum/presentation/study_the
 import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/main_bottom_nav_bar.dart';
 import 'package:flutter_application_1/features/home/presentation/components/main_side_navigation.dart';
+import 'package:flutter_application_1/features/home/presentation/components/page_frame.dart';
 import 'package:flutter_application_1/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter_application_1/features/roadmap/presentation/screens/roadmap_screen.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_topic_list_screen.dart';
@@ -68,21 +69,10 @@ class _MainScreenState extends State<MainScreen> {
   }) {
     // The home scenery runs behind the sidebar; other pages sit beside it.
     if (_currentIndex == 0) return _buildHomeScreen(showHomeHeader, leftInset);
-    final page = _buildOtherScreen();
-    if (leftInset == 0) return page;
-    return ColoredBox(
-      color: _pageBackground,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.only(left: leftInset),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1600),
-              child: page,
-            ),
-          ),
-        ),
-      ),
+    return PageFrame(
+      leftInset: leftInset,
+      background: _pageBackground,
+      child: _buildOtherScreen(),
     );
   }
 
