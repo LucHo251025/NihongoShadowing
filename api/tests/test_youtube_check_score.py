@@ -55,6 +55,14 @@ class YoutubeCheckScoreTests(unittest.TestCase):
         self.assertEqual(matching["score"], 100)
         self.assertEqual(matching["recognized_text"], "こんにちは。 さようなら。")
         self.assertLess(different["score"], 100)
+        self.assertEqual(
+            matching["reference_marks"],
+            [{"text": "こんにちは。さようなら。", "correct": True}],
+        )
+        self.assertFalse(all(mark["correct"] for mark in different["reference_marks"]))
+        self.assertEqual(
+            "".join(mark["text"] for mark in different["recognized_marks"]), "おはよう。"
+        )
 
     def test_no_recognized_speech_and_provider_error_have_no_score(self):
         with patch.dict(os.environ, AZURE_SPEECH_KEY="test"), patch.object(

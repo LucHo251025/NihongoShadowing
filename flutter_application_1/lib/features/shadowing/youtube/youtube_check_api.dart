@@ -4,9 +4,15 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../../../core/config/api_config.dart';
+import 'youtube_check_marks.dart';
 import 'youtube_practice_range.dart';
 
-typedef YoutubeCheckResult = ({int? score, String? recognized, String? error});
+typedef YoutubeCheckResult = ({
+  int? score,
+  String? recognized,
+  CheckMarks? marks,
+  String? error,
+});
 
 Future<YoutubeCheckResult> scoreYoutubeCheck(
   http.Client client, {
@@ -60,12 +66,18 @@ Future<YoutubeCheckResult> scoreYoutubeCheck(
       score <= 100 &&
       recognized is String &&
       recognized.trim().isNotEmpty) {
-    return (score: score, recognized: recognized, error: null);
+    return (
+      score: score,
+      recognized: recognized,
+      marks: checkMarksFromJson(data),
+      error: null,
+    );
   }
   final message = data['message'];
   return (
     score: null,
     recognized: null,
+    marks: null,
     error: response.statusCode == 401
         ? 'Hãy đăng nhập lại để chấm và lưu lịch sử.'
         : message is String
