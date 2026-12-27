@@ -156,7 +156,10 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
     }
 
     return Container(
-      decoration: BoxDecoration(
+      // Beside the floating sidebar a white bar would look cut off.
+      decoration: MediaQuery.sizeOf(context).width >= 760
+          ? null
+          : BoxDecoration(
         color: _kSurface,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
         boxShadow: [

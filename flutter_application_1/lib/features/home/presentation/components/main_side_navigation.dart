@@ -4,7 +4,65 @@ import 'package:flutter_application_1/core/widgets/kagego_logo.dart';
 import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/home_header.dart';
 
+/// Floats the sidebar over a page that fills the whole window.
+class SidebarOverlay extends StatelessWidget {
+  static const _leftMargin = 12.0;
+
+  final bool expanded;
+  final double verticalMargin;
+  final Widget sidebar;
+
+  /// Builds the page, given the width that the sidebar covers.
+  final Widget Function(double leftInset) pageBuilder;
+
+  const SidebarOverlay({
+    super.key,
+    required this.expanded,
+    required this.verticalMargin,
+    required this.sidebar,
+    required this.pageBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(
+              end: _leftMargin +
+                  (expanded
+                      ? MainSideNavigation.expandedWidth
+                      : MainSideNavigation.collapsedWidth),
+            ),
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOutCubic,
+            builder: (context, inset, _) => pageBuilder(inset),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
+          child: SafeArea(
+            right: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                  _leftMargin, verticalMargin, 0, verticalMargin),
+              child: sidebar,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A rounded panel that floats over the page.
 class MainSideNavigation extends StatefulWidget {
+  static const expandedWidth = 232.0;
+  static const collapsedWidth = 84.0;
+
   final int currentIndex;
   final bool expanded;
 
@@ -55,7 +113,7 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
     // Dark enough to read as text on the pale selected background.
     final accent = AppColors.isDark(context)
         ? AppColors.toriiRed
-        : const Color(0xFFB81F43);
+        : AppColors.learningAction;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -63,49 +121,64 @@ class _MainSideNavigationState extends State<MainSideNavigation> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOutCubic,
-        width: expanded ? 232 : 84,
+        width: expanded
+            ? MainSideNavigation.expandedWidth
+            : MainSideNavigation.collapsedWidth,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.surface(context),
-          border: Border(right: BorderSide(color: AppColors.border(context))),
+          // Solid while it opens over the page's own text.
+          color: AppColors.surface(context)
+              .withValues(alpha: _hovered && !widget.expanded ? 1 : 0.9),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadow(context, opacity: 0.08),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final showLabels = constraints.maxWidth >= 200;
-            // Tighter on a phone held sideways, so every item stays in view.
-            final short = constraints.maxHeight < 420;
-            return Padding(
-              padding:
-                  EdgeInsets.fromLTRB(15, short ? 4 : 18, 16, short ? 4 : 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.showBrand)
-                    _brand(accent, showLabels)
-                  else
-                    Align(alignment: Alignment.centerLeft, child: _toggle()),
-                  SizedBox(height: short ? 2 : 20),
-                  Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        for (final (index, item) in _items.indexed)
-                          Padding(
-                            padding:
-                                EdgeInsets.symmetric(vertical: short ? 1 : 3),
-                            child: _item(index, item, accent, showLabels),
-                          ),
-                      ],
+        child: Material(
+          type: MaterialType.transparency,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final showLabels = constraints.maxWidth >= 200;
+              // Tighter on a phone held sideways, so every item stays in view.
+              final short = constraints.maxHeight < 420;
+              return Padding(
+                padding:
+                    EdgeInsets.fromLTRB(15, short ? 4 : 18, 16, short ? 4 : 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.showBrand)
+                      _brand(accent, showLabels)
+                    else
+                      Align(alignment: Alignment.centerLeft, child: _toggle()),
+                    SizedBox(height: short ? 2 : 20),
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          for (final (index, item) in _items.indexed)
+                            Padding(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: short ? 1 : 3),
+                              child: _item(index, item, accent, showLabels),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (widget.showBrand) ...[
-                    if (!showLabels) Center(child: _toggle()),
-                    Divider(height: 17, color: AppColors.border(context)),
-                    _account(showLabels),
+                    if (widget.showBrand) ...[
+                      if (!showLabels) Center(child: _toggle()),
+                      Divider(height: 17, color: AppColors.border(context)),
+                      _account(showLabels),
+                    ],
                   ],
-                ],
-              ),
-            );
-          },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

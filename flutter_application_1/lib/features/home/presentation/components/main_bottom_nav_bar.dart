@@ -97,10 +97,15 @@ class _BottomNavItem extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, value, child) {
         final inactiveColor =
-            AppColors.isDark(context) ? AppColors.slate400 : AppColors.slate400;
+            AppColors.isDark(context) ? AppColors.slate400 : AppColors.slate500;
         final iconColor = Color.lerp(inactiveColor, Colors.white, value)!;
         final labelColor =
-            Color.lerp(inactiveColor, AppColors.toriiRed, value)!;
+            Color.lerp(
+                inactiveColor,
+                AppColors.isDark(context)
+                    ? AppColors.sakuraPink
+                    : AppColors.learningAction,
+                value)!;
         final iconSize = lerpDouble(23, 28, value)!;
         final bubbleSize = lerpDouble(36, 54, value)!;
         final top = lerpDouble(10, 0, value)!;
@@ -175,7 +180,7 @@ class _IconBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final background = Color.lerp(
       Colors.transparent,
-      AppColors.toriiRed,
+      AppColors.learningAction,
       selectedProgress,
     )!;
 
@@ -191,7 +196,7 @@ class _IconBubble extends StatelessWidget {
             boxShadow: selectedProgress > 0.05
                 ? [
                     BoxShadow(
-                      color: AppColors.toriiRed.withValues(
+                      color: AppColors.learningAction.withValues(
                         alpha: 0.28 * selectedProgress,
                       ),
                       blurRadius: 22 * selectedProgress,
@@ -211,7 +216,7 @@ class _IconBubble extends StatelessWidget {
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: AppColors.toriiRed,
+                color: AppColors.learningAction,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppColors.surface(context),
