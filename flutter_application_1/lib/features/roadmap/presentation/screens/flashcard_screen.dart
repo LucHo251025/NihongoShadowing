@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/content_width.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -597,7 +598,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
       backgroundColor: _kBg,
       appBar: _buildAppBar(),
       body: SafeArea(
-        child: Column(
+        child: ContentWidth(child: Column(
           children: [
             _buildProgress(),
             if (_isInReviewPass || widget.isReviewMode)
@@ -644,7 +645,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
             _buildBottomControls(),
             const SizedBox(height: 28),
           ],
-        ),
+        )),
       ),
     );
   }

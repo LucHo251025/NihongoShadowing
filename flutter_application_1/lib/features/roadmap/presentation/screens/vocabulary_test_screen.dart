@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/content_width.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'dart:convert';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
@@ -182,7 +183,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(32.0),
-              child: Column(
+              child: ContentWidth(child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -236,7 +237,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
                   ],
                   _buildNavigateNextButton(),
                 ],
-              ),
+              )),
             ),
           ),
         ),
@@ -275,7 +276,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: ClipRRect(
+              child: ContentWidth(child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: LinearProgressIndicator(
                   value: (_currentIndex) / _vocabularies.length,
@@ -283,13 +284,13 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
                   valueColor: const AlwaysStoppedAnimation<Color>(_kPrimary),
                   minHeight: 10,
                 ),
-              ),
+              )),
             ),
 
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                child: Column(
+                child: ContentWidth(child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -386,7 +387,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
                       );
                     }),
                   ],
-                ),
+                )),
               ),
             ),
 
@@ -401,7 +402,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
                       : _kPrimaryLight,
                   boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -4))],
                 ),
-                child: Column(
+                child: ContentWidth(child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
@@ -462,7 +463,7 @@ class _VocabularyTestScreenState extends State<VocabularyTestScreen> {
                       ),
                     ),
                   ],
-                ),
+                )),
               ),
           ],
         ),

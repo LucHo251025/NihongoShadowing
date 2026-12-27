@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/content_width.dart';
 import 'dart:convert';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
@@ -173,7 +174,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: Column(
+            child: ContentWidth(child: Column(
               children: [
                 const SizedBox(height: 20),
 
@@ -428,7 +429,7 @@ class _LessonSummaryScreenState extends State<LessonSummaryScreen>
 
                 const SizedBox(height: 24),
               ],
-            ),
+            )),
           ),
         ),
       ),
