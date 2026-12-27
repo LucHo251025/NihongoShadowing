@@ -14,7 +14,8 @@ class YoutubePracticePlayer extends ChangeNotifier {
           : const YoutubePlayerParams(
               showControls: true, showFullscreenButton: true),
       onWebResourceError: (error) {
-        if (isFatalWebError(error, playerReady: _state != PlayerState.unknown)) {
+        if (isFatalWebError(error,
+            playerReady: _state != PlayerState.unknown)) {
           _setError('Không tải được player YouTube.');
         }
       },
@@ -52,6 +53,7 @@ class YoutubePracticePlayer extends ChangeNotifier {
   double? get duration => _duration;
   String? get error => _error;
   String get title => controller.value.metaData.title.trim();
+  String get author => controller.value.metaData.author.trim();
   Future<double> get currentTime => controller.currentTime;
 
   bool get _active => !_disposed && _error == null;

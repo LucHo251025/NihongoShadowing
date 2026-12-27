@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../../../core/theme/app_colors.dart';
 import 'youtube_demo_lesson.dart';
 import 'youtube_practice_range.dart';
 import 'youtube_practice_session.dart';
@@ -36,7 +37,19 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
   late String _videoId = widget.videoId;
   late YoutubePracticeHistoryEntry? _initialHistory = widget.initialHistory;
 
+  bool _changingVideo = false;
+  late final _video = ValueNotifier<({String title, String author})>(
+      (title: widget.initialHistory?.title ?? '', author: ''));
+
+  @override
+  void dispose() {
+    _video.dispose();
+    super.dispose();
+  }
+
   void _openVideo(String videoId) => setState(() {
+        _changingVideo = false;
+        _video.value = (title: '', author: '');
         _videoId = videoId;
         _initialHistory = null;
         _playerKey = UniqueKey();
@@ -45,50 +58,108 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
   @override
   Widget build(BuildContext context) {
     // The video and its buttons need nearly all the height of a sideways phone.
-    final height = MediaQuery.sizeOf(context).height;
+    final Size(:width, :height) = MediaQuery.sizeOf(context);
     final short = height < 420;
     // The smallest phones also lose height to the status and gesture bars.
     final tiny = height < 370;
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: tiny ? 44 : (short ? 48 : null),
-        leading: BackButton(onPressed: widget.onBack),
-        title: const Text('Shadowing YouTube'),
+    return PopupMenuTheme(
+      data: PopupMenuThemeData(
+        color: AppColors.surface(context),
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      body: FutureBuilder<YoutubeDemoLesson>(
-        future: widget.demoLesson,
-        builder: (context, snapshot) {
-          final demo = snapshot.data;
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1320),
-              child: Padding(
-                padding: short
-                    ? EdgeInsets.fromLTRB(20, tiny ? 0 : 8, 20, 0)
-                    : const EdgeInsets.all(20),
-                child: YoutubePracticeSession(
-                  key: _playerKey,
-                  videoId: _videoId,
-                  demo: demo?.videoId == _videoId ? demo : null,
-                  initialRange: _initialHistory?.range,
-                  initialHistory: _initialHistory,
-                  historyUser: widget.historyUser,
-                  onRangeConfirmed: widget.onRangeConfirmed,
-                  onBack: widget.onBack,
-                  header: YoutubeVideoForm(
-                    key: _formKey,
-                    initialVideoId: widget.videoId,
-                    demoVideoId: demo?.videoId,
-                    onOpen: _openVideo,
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: tiny ? 44 : (short ? 48 : null),
+          leading: BackButton(onPressed: widget.onBack),
+          title: _buildTitle(showAuthor: !short),
+          actions: [
+            if (width >= 600)
+              OutlinedButton(
+                onPressed: _toggleVideoForm,
+                child: Text(_changingVideo ? 'Đóng' : 'Đổi video'),
+              )
+            else
+              IconButton(
+                tooltip: _changingVideo ? 'Đóng' : 'Đổi video',
+                onPressed: _toggleVideoForm,
+                icon: Icon(_changingVideo ? Icons.close : Icons.link),
+              ),
+            const SizedBox(width: 12),
+          ],
+        ),
+        body: FutureBuilder<YoutubeDemoLesson>(
+          future: widget.demoLesson,
+          builder: (context, snapshot) {
+            final demo = snapshot.data;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1320),
+                child: Padding(
+                  padding: short
+                      ? EdgeInsets.fromLTRB(20, tiny ? 0 : 8, 20, 0)
+                      : EdgeInsets.all(width < 600 ? 14 : 20),
+                  child: YoutubePracticeSession(
+                    key: _playerKey,
+                    videoId: _videoId,
+                    demo: demo?.videoId == _videoId ? demo : null,
+                    initialRange: _initialHistory?.range,
+                    initialHistory: _initialHistory,
+                    historyUser: widget.historyUser,
+                    onRangeConfirmed: widget.onRangeConfirmed,
+                    onBack: widget.onBack,
+                    onVideoInfo: (title, author) =>
+                        _video.value = (title: title, author: author),
+                    header: Visibility(
+                      key: _formKey,
+                      visible: _changingVideo,
+                      maintainState: true,
+                      child: Padding(
+                        // The field's label sits on its top edge.
+                        padding: const EdgeInsets.only(top: 8, bottom: 16),
+                        child: YoutubeVideoForm(
+                          initialVideoId: widget.videoId,
+                          demoVideoId: demo?.videoId,
+                          onOpen: _openVideo,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
+
+  void _toggleVideoForm() => setState(() => _changingVideo = !_changingVideo);
+
+  Widget _buildTitle({required bool showAuthor}) => ValueListenableBuilder(
+        valueListenable: _video,
+        builder: (context, video, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              video.title.isEmpty ? 'Shadowing YouTube' : video.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+            if (showAuthor && video.author.isNotEmpty)
+              Text(
+                video.author,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 13, color: AppColors.secondaryText(context)),
+              ),
+          ],
+        ),
+      );
 }
 
 class YoutubeVideoForm extends StatefulWidget {

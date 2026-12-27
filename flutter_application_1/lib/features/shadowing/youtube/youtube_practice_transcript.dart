@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../presentation/components/furigana_text.dart';
 import 'youtube_demo_lesson.dart';
+import 'youtube_practice_card.dart';
 import 'youtube_practice_controller.dart';
 import 'youtube_practice_range.dart';
 
@@ -25,8 +29,11 @@ class YoutubePracticeTranscript extends StatefulWidget {
     required this.practice,
     required this.scrollable,
     required this.hasPlayerError,
+    this.waitingForVideo = false,
     this.onLookup,
-    this.subtitleControls,
+    this.subtitleMenu,
+    this.subtitleStatus,
+    this.subtitleSource,
   });
 
   final PracticeRange? range;
@@ -35,20 +42,37 @@ class YoutubePracticeTranscript extends StatefulWidget {
   final YoutubePracticeController practice;
   final bool scrollable;
   final bool hasPlayerError;
+
+  /// The clip can only be shown once YouTube reports the video's length.
+  final bool waitingForVideo;
   final ValueChanged<YoutubePracticeSentence>? onLookup;
-  final Widget? subtitleControls;
+
+  /// Rarely needed actions: other versions, files.
+  final YoutubeMenuItems Function()? subtitleMenu;
+
+  /// Progress or the result of the last subtitle action.
+  final Widget? subtitleStatus;
+
+  /// Ways to get subtitles, shown while the clip has none.
+  final Widget? subtitleSource;
 
   @override
   State<YoutubePracticeTranscript> createState() =>
       _YoutubePracticeTranscriptState();
 }
 
-class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
-  static const _kanjiFontSize = 16.0;
+class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript>
+    with SingleTickerProviderStateMixin {
+  static const _kanjiFontSize = 17.0;
+  static const _translationChipMinWidth = 400.0;
   _TranscriptMode _mode = _TranscriptMode.japanese;
   bool _showTranslation = true;
   final _cueKeys = Expando<GlobalKey>();
   YoutubePracticeSentence? _lastActive;
+  late final _scroll = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 300))
+    ..addListener(_scrollStep);
+  ({ScrollPosition position, double from, double to})? _scrollPath;
 
   @override
   void initState() {
@@ -68,6 +92,7 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
   @override
   void dispose() {
     widget.activeSentence.removeListener(_followActiveSentence);
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -84,11 +109,37 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
     final following =
         before == null && widget.scrollable || _isInView(before ?? target);
     final position = Scrollable.maybeOf(target)?.position;
-    if (!following || (position?.isScrollingNotifier.value ?? true)) return;
-    Scrollable.ensureVisible(target,
-        alignment: .3,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut);
+    final box = target.findRenderObject();
+    if (!following ||
+        position == null ||
+        position.isScrollingNotifier.value ||
+        box is! RenderBox) {
+      return;
+    }
+    final offset = RenderAbstractViewport.of(box).getOffsetToReveal(box, .3);
+    _scrollPath = (
+      position: position,
+      from: position.pixels,
+      to: offset.offset
+          .clamp(position.minScrollExtent, position.maxScrollExtent)
+          .toDouble(),
+    );
+    _scroll.forward(from: 0);
+  }
+
+  /// Flutter's own scroll animations ignore taps while they run, which would
+  /// also block the play buttons pinned above the sentences.
+  void _scrollStep() {
+    final path = _scrollPath;
+    if (path == null) return;
+    // The learner started to scroll, or turned the device.
+    if (!path.position.hasPixels || path.position.isScrollingNotifier.value) {
+      _scrollPath = null;
+      _scroll.stop();
+      return;
+    }
+    path.position.jumpTo(path.from +
+        (path.to - path.from) * Curves.easeOut.transform(_scroll.value));
   }
 
   BuildContext? _cueContext(YoutubePracticeSentence sentence) =>
@@ -117,69 +168,135 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
                 .toList(growable: false) ??
             const <YoutubePracticeSentence>[];
     final showCues = !widget.hasPlayerError && range != null && cues.isNotEmpty;
+    final source = widget.subtitleSource;
     final content = showCues
         ? _buildCues(cues, range)
         : Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(switch ((widget.hasPlayerError, sentences, range)) {
-              (true, _, _) => 'Mở video để luyện theo lời thoại.',
-              (_, null, _) => 'Chưa có nguồn lời thoại cho video này.',
-              (_, _, null) => 'Chọn khoảng thời gian rồi bấm Xác nhận đoạn.',
-              _ => 'Đoạn đã chọn không có câu để luyện.',
-            }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(switch ((widget.hasPlayerError, range, sentences)) {
+                  (true, _, _) => 'Mở video để luyện theo lời thoại.',
+                  (_, null, _) when widget.waitingForVideo =>
+                    'Bấm Phát để mở lời thoại.',
+                  (_, null, _) => 'Chọn đoạn muốn luyện rồi bấm Xác nhận đoạn.',
+                  (_, _, null) => 'Đoạn này chưa có phụ đề.',
+                  _ => 'Đoạn đã chọn không có câu để luyện.',
+                }),
+                if (source != null && range != null) ...[
+                  const SizedBox(height: 16),
+                  source,
+                ],
+              ],
+            ),
           );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child:
-              Text('Lời thoại', style: Theme.of(context).textTheme.titleLarge),
-        ),
-        const Divider(height: 1),
-        if (widget.subtitleControls case final controls?) controls,
-        if (showCues) _buildDisplayOptions(),
-        if (widget.scrollable) Expanded(child: content) else content,
+        _buildHeader(showCues),
+        if (widget.subtitleStatus case final status?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: status,
+          ),
+        if (widget.scrollable)
+          Expanded(
+            child: showCues
+                ? content
+                : SingleChildScrollView(primary: false, child: content),
+          )
+        else
+          content,
       ],
     );
   }
 
-  Widget _buildDisplayOptions() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final mode in _TranscriptMode.values)
-              ChoiceChip(
-                label: Text(mode.label),
-                selected: _mode == mode,
-                onSelected: (selected) {
-                  if (selected) setState(() => _mode = mode);
-                },
+  Widget _buildHeader(bool showCues) => LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final chip =
+              constraints.maxWidth / textScale >= _translationChipMinWidth;
+          final menu = widget.subtitleMenu;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                  'Lời thoại',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
-            FilterChip(
-              label: const Text('Bản dịch tiếng Việt'),
-              selected: _showTranslation,
-              onSelected: (visible) =>
-                  setState(() => _showTranslation = visible),
-            ),
-          ],
-        ),
+              if (showCues) ...[
+                ConstrainedBox(
+                  // Leaves room for the menu button and part of the title.
+                  constraints: BoxConstraints(
+                      maxWidth: math.max(
+                          0,
+                          constraints.maxWidth -
+                              (chip ? 120 + 90 * textScale : 120))),
+                  child: YoutubeMenuPill(
+                    tooltip: 'Kiểu chữ',
+                    label: _mode.label,
+                    highlighted: _mode != _TranscriptMode.japanese,
+                    items: () => [
+                      for (final mode in _TranscriptMode.values)
+                        youtubeMenuChoice(mode.label,
+                            selected: _mode == mode,
+                            onSelect: () => setState(() => _mode = mode)),
+                      if (!chip) ...[
+                        const PopupMenuDivider(),
+                        youtubeMenuChoice('Bản dịch tiếng Việt',
+                            selected: _showTranslation,
+                            onSelect: _toggleTranslation),
+                      ],
+                    ],
+                  ),
+                ),
+                if (chip) ...[
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    tooltip: 'Bản dịch tiếng Việt',
+                    label: const Text('Dịch'),
+                    shape: const StadiumBorder(),
+                    selected: _showTranslation,
+                    onSelected: (_) => _toggleTranslation(),
+                  ),
+                ],
+              ],
+              if (menu != null)
+                PopupMenuButton<VoidCallback>(
+                  tooltip: 'Phụ đề',
+                  position: PopupMenuPosition.under,
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => menu(),
+                )
+              else
+                const SizedBox(width: 8, height: 48),
+            ]),
+          );
+        },
       );
+
+  void _toggleTranslation() =>
+      setState(() => _showTranslation = !_showTranslation);
 
   Widget _buildCues(List<YoutubePracticeSentence> cues, PracticeRange range) {
     return ValueListenableBuilder<YoutubePracticeSentence?>(
       valueListenable: widget.activeSentence,
       builder: (context, active, child) {
-        final colors = Theme.of(context).colorScheme;
         // Every sentence is laid out, so any of them can be scrolled to.
         final list = Column(
           children: [
             const SizedBox(height: 4),
             for (final sentence in cues)
-              _buildCue(sentence, range, colors, identical(active, sentence)),
+              _buildCue(sentence, range, identical(active, sentence)),
             const SizedBox(height: 4),
           ],
         );
@@ -190,11 +307,18 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
     );
   }
 
-  Widget _buildCue(YoutubePracticeSentence sentence, PracticeRange range,
-      ColorScheme colors, bool selected) {
-    final time = (start: sentence.startTime, end: sentence.endTime);
+  Widget _buildCue(
+      YoutubePracticeSentence sentence, PracticeRange range, bool selected) {
+    final accent = AppColors.accent(context);
+    final textColor = selected ? accent : AppColors.primaryText(context);
+    final style = TextStyle(
+      fontSize: _kanjiFontSize,
+      fontWeight: FontWeight.w600,
+      height: 1.4,
+      color: textColor,
+    );
     final title = switch (_mode) {
-      _TranscriptMode.japanese => Text(sentence.kanji),
+      _TranscriptMode.japanese => Text(sentence.kanji, style: style),
       _TranscriptMode.furigana => Align(
           alignment: AlignmentDirectional.centerStart,
           child: FuriganaText(
@@ -202,38 +326,44 @@ class _YoutubePracticeTranscriptState extends State<YoutubePracticeTranscript> {
             furigana: sentence.furiganaHtml,
             kanjiFontSize: _kanjiFontSize,
             furiganaFontSize: _kanjiFontSize / 2,
-            kanjiColor: selected ? colors.primary : colors.onSurface,
-            furiganaColor: colors.primary,
+            kanjiColor: textColor,
+            furiganaColor: accent,
           ),
         ),
-      _TranscriptMode.kana => Text(sentence.kana ?? sentence.kanji),
+      _TranscriptMode.kana =>
+        Text(sentence.kana ?? sentence.kanji, style: style),
     };
+    final secondary = AppColors.secondaryText(context);
     return Padding(
       key: _cueKeys[sentence] ??= GlobalKey(),
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: ListTile(
-        leading: const Icon(Icons.play_arrow),
+        contentPadding: const EdgeInsets.only(left: 10, right: 2),
+        horizontalTitleGap: 12,
+        leading: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.play_arrow,
+                size: 20, color: selected ? accent : secondary),
+            Text(formatPracticeTime(sentence.startTime),
+                style: TextStyle(fontSize: 12, color: secondary)),
+          ],
+        ),
         title: title,
         trailing: widget.onLookup == null
             ? null
             : IconButton(
                 tooltip: 'Tra từ trong câu',
                 onPressed: () => widget.onLookup!(sentence),
-                icon: const Icon(Icons.translate),
+                icon: Icon(Icons.translate, size: 20, color: secondary),
               ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_showTranslation && sentence.meaning.isNotEmpty)
-              Text(sentence.meaning),
-            Text(formatPracticeRange(time, precise: true)),
-          ],
-        ),
+        subtitle: _showTranslation && sentence.meaning.isNotEmpty
+            ? Text(sentence.meaning, style: TextStyle(color: secondary))
+            : null,
         selected: selected,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: selected ? BorderSide(color: colors.primary) : BorderSide.none,
-        ),
+        selectedTileColor: AppColors.softAccentSurface(context, accent),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         onTap: () => widget.practice.playSentence(sentence, range),
       ),
     );

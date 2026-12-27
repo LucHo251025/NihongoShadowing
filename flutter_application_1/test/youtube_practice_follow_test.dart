@@ -42,8 +42,10 @@ void main() {
           header: const SizedBox(height: 56),
           player: const ColoredBox(color: Colors.black),
           playerHasFixedSize: true,
-          playback: const SizedBox(key: playback, height: 56),
-          controls: (_, __) => const SizedBox(height: 300),
+          playback: const ColoredBox(
+              key: playback, color: Colors.white, child: SizedBox(height: 56)),
+          controls: const SizedBox(height: 300),
+          action: const SizedBox(height: 52),
           transcript: (_, scrollable) => YoutubePracticeTranscript(
             range: lesson.range,
             sentences: lesson.sentences,
@@ -88,6 +90,33 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('Buttons above the sentences work while the page follows',
+      (tester) async {
+    final active = await pumpPage(tester, const Size(360, 640));
+    await tester.ensureVisible(find.text('cue 0'));
+    await tester.pumpAndSettle();
+    await speak(tester, active, 0);
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    final before = position.pixels;
+    active.value = lesson.sentences[5];
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(position.pixels, isNot(before));
+    expect(find.byKey(playback).hitTestable(), findsOneWidget);
+
+    // A drag wins over the animation.
+    final drag = await tester.startGesture(const Offset(180, 540));
+    await drag.moveBy(const Offset(0, -60));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, -60));
+    await tester.pump(const Duration(milliseconds: 16));
+    final dragged = position.pixels;
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(position.pixels, dragged);
+    await drag.up();
   });
 
   testWidgets('The page stays put while the learner is elsewhere',

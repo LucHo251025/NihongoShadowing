@@ -38,3 +38,12 @@ String formatPracticeTime(double seconds, {bool precise = false}) {
 String formatPracticeRange(PracticeRange range, {bool precise = false}) =>
     '${formatPracticeTime(range.start, precise: precise)}–'
     '${formatPracticeTime(range.end, precise: precise)}';
+
+String formatPracticeLength(double seconds) {
+  final time = Duration(seconds: seconds.round());
+  final rest = time.inSeconds.remainder(Duration.secondsPerMinute);
+  return [
+    if (time.inMinutes > 0) '${time.inMinutes} phút',
+    if (rest > 0 || time.inMinutes == 0) '$rest giây',
+  ].join(' ');
+}

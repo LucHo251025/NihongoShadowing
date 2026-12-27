@@ -7,11 +7,13 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'youtube_demo_lesson.dart';
 import 'youtube_check_dialog.dart';
+import 'youtube_click_shield.dart';
 import 'youtube_history_api.dart';
 import 'youtube_notebook.dart';
 import 'youtube_playback_bar.dart';
+import 'youtube_practice_card.dart';
+import 'youtube_practice_clip.dart';
 import 'youtube_practice_controller.dart';
-import 'youtube_practice_controls.dart';
 import 'youtube_practice_layout.dart';
 import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
@@ -28,6 +30,7 @@ class YoutubePracticeSession extends StatefulWidget {
     required this.onRangeConfirmed,
     required this.onBack,
     required this.header,
+    required this.onVideoInfo,
     this.historyUser,
     this.initialHistory,
   });
@@ -41,6 +44,7 @@ class YoutubePracticeSession extends StatefulWidget {
       onRangeConfirmed;
   final VoidCallback onBack;
   final Widget header;
+  final void Function(String title, String author) onVideoInfo;
 
   @override
   State<YoutubePracticeSession> createState() => _YoutubePracticeSessionState();
@@ -55,9 +59,11 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
   late final YoutubePracticeController _practice;
   late final Widget _playerView;
   final _activeSentence = ValueNotifier<YoutubePracticeSentence?>(null);
+  final _position = ValueNotifier<double>(0);
   PracticeRange? _range;
   PracticeRange? _confirmedRange;
   bool _editingRange = false;
+  bool _choosingRange = false;
   YoutubeDemoLesson? _importedTranscript;
   String? _subtitleMessage;
   String? _subtitleProgress;
@@ -83,7 +89,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       pause: _player.pause,
       restDuration: _restDuration,
       onPlaybackError: _player.reportControlError,
-    )..setRepeatLimit(YoutubePracticeControls.repeatLimits.first);
+    )..setRepeatLimit(YoutubePlaybackBar.repeatLimits.first);
     _player.open(
       widget.videoId,
       onPosition: _onPosition,
@@ -103,13 +109,16 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
             width: width,
             // A swipe while scrolling must not open fullscreen by accident; the
             // player's own fullscreen button does that.
-            child: YoutubePlayer(
-                controller: _player.controller,
-                aspectRatio: width / height,
-                // Turning the device re-opens fullscreen after every Back, so
-                // the transcript could not be reached sideways.
-                autoFullScreen: false,
-                enableFullScreenOnVerticalDrag: false),
+            child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: YoutubePlayer(
+                    controller: _player.controller,
+                    aspectRatio: width / height,
+                    // Turning the device re-opens fullscreen after every Back, so
+                    // the transcript could not be reached sideways.
+                    autoFullScreen: false,
+                    enableFullScreenOnVerticalDrag: false,
+                    controlsBuilder: (_, __) => const YoutubeClickShield())),
           ),
         );
       },
@@ -134,6 +143,9 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       _activeSentence.value = null;
     }
     if (_player.state == PlayerState.ended) _activeSentence.value = null;
+    if (_player.title.isNotEmpty) {
+      widget.onVideoInfo(_player.title, _player.author);
+    }
     setState(() {
       if (duration != null && _range == null) {
         _range = _initialRange(duration);
@@ -145,12 +157,13 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       }
     });
     if (openingSavedRange && _confirmedRange != null) {
-      unawaited(_loadLatestSubtitles());
+      unawaited(_loadLatestSubtitles(announce: false));
     }
   }
 
   void _onPosition(double position, {required bool playing}) {
     _practice.onPosition(position, playing: playing);
+    _position.value = position;
     final range = _confirmedRange;
     final lesson = _transcript;
     if (!playing || range == null || lesson == null || _practice.resting) {
@@ -279,9 +292,13 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
       _activeSentence.value = null;
       setState(() {
         _importedTranscript = imported.transcript;
-        _subtitleMessage = '$success'
-            '${imported.hasOverlaps ? ' Có các câu chồng mốc thời gian.' : ''}'
-            '${imported.hasTimingAdjustments ? ' Một số mốc đã được điều chỉnh hoặc bỏ qua; hãy kiểm tra lại phụ đề.' : ''}';
+        final message = [
+          if (success.isNotEmpty) success,
+          if (imported.hasOverlaps) 'Có các câu chồng mốc thời gian.',
+          if (imported.hasTimingAdjustments)
+            'Một số mốc đã được điều chỉnh hoặc bỏ qua; hãy kiểm tra lại phụ đề.',
+        ].join(' ');
+        _subtitleMessage = message.isEmpty ? null : message;
       });
     } catch (error) {
       if (!mounted || revision != _rangeRevision) return;
@@ -317,13 +334,13 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
             'Đã có phụ đề Nhật–Việt. Hãy đối chiếu lời và mốc trước khi chấm.',
       );
 
-  Future<void> _loadLatestSubtitles() async {
+  Future<void> _loadLatestSubtitles({bool announce = true}) async {
     if (widget.historyUser == null) return;
     await _runSubtitleAction(
       'Đang tìm phụ đề đã lưu…',
       (range, token) =>
           fetchCurrentYoutubeSubtitles(widget.videoId, range, token: token!),
-      success: 'Đã mở bản phụ đề gần nhất.',
+      success: announce ? 'Đã mở bản phụ đề gần nhất.' : '',
     );
   }
 
@@ -336,51 +353,74 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     }
   }
 
-  Widget _buildSubtitleControls() {
+  bool get _canChangeSubtitles =>
+      _confirmedRange != null && _subtitleProgress == null;
+
+  YoutubeMenuItems _subtitleMenu() {
     final transcript = _transcript;
     final editable = transcript?.canEdit ?? false;
-    final ready = _confirmedRange != null && _subtitleProgress == null;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (editable) ...[
-            Text(
-                'Phụ đề Nhật–Việt · Bản ${transcript!.transcriptVersion!.revision}'),
-            OutlinedButton(
-              onPressed: ready ? _loadLatestSubtitles : null,
-              child: const Text('Mở bản mới nhất'),
-            ),
-            OutlinedButton(
-              onPressed: ready ? () => _exportSubtitles(transcript) : null,
-              child: const Text('Tải JSON để sửa'),
-            ),
-            OutlinedButton(
-              onPressed: ready ? () => _importSubtitles(edited: true) : null,
-              child: const Text('Tải bản sửa JSON'),
-            ),
-          ] else
-            FilledButton(
-              onPressed: ready ? _generateSubtitles : null,
-              child: const Text('Tạo phụ đề Nhật–Việt'),
-            ),
-          OutlinedButton.icon(
-            onPressed: ready ? _importSubtitles : null,
-            icon: const Icon(Icons.upload_file),
-            label: const Text('Tải phụ đề SRT/VTT'),
-          ),
-          if (_subtitleProgress case final progress?)
-            progress == _generating
-                ? const YoutubeSubtitleWait(message: _generating)
-                : Text(progress),
-          if (_subtitleMessage case final message?) Text(message),
-          if (_confirmedRange == null)
-            const Text('Xác nhận đoạn luyện trước khi tạo phụ đề.'),
-        ],
-      ),
+    final ready = _canChangeSubtitles;
+    PopupMenuEntry<VoidCallback> item(
+            IconData icon, String label, VoidCallback action) =>
+        PopupMenuItem(
+          value: action,
+          enabled: ready,
+          child: Row(children: [
+            Icon(icon, size: 20),
+            const SizedBox(width: 12),
+            Flexible(child: Text(label)),
+          ]),
+        );
+    return [
+      youtubeMenuHeading(editable
+          ? 'Phụ đề Nhật–Việt · Bản ${transcript!.transcriptVersion!.revision}'
+          : 'Phụ đề'),
+      if (editable)
+        item(Icons.refresh, 'Mở bản mới nhất', _loadLatestSubtitles)
+      else
+        item(Icons.auto_awesome_outlined, 'Tạo phụ đề Nhật–Việt',
+            _generateSubtitles),
+      item(Icons.upload_file, 'Tải file SRT/VTT lên', _importSubtitles),
+      if (editable) ...[
+        item(Icons.download_outlined, 'Tải JSON về để sửa',
+            () => _exportSubtitles(transcript!)),
+        item(Icons.upload_outlined, 'Tải bản đã sửa lên',
+            () => _importSubtitles(edited: true)),
+      ],
+    ];
+  }
+
+  Widget? _buildSubtitleStatus() {
+    final progress = _subtitleProgress;
+    final message = _subtitleMessage;
+    if (progress == _generating) {
+      return const YoutubeSubtitleWait(message: _generating);
+    }
+    if (progress == null && message == null) return null;
+    return Semantics(
+      liveRegion: true,
+      child: Text(progress ?? message!,
+          style: Theme.of(context).textTheme.bodySmall),
+    );
+  }
+
+  Widget _buildSubtitleSource() {
+    final ready = _canChangeSubtitles;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        FilledButton.icon(
+          onPressed: ready ? _generateSubtitles : null,
+          icon: const Icon(Icons.auto_awesome_outlined),
+          label: const Text('Tạo phụ đề Nhật–Việt'),
+        ),
+        OutlinedButton.icon(
+          onPressed: ready ? _importSubtitles : null,
+          icon: const Icon(Icons.upload_file),
+          label: const Text('Tải file SRT/VTT lên'),
+        ),
+      ],
     );
   }
 
@@ -389,15 +429,19 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     final duration = _player.duration;
     if (range == null ||
         duration == null ||
-        range == _confirmedRange ||
         !isValidYoutubePracticeRange(range, duration)) {
       return;
     }
-    setState(() => _confirmedRange = range);
+    final unchanged = range == _confirmedRange;
+    setState(() {
+      _confirmedRange = range;
+      _choosingRange = false;
+    });
+    if (unchanged) return;
     final title = _player.title;
     widget.onRangeConfirmed(
         widget.videoId, title.isEmpty ? 'Video YouTube' : title, range);
-    unawaited(_loadLatestSubtitles());
+    unawaited(_loadLatestSubtitles(announce: false));
   }
 
   bool get _canCheck {
@@ -475,6 +519,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     _practice.dispose();
     _player.dispose();
     _activeSentence.dispose();
+    _position.dispose();
     super.dispose();
   }
 
@@ -494,16 +539,24 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
               canPlay: ready && _player.state != PlayerState.buffering,
               onTogglePlayback: _togglePlayback,
               onSeek: ready && _player.duration != null ? _skip : null,
+              playbackRate: _player.playbackRate,
+              availableRates: _player.availableRates,
+              onChangeRate: (rate) =>
+                  _runControl(() => _player.setPlaybackRate(rate)),
             ),
-      controls: _buildControls,
+      controls: _buildControls(),
+      action: _buildCheckButton(),
       transcript: (context, scrollable) => YoutubePracticeTranscript(
         range: _confirmedRange,
         sentences: _transcript?.sentences,
-        subtitleControls: playerError == null ? _buildSubtitleControls() : null,
+        subtitleMenu: playerError == null ? _subtitleMenu : null,
+        subtitleStatus: playerError == null ? _buildSubtitleStatus() : null,
+        subtitleSource: playerError == null ? _buildSubtitleSource() : null,
         activeSentence: _activeSentence,
         practice: _practice,
         scrollable: scrollable,
         hasPlayerError: playerError != null,
+        waitingForVideo: _range == null,
         onLookup: (sentence) =>
             lookupYoutubeSubtitle(context, widget.videoId, sentence),
       ),
@@ -544,54 +597,45 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
     ]);
   }
 
-  Widget _buildControls(BuildContext context, bool scrollable) {
-    if (_player.error != null) return const SizedBox.shrink();
+  Widget _buildControls() {
     final range = _range;
     final duration = _player.duration;
-    final controls = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (range == null || duration == null)
-          const Text(
-              'Bấm Phát để YouTube tải thời lượng và hiện thanh chọn đoạn.')
-        else
-          YoutubePracticeRangePicker(
-            duration: duration,
-            range: range,
-            onChangeStart: _startRangeEdit,
-            onChanged: _updateRange,
-            onChangeEnd: () => _editingRange = false,
-            onConfirm: _confirmRange,
-          ),
-        const SizedBox(height: 20),
-        YoutubePracticeControls(
-          practice: _practice,
-          playbackRate: _player.playbackRate,
-          availableRates: _player.availableRates,
-          onChangeRate: (rate) =>
-              _runControl(() => _player.setPlaybackRate(rate)),
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (scrollable)
-          Expanded(
-            child: SingleChildScrollView(primary: false, child: controls),
-          )
-        else
-          controls,
-        const SizedBox(height: 16),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
-            onPressed: _canCheck && !_openingCheck ? _showCheck : null,
-            icon: const Icon(Icons.fact_check_outlined),
-            label: const Text('Kiểm tra'),
-          ),
-        ),
-      ],
+    if (_player.error != null) {
+      return const Text('Bấm Đổi video để mở video khác.');
+    }
+    if (range == null || duration == null) {
+      return const Text(
+          'Bấm Phát để YouTube tải thời lượng và hiện thanh chọn đoạn.');
+    }
+    final confirmed = _confirmedRange;
+    if (confirmed != null && !_choosingRange) {
+      return YoutubePracticeClip(
+        range: confirmed,
+        position: _position,
+        practice: _practice,
+        onEdit: () => setState(() => _choosingRange = true),
+      );
+    }
+    return YoutubePracticeRangePicker(
+      duration: duration,
+      range: range,
+      onChangeStart: _startRangeEdit,
+      onChanged: _updateRange,
+      onChangeEnd: () => _editingRange = false,
+      onConfirm: _confirmRange,
     );
   }
+
+  Widget _buildCheckButton() => FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(52),
+          textStyle: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        onPressed: _canCheck && !_openingCheck ? _showCheck : null,
+        icon: const Icon(Icons.mic),
+        label: const Text('Kiểm tra phát âm'),
+      );
 }
