@@ -26,7 +26,7 @@ Kết quả kiểm thử và cách chạy được ghi trong [PR #5](https://git
 Chạy Flutter từ `flutter_application_1` sau khi đã cài dependency.
 
 ```powershell
-flutter run -d chrome --no-pub
+flutter run -d chrome --web-port 8081 --no-pub
 ```
 
 ## 2. Tạo và chỉnh phụ đề cho video YouTube
