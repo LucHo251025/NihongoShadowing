@@ -41,18 +41,18 @@ INSERT IGNORE INTO categories (name, description) VALUES
 -- Segment topics
 -- ---------------------------------------------------------
 INSERT INTO segment_topics (id, title, description, image_url, level) VALUES
-(9101, 'Chào hỏi cơ bản', 'Luyện chào hỏi, giới thiệu tên và mở đầu cuộc trò chuyện.', 'https://picsum.photos/seed/n5-greetings/900/500', 'N5'),
-(9102, 'Giới thiệu bản thân', 'Nói tên, quốc tịch, nghề nghiệp và thông tin cá nhân đơn giản.', 'https://picsum.photos/seed/n5-self-intro/900/500', 'N5'),
-(9103, 'Hỏi giờ và lịch hẹn', 'Hỏi thời gian, xác nhận lịch học và lịch gặp.', 'https://picsum.photos/seed/n5-time/900/500', 'N5'),
-(9104, 'Mua sắm tại cửa hàng', 'Hỏi giá, chọn món đồ và thanh toán.', 'https://picsum.photos/seed/n5-shopping/900/500', 'N5'),
-(9105, 'Gọi món ở nhà hàng', 'Gọi món, hỏi đồ uống và thanh toán tại nhà hàng.', 'https://picsum.photos/seed/n5-restaurant/900/500', 'N5'),
-(9106, 'Hỏi đường', 'Hỏi vị trí nhà ga, rẽ trái/phải và xác nhận đường đi.', 'https://picsum.photos/seed/n5-directions/900/500', 'N5'),
-(9107, 'Đi học', 'Nói về lớp học, giáo viên, bài tập và việc học tiếng Nhật.', 'https://picsum.photos/seed/n5-school/900/500', 'N5'),
-(9108, 'Sinh hoạt hằng ngày', 'Nói về giờ thức dậy, ăn sáng, đi làm và nghỉ ngơi.', 'https://picsum.photos/seed/n5-daily-life/900/500', 'N5'),
-(9109, 'Gia đình', 'Giới thiệu thành viên gia đình và nói về nghề nghiệp.', 'https://picsum.photos/seed/n5-family/900/500', 'N5'),
-(9110, 'Thời tiết', 'Nói về trời nắng, mưa, lạnh, nóng và kế hoạch trong ngày.', 'https://picsum.photos/seed/n5-weather/900/500', 'N5'),
-(9111, 'Sở thích', 'Nói về âm nhạc, phim, thể thao và hoạt động cuối tuần.', 'https://picsum.photos/seed/n5-hobby/900/500', 'N5'),
-(9112, 'Ôn tập hội thoại N5', 'Tổng hợp các mẫu câu N5 thường gặp trong hội thoại ngắn.', 'https://picsum.photos/seed/n5-review/900/500', 'N5');
+(9101, 'Chào hỏi cơ bản', 'Luyện chào hỏi, giới thiệu tên và mở đầu cuộc trò chuyện.', NULL, 'N5'),
+(9102, 'Giới thiệu bản thân', 'Nói tên, quốc tịch, nghề nghiệp và thông tin cá nhân đơn giản.', NULL, 'N5'),
+(9103, 'Hỏi giờ và lịch hẹn', 'Hỏi thời gian, xác nhận lịch học và lịch gặp.', NULL, 'N5'),
+(9104, 'Mua sắm tại cửa hàng', 'Hỏi giá, chọn món đồ và thanh toán.', NULL, 'N5'),
+(9105, 'Gọi món ở nhà hàng', 'Gọi món, hỏi đồ uống và thanh toán tại nhà hàng.', NULL, 'N5'),
+(9106, 'Hỏi đường', 'Hỏi vị trí nhà ga, rẽ trái/phải và xác nhận đường đi.', NULL, 'N5'),
+(9107, 'Đi học', 'Nói về lớp học, giáo viên, bài tập và việc học tiếng Nhật.', NULL, 'N5'),
+(9108, 'Sinh hoạt hằng ngày', 'Nói về giờ thức dậy, ăn sáng, đi làm và nghỉ ngơi.', NULL, 'N5'),
+(9109, 'Gia đình', 'Giới thiệu thành viên gia đình và nói về nghề nghiệp.', NULL, 'N5'),
+(9110, 'Thời tiết', 'Nói về trời nắng, mưa, lạnh, nóng và kế hoạch trong ngày.', NULL, 'N5'),
+(9111, 'Sở thích', 'Nói về âm nhạc, phim, thể thao và hoạt động cuối tuần.', NULL, 'N5'),
+(9112, 'Ôn tập hội thoại N5', 'Tổng hợp các mẫu câu N5 thường gặp trong hội thoại ngắn.', NULL, 'N5');
 
 -- ---------------------------------------------------------
 -- Segment topic categories

@@ -16,6 +16,8 @@ class SegmentSimple(BaseModel):
     title: Optional[str] = None
     kanji_content: Optional[str] = None
     furigana: Optional[str] = None
+    romaji: Optional[str] = None
+    sino_vietnamese: Optional[str] = None
     translation_vi: Optional[str] = None
     order_index: int = 1
 
