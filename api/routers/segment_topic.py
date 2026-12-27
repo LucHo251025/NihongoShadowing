@@ -11,7 +11,7 @@ from ..database import get_db
 from ..models.segment_topic import SegmentTopic
 from ..models.category import Category
 from ..models.shadowing_segment import ShadowingSegment, ShadowingSegmentProgress
-from ..services.firebase_auth import require_firebase_owner
+from ..services.firebase_auth import require_admin, require_firebase_owner
 from ..schemas.segment_topic import SegmentTopicCreate, SegmentTopic as SegTopicSchema
 from ..schemas.shadowing_segment import ShadowingSegment as SegSchema
 
@@ -124,7 +124,7 @@ def get_one(seg_topic_id: int, db: Session = Depends(get_db)):
     return _load(seg_topic_id, db)
 
 
-@router.post("/", response_model=SegTopicSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/", dependencies=[Depends(require_admin)], response_model=SegTopicSchema, status_code=status.HTTP_201_CREATED)
 def create(body: SegmentTopicCreate, db: Session = Depends(get_db)):
     """Tạo mới một Segment Topic."""
     st = SegmentTopic(**body.model_dump())
@@ -134,7 +134,7 @@ def create(body: SegmentTopicCreate, db: Session = Depends(get_db)):
     return _load(st.id, db)
 
 
-@router.put("/{seg_topic_id}", response_model=SegTopicSchema)
+@router.put("/{seg_topic_id}", dependencies=[Depends(require_admin)], response_model=SegTopicSchema)
 def update(seg_topic_id: int, body: SegmentTopicCreate, db: Session = Depends(get_db)):
     """Cập nhật title/description/image của Segment Topic."""
     st = _load(seg_topic_id, db)
@@ -144,7 +144,7 @@ def update(seg_topic_id: int, body: SegmentTopicCreate, db: Session = Depends(ge
     return _load(seg_topic_id, db)
 
 
-@router.delete("/{seg_topic_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{seg_topic_id}", dependencies=[Depends(require_admin)], status_code=status.HTTP_204_NO_CONTENT)
 def delete(seg_topic_id: int, db: Session = Depends(get_db)):
     """Xoá Segment Topic (cascade xoá liên kết segment -> NULL)."""
     st = db.query(SegmentTopic).filter(SegmentTopic.id == seg_topic_id).first()
@@ -157,7 +157,7 @@ def delete(seg_topic_id: int, db: Session = Depends(get_db)):
 
 
 
-@router.put("/{seg_topic_id}/set-categories")
+@router.put("/{seg_topic_id}/set-categories", dependencies=[Depends(require_admin)])
 def set_categories(
     seg_topic_id: int,
     category_ids: List[int] = Body(..., description="Danh sách category_id cần gán (ghi đè)"),
@@ -187,7 +187,7 @@ def get_segments(seg_topic_id: int, db: Session = Depends(get_db)):
     )
 
 
-@router.put("/{seg_topic_id}/assign-segment/{seg_id}")
+@router.put("/{seg_topic_id}/assign-segment/{seg_id}", dependencies=[Depends(require_admin)])
 def assign_segment(seg_topic_id: int, seg_id: int, db: Session = Depends(get_db)):
     """Gán một shadowing segment vào segment topic này."""
     _load(seg_topic_id, db)
@@ -199,7 +199,7 @@ def assign_segment(seg_topic_id: int, seg_id: int, db: Session = Depends(get_db)
     return {"message": "Assigned"}
 
 
-@router.put("/{seg_topic_id}/remove-segment/{seg_id}")
+@router.put("/{seg_topic_id}/remove-segment/{seg_id}", dependencies=[Depends(require_admin)])
 def remove_segment(seg_topic_id: int, seg_id: int, db: Session = Depends(get_db)):
     """Gỡ một shadowing segment ra khỏi segment topic (set null)."""
     seg = db.query(ShadowingSegment).filter(

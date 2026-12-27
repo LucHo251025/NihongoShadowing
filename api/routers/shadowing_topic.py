@@ -8,6 +8,7 @@ from ..database import get_db
 from ..schemas import shadowing_topic as schemas
 from ..schemas import vocabulary as vocab_schemas
 from ..models.vocabulary import Vocabulary as VocabularyModel
+from ..services.firebase_auth import require_admin
 
 router = APIRouter(
     prefix="/shadowing/topics",
@@ -53,13 +54,13 @@ def get_topic_vocabulary(
     return vocabs
 
 
-@router.post("/", response_model=schemas.ShadowingTopic, status_code=status.HTTP_201_CREATED)
+@router.post("/", dependencies=[Depends(require_admin)], response_model=schemas.ShadowingTopic, status_code=status.HTTP_201_CREATED)
 def create_topic(topic: schemas.ShadowingTopicCreate, db: Session = Depends(get_db)):
     """Tạo mới 1 bài shadowing (kèm segments)."""
     return crud.create_topic(db=db, topic=topic)
 
 
-@router.put("/{topic_id}", response_model=schemas.ShadowingTopic)
+@router.put("/{topic_id}", dependencies=[Depends(require_admin)], response_model=schemas.ShadowingTopic)
 def update_topic(topic_id: int, topic: schemas.ShadowingTopicCreate, db: Session = Depends(get_db)):
     """Cập nhật 1 bài shadowing (xóa segments cũ và ghi lại segments mới)."""
     db_topic = crud.update_topic(db=db, topic_id=topic_id, topic=topic)
@@ -68,7 +69,7 @@ def update_topic(topic_id: int, topic: schemas.ShadowingTopicCreate, db: Session
     return db_topic
 
 
-@router.delete("/{topic_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{topic_id}", dependencies=[Depends(require_admin)], status_code=status.HTTP_204_NO_CONTENT)
 def delete_topic(topic_id: int, db: Session = Depends(get_db)):
     """Xóa 1 bài shadowing (cascade xóa segments và kết quả)."""
     db_topic = crud.delete_topic(db, topic_id=topic_id)

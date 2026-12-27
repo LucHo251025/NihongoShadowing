@@ -7,6 +7,7 @@ from ..models.category import Category
 from ..models.shadowing_segment import ShadowingSegment
 from ..schemas.category import CategoryCreate, CategoryUpdate
 from ..schemas.category import Category as CategorySchema
+from ..services.firebase_auth import require_admin
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
@@ -24,7 +25,7 @@ def get_one(category_id: int, db: Session = Depends(get_db)):
     return cat
 
 
-@router.post("/", response_model=CategorySchema, status_code=status.HTTP_201_CREATED)
+@router.post("/", dependencies=[Depends(require_admin)], response_model=CategorySchema, status_code=status.HTTP_201_CREATED)
 def create(body: CategoryCreate, db: Session = Depends(get_db)):
     cat = Category(**body.model_dump())
     db.add(cat)
@@ -33,7 +34,7 @@ def create(body: CategoryCreate, db: Session = Depends(get_db)):
     return cat
 
 
-@router.put("/{category_id}", response_model=CategorySchema)
+@router.put("/{category_id}", dependencies=[Depends(require_admin)], response_model=CategorySchema)
 def update(category_id: int, body: CategoryUpdate, db: Session = Depends(get_db)):
     cat = db.query(Category).filter(Category.id == category_id).first()
     if not cat:
@@ -45,7 +46,7 @@ def update(category_id: int, body: CategoryUpdate, db: Session = Depends(get_db)
     return cat
 
 
-@router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{category_id}", dependencies=[Depends(require_admin)], status_code=status.HTTP_204_NO_CONTENT)
 def delete(category_id: int, db: Session = Depends(get_db)):
     cat = db.query(Category).filter(Category.id == category_id).first()
     if not cat:
