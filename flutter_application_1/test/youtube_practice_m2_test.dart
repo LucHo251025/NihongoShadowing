@@ -2,12 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/furigana_text.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_demo_lesson.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_controller.dart';
-import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_controls.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_playback_bar.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_transcript.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> choose(WidgetTester tester, String menu, String item) async {
+    await tester.tap(find.text(menu));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(item).last);
+    // The menu row takes the tap, not its text.
+    await tester.tap(find.text(item).last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+  }
 
   late YoutubeDemoLesson lesson;
   late List<String> commands;
@@ -26,7 +35,7 @@ void main() {
       pause: () async => commands.add('pause'),
       onPlaybackError: () => fail('Unexpected playback error'),
       restDuration: rest,
-    )..setRepeatLimit(YoutubePracticeControls.repeatLimits.first);
+    )..setRepeatLimit(YoutubePlaybackBar.repeatLimits.first);
     addTearDown(practice.dispose);
     return practice;
   }
@@ -68,8 +77,7 @@ void main() {
 
     expect(find.text(first.kanji), findsOneWidget);
     expect(find.text(first.meaning), findsOneWidget);
-    await tester.tap(find.text('Furigana'));
-    await tester.pump();
+    await choose(tester, 'Chữ Nhật', 'Furigana');
     expect(find.byType(FuriganaText), findsWidgets);
     expect(find.text('しんじつ'), findsOneWidget);
     expect(
@@ -81,12 +89,11 @@ void main() {
       closeTo(tester.getTopLeft(find.text('つのうち')).dx, 1),
     );
 
-    await tester.tap(find.text('Bản dịch tiếng Việt'));
+    await tester.tap(find.text('Dịch'));
     await tester.pump();
     expect(find.text(first.meaning), findsNothing);
     expect(find.text('しんじつ'), findsOneWidget);
-    await tester.tap(find.text('Chỉ kana'));
-    await tester.pump();
+    await choose(tester, 'Furigana', 'Chỉ kana');
     expect(find.text(first.kana!), findsOneWidget);
     expect(find.byType(FuriganaText), findsNothing);
 
@@ -114,50 +121,53 @@ void main() {
     expect(commands, ['seek ${second.startTime}', 'play']);
   });
 
+  Widget bar(YoutubePracticeController practice,
+          {List<double> rates = const [1], ValueChanged<double>? onRate}) =>
+      MaterialApp(
+        home: Scaffold(
+          body: YoutubePlaybackBar(
+            practice: practice,
+            playing: false,
+            canPlay: true,
+            onTogglePlayback: () {},
+            onSeek: (_) {},
+            playbackRate: 1,
+            availableRates: rates,
+            onChangeRate: onRate ?? (_) {},
+          ),
+        ),
+      );
+
   testWidgets('offers the practice speeds and stops after three plays',
       (tester) async {
     final practice = createPractice();
     final rates = <double>[];
-    Future<void> showControls(List<double> supportedRates) =>
-        tester.pumpWidget(MaterialApp(
-          home: Scaffold(
-            body: YoutubePracticeControls(
-              practice: practice,
-              playbackRate: 1,
-              availableRates: supportedRates,
-              onChangeRate: rates.add,
-            ),
-          ),
-        ));
+    await tester.pumpWidget(
+        bar(practice, rates: const [0.5, 1, 1.5, 2], onRate: rates.add));
 
-    await showControls([0.5, 1, 1.5, 2]);
+    await tester.tap(find.text('Tốc độ 1×'));
+    await tester.pumpAndSettle();
     for (final label in ['0.25×', '0.5×', '0.75×', '1×', '1.25×', '1.5×']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('2×'), findsNothing);
-    expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '0.75×'))
-          .onSelected,
-      isNull,
-    );
-    await tester.tap(find.text('1.5×'));
+    await tester.tap(find.text('0.75×'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(rates, isEmpty);
+    await tester.tap(find.text('1.5×'), warnIfMissed: false);
+    await tester.pumpAndSettle();
     expect(rates, [1.5]);
 
-    await tester.tap(find.text('Lặp câu'));
-    await tester.pump();
-    expect(
-        tester
-            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '2 lượt'))
-            .selected,
-        isTrue);
-    await tester.tap(find.text('3 lượt'));
-    await tester.tap(find.text('Nghỉ giữa lượt'));
-    await tester.pump();
-    await tester.tap(find.text('1.5 giây'));
-    expect(find.text('3 giây'), findsNothing);
+    await tester.tap(find.text('Lặp câu: Tắt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không nghỉ'), findsNothing);
+    await tester.tap(find.text('3 lượt'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect((practice.loop, practice.repeatLimit), (true, 3));
+    await choose(tester, 'Lặp câu: 3 lượt', '1.5 giây');
     const selectedRest = Duration(milliseconds: 1500);
-    expect(practice.restDuration, selectedRest);
+    expect((practice.restBetweenLoops, practice.restDuration),
+        (true, selectedRest));
     final sentence = lesson.sentences.first;
     practice.playSentence(sentence, lesson.range);
     await tester.pump();
@@ -177,20 +187,9 @@ void main() {
   testWidgets('continuous looping exceeds five plays and stops when disabled',
       (tester) async {
     final practice = createPractice();
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: YoutubePracticeControls(
-          practice: practice,
-          playbackRate: 1,
-          availableRates: const [1],
-          onChangeRate: (_) {},
-        ),
-      ),
-    ));
-    await tester.tap(find.text('Lặp câu'));
-    await tester.tap(find.text('Nghỉ giữa lượt'));
-    await tester.pump();
-    await tester.tap(find.text('Liên tục'));
+    await tester.pumpWidget(bar(practice));
+    await choose(tester, 'Lặp câu: Tắt', 'Liên tục');
+    await choose(tester, 'Lặp câu: Liên tục', '2 giây');
     final sentence = lesson.sentences.first;
     practice.playSentence(sentence, lesson.range);
     await tester.pump();
@@ -202,9 +201,10 @@ void main() {
       expect(practice.resting, isTrue);
       if (play < 6) await tester.pump(rest);
     }
-    await tester.tap(find.text('Lặp câu'));
+    practice.setLoop(false);
     await tester.pump(rest);
     expect(commands.where((command) => command == 'play'), hasLength(6));
     expect(practice.resting, isFalse);
+    expect(find.text('Lặp câu: Tắt'), findsOneWidget);
   });
 }

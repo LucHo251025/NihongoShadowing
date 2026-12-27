@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'youtube_practice_card.dart';
+
 typedef PracticePanel = Widget Function(BuildContext context, bool scrollable);
 
 /// Arranges the practice page so the video never scrolls.
@@ -16,11 +18,12 @@ class YoutubePracticeLayout extends StatelessWidget {
     required this.playerHasFixedSize,
     required this.playback,
     required this.controls,
+    required this.action,
     required this.transcript,
   });
 
-  static const _gap = 20.0;
-  static const _panelGap = 24.0;
+  static const _gap = 12.0;
+  static const _panelGap = 20.0;
   static const _aspectRatio = 16 / 9;
   // YouTube needs 200, plus the loading line under the video.
   static const _minPlayerHeight = 204.0;
@@ -28,7 +31,9 @@ class YoutubePracticeLayout extends StatelessWidget {
   static const _twoPanelMinWidth = 800.0;
   static const _twoPanelMinHeight = 620.0;
   static const _videoBesideMinWidth = 440.0;
+  static const _pinnedActionMinHeight = 520.0;
 
+  /// Brings its own space below, because it is usually hidden.
   final Widget header;
   final Widget player;
 
@@ -37,22 +42,30 @@ class YoutubePracticeLayout extends StatelessWidget {
 
   /// Stays under the video, so it is in reach wherever the page is scrolled.
   final Widget playback;
-  final PracticePanel controls;
+  final Widget controls;
+
+  /// The next step after practicing. Stays in reach when there is room.
+  final Widget action;
   final PracticePanel transcript;
 
-  Widget _player(double width, double maxHeight) => Column(
+  Widget _video(double width, double maxHeight) => playerHasFixedSize
+      ? SizedBox(
+          height: math.max(
+              _minPlayerHeight, math.min(width / _aspectRatio, maxHeight)),
+          child: player)
+      : player;
+
+  Widget _videoWithPlayback(double width, double maxHeight) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (playerHasFixedSize)
-            SizedBox(
-                height: math.max(_minPlayerHeight,
-                    math.min(width / _aspectRatio, maxHeight)),
-                child: player)
-          else
-            player,
-          playback,
-        ],
+        children: [_video(width, maxHeight), playback],
+      );
+
+  Widget get _controlsCard => YoutubePracticeCard(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
+          child: controls,
+        ),
       );
 
   @override
@@ -75,24 +88,47 @@ class YoutubePracticeLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
-        const SizedBox(height: _gap),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                flex: 3,
+                flex: 8,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _player(width * .6, height * .42),
+                    _video((width - _panelGap) * 8 / 15, height * .5),
                     const SizedBox(height: _gap),
-                    Expanded(child: controls(context, true)),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: YoutubePracticeCard(
+                          child: SingleChildScrollView(
+                            primary: false,
+                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                playback,
+                                const SizedBox(height: 8),
+                                controls,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: _gap),
+                    action,
                   ],
                 ),
               ),
-              const VerticalDivider(width: _panelGap),
-              Expanded(flex: 2, child: transcript(context, true)),
+              const SizedBox(width: _panelGap),
+              Expanded(
+                flex: 7,
+                child: YoutubePracticeCard(child: transcript(context, true)),
+              ),
             ],
           ),
         ),
@@ -108,19 +144,20 @@ class YoutubePracticeLayout extends StatelessWidget {
       children: [
         SizedBox(
             width: playerWidth,
-            child: _player(playerWidth, height - _playbackHeight)),
+            child: _videoWithPlayback(playerWidth, height - _playbackHeight)),
         const SizedBox(width: _panelGap),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 header,
+                _controlsCard,
                 const SizedBox(height: _gap),
-                controls(context, false),
-                const SizedBox(height: _panelGap),
-                transcript(context, false),
+                action,
+                const SizedBox(height: _gap),
+                YoutubePracticeCard(child: transcript(context, false)),
               ],
             ),
           ),
@@ -130,31 +167,36 @@ class YoutubePracticeLayout extends StatelessWidget {
   }
 
   Widget _buildVideoOnTop(BuildContext context, double width, double height) {
-    return CustomScrollView(
+    final pinAction = height >= _pinnedActionMinHeight;
+    final page = CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: _gap),
-            child: header,
-          ),
-        ),
+        SliverToBoxAdapter(child: header),
         PinnedHeaderSliver(
           child: ColoredBox(
             color: Theme.of(context).scaffoldBackgroundColor,
-            child: _player(width, height / 2),
+            child: _videoWithPlayback(width, height / 2),
           ),
         ),
         SliverToBoxAdapter(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const SizedBox(height: 4),
+              _controlsCard,
               const SizedBox(height: _gap),
-              controls(context, false),
-              const SizedBox(height: _panelGap),
-              transcript(context, false),
+              if (!pinAction) ...[action, const SizedBox(height: _gap)],
+              YoutubePracticeCard(child: transcript(context, false)),
+              const SizedBox(height: _gap),
             ],
           ),
         ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: page),
+        if (pinAction) ...[const SizedBox(height: 8), action],
       ],
     );
   }
