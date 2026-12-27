@@ -64,6 +64,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   String _topicAudioUrl = '';
 
   ShadowingFeedbackModel? _dynamicFeedback;
+  // Why the last recording has no score, such as silence.
+  String? _notScored;
   String _errorWord = "";
   ActionPlan? _lastActionPlan;
   final Map<int, SentenceResult> _sentenceResults = {};
@@ -472,7 +474,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                 accuracy: accuracy,
                 fluency: fluency,
                 prosody: prosody,
-                rhythm: data['rhythm'] ?? 0,
                 feedbackHtml: data['recognized_text'] ?? '',
                 tip: data['tip'] ?? '',
                 wordsAnalysis: words,
@@ -487,6 +488,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                 ),
               );
               _errorWord = errorWord;
+              _notScored = null;
               _lastActionPlan = _dynamicFeedback!.actionPlan;
               if (passed) {
                 _failedSentences.remove(_currentIndex);
@@ -505,22 +507,26 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
               _showFeedback = true;
            });
         } else {
-           throw StateError('Chưa chấm được bản ghi âm. Hãy thử lại.');
+           throw _NotScored(_serverMessage(response));
         }
       } catch (e) {
          if (!mounted) return;
          String errorMsg;
          final errStr = e.toString();
-         if (errStr.contains('Hết thời gian')) {
-           errorMsg = errStr;
+         if (e is _NotScored) {
+           errorMsg = e.message;
+         } else if (errStr.contains('Hết thời gian')) {
+           errorMsg = errStr.replaceFirst('Exception: ', '');
          } else if (errStr.contains('SocketException') || errStr.contains('Connection')) {
            errorMsg = 'Không thể kết nối server. Kiểm tra server có đang chạy không.';
          } else {
-           errorMsg = 'Lỗi kết nối AI: $e';
+           debugPrint('Shadowing score failed: $e');
+           errorMsg = 'Chưa chấm được bản thu. Hãy thử lại.';
          }
          setState(() {
             _isEvaluating = false;
-            _dynamicFeedback = ShadowingFeedbackModel(accuracy: 0, feedbackHtml: "", tip: errorMsg);
+            _dynamicFeedback = null;
+            _notScored = errorMsg;
             _showFeedback = true;
          });
       }
@@ -804,6 +810,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                             ),
                           ),
                           child: Text(
+                            _notScored != null ? 'Đọc lại câu này' :
                             ((_dynamicFeedback?.accuracy ?? 0) < 50) ? 'Chưa đạt: Đọc lại câu này' :
                             (!_isBlindMode ? 'Bước tiếp theo: Đọc ẩn chữ' :
                                (_currentIndex < _sentences.length - 1 ? 'Câu tiếp theo' : 'Hoàn thành bài học')),
@@ -867,6 +874,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   Widget _buildFeedbackCard(ShadowingSentenceModel sent) {
+    if (_notScored case final message?) return _buildNotScoredCard(message);
     if (_dynamicFeedback == null) return const SizedBox.shrink();
     final feedback = _dynamicFeedback!;
     final bool isFailed = feedback.accuracy < 50;
@@ -875,7 +883,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     Color boxColor = allCorrect ? AppColors.successGreenLight : (isFailed ? Colors.orange.shade50 : Colors.red.shade50);
     Color statusColor = allCorrect ? AppColors.successGreen : (isFailed ? Colors.orange : AppColors.learningAction);
     IconData statusIcon = allCorrect ? Icons.check_circle_rounded : (isFailed ? Icons.warning_rounded : Icons.cancel_rounded);
-    String statusText = allCorrect ? 'Phát âm chính xác!' : (isFailed ? 'Chưa đạt (Cải thiện thêm nhé)' : 'Có từ chưa chuẩn');
+    String statusText = allCorrect ? 'Phát âm chính xác!' : (isFailed ? 'Chưa đạt (Cải thiện thêm nhé)' : (_errorWord.isEmpty ? 'Đọc đủ câu, cần rõ hơn' : 'Có từ chưa chuẩn'));
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -979,12 +987,41 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
 
+  Widget _buildNotScoredCard(String message) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.4), width: 1.5),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.mic_off_rounded, size: 32, color: Colors.orange),
+          const SizedBox(height: 8),
+          const Text(
+            'Chưa có điểm',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.slate600),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAiTipBox(String tip, bool isGood) {
     final bgColor   = isGood ? const Color(0xFFECFDF5) : const Color(0xFFF5F3FF);
     final iconColor = isGood ? AppColors.successGreen   : const Color(0xFF7C3AED);
     final textColor = isGood ? const Color(0xFF065F46)  : const Color(0xFF4C1D95);
     final icon      = isGood ? Icons.auto_awesome_rounded : Icons.tips_and_updates_rounded;
-    final label     = isGood ? 'Nhận xét của AI ✨' : 'Gợi ý cải thiện từ AI ✨';
+    final label     = isGood ? 'Nhận xét' : 'Gợi ý cải thiện';
 
     return Container(
       width: double.infinity,
@@ -1198,4 +1235,19 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       ],
     );
   }
+}
+
+class _NotScored implements Exception {
+  const _NotScored(this.message);
+
+  final String message;
+}
+
+String _serverMessage(http.Response response) {
+  if (response.statusCode == 401) return 'Hãy đăng nhập lại để chấm điểm.';
+  try {
+    final detail = json.decode(utf8.decode(response.bodyBytes))['detail'];
+    if (detail is String) return detail;
+  } catch (_) {}
+  return 'Chưa chấm được bản thu. Hãy thử lại.';
 }

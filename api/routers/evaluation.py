@@ -1,6 +1,5 @@
 import os
 import re
-import struct
 import base64
 import tempfile
 import io
@@ -15,25 +14,12 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, File, UploadFile, Form, HTTPException
 from starlette.concurrency import run_in_threadpool
 from ..services import flashcard_speech
+from ..services.japanese_reading import _jp_mora_split, _kanji_to_hira
+from ..services.shadowing_marks import marks_from_assessment, wrong_words
+from ..services.youtube_check_marks import TextMark, compare_reading
 from ..services.firebase_auth import require_learner
 from difflib import SequenceMatcher
 
-
-try:
-    import pykakasi as _pykakasi
-    _kks = _pykakasi.kakasi()
-    def _kanji_to_hira(text: str) -> str:
-        """Chuyển toàn bộ chuỗi Kanji/Katakana → Hiragana thuần."""
-        result = _kks.convert(text)
-        return "".join(item["hira"] or item["orig"] for item in result)
-    def _reading_parts(text: str) -> list[tuple[str, str]]:
-        """Each written word with its reading; the readings join to _kanji_to_hira."""
-        return [(item["orig"], item["hira"] or item["orig"]) for item in _kks.convert(text)]
-except Exception:
-    def _kanji_to_hira(text: str) -> str:
-        return text
-    def _reading_parts(text: str) -> list[tuple[str, str]]:
-        return [(char, char) for char in text]
 
 # Scoring is billed per use, so only signed-in learners may ask for it.
 router = APIRouter(
@@ -119,7 +105,7 @@ class ActionPlan:
 class RecommendationEngine:
     """
     Phân tích kết quả shadowing và đưa ra Action Plan cá nhân hóa.
-    Input : accuracy, fluency, prosody, rhythm, mispronounced_words, error_types
+    Input : accuracy, fluency, prosody, mispronounced_words, error_types
     Output: ActionPlan với message tiếng Việt + action type cho Flutter xử lý
     """
 
@@ -158,7 +144,6 @@ class RecommendationEngine:
         accuracy: int,
         fluency: int,
         prosody: int,
-        rhythm: int,
         mispronounced_words: List[str],
         error_types: dict,
         sentence_length: int = 0,
@@ -300,44 +285,6 @@ def _trim_silence(audio_bytes: bytes) -> bytes:
 
 
 
-def _normalize(text: str) -> str:
-    """NFKC normalize + lowercase. Dùng để so sánh text thô."""
-    return unicodedata.normalize("NFKC", text).strip().lower()
-
-
-def _normalize_jp(text: str) -> str:
-    """
-    Normalize text tiếng Nhật để so sánh:
-    1. NFKC normalize
-    2. Chuyển Kanji/Katakana → Hiragana (để khớp với Google STT output)
-    3. Bỏ dấu câu, khoảng trắng
-    """
-    text = unicodedata.normalize("NFKC", text).strip()
-    text = _kanji_to_hira(text)
-    text = re.sub(r"[。、！？!?.,・ー…「」『』【】〔〕（）()\s]", "", text)
-    return text.lower()
-
-
-def _jp_mora_split(text: str) -> list[str]:
-    """
-    Chia văn bản tiếng Nhật thành danh sách mora.
-    Tự động convert Kanji → Hiragana trước khi tách.
-    """
-    SMALL = set("ぁぃぅぇぉっゃゅょァィゥェォッャュョ")
-    PUNCT = set("。、！？!?.,・ー…「」『』【】〔〕（）()")
-
-    text = unicodedata.normalize("NFKC", _kanji_to_hira(text))
-    moras = []
-    for ch in text:
-        if ch in PUNCT or ch.isspace():
-            continue
-        if ch in SMALL and moras:
-            moras[-1] += ch
-        else:
-            moras.append(ch)
-    return moras
-
-
 def _mora_accuracy(expected: str, recognized: str) -> int:
     """
     Tính độ chính xác theo mora-level (phù hợp tiếng Nhật hơn character-level).
@@ -348,11 +295,6 @@ def _mora_accuracy(expected: str, recognized: str) -> int:
         return 0
     ratio = SequenceMatcher(None, exp_moras, rec_moras).ratio()
     return int(ratio * 100)
-
-
-def _count_pauses(text: str) -> int:
-    """Đếm số lần ngắt câu (、。) — dùng để đánh giá nhịp ngắt."""
-    return len(re.findall(r"[、。,.]", text))
 
 
 def _pitch_particle_coverage(expected: str, recognized: str) -> float:
@@ -409,82 +351,25 @@ def _compute_scores(expected: str, recognized: str) -> tuple[int, int, int]:
     return accuracy, fluency, prosody
 
 
-def _compute_shadowing_scores(expected: str, recognized: str) -> tuple[int, int, int, int]:
-    """
-    Chấm điểm riêng cho chế độ Shadowing.
-    Trả về (accuracy, fluency, prosody, rhythm_score).
-
-    - rhythm_score: điểm đánh giá nhịp ngắt (ngắt đúng chỗ 、。)
-    """
-    accuracy, fluency, prosody = _compute_scores(expected, recognized)
-
-
-    exp_pauses = _count_pauses(expected)
-    rec_pauses = _count_pauses(recognized)
-    if exp_pauses == 0:
-        rhythm_score = 100
-    else:
-        pause_ratio  = 1.0 - abs(exp_pauses - rec_pauses) / max(exp_pauses, 1)
-        rhythm_score = max(int(pause_ratio * 100), 0)
-
-
-    prosody = min(int(prosody * 0.7 + rhythm_score * 0.3), 100)
-
-    return accuracy, fluency, prosody, rhythm_score
-
-
-def _find_error_word(expected: str, recognized: str) -> str:
-    """Tìm từ/cụm bị sai — normalize cả 2 về Hiragana trước khi so sánh."""
-    exp_hira = _normalize_jp(expected)
-    rec_hira = _normalize_jp(recognized)
-
-
-    try:
-        from janome.tokenizer import Tokenizer
-        t = Tokenizer()
-        tokens = [tok.surface for tok in t.tokenize(expected)]
-        for tok in tokens:
-            tok_hira = _normalize_jp(tok)
-            if tok_hira and len(tok_hira) > 1 and tok_hira not in rec_hira:
-                return tok
-    except Exception:
-        pass
-
-    rec_lower = _normalize(recognized)
-    for word in _normalize(expected).split():
-        word_clean = re.sub(r'[。、！？!?.,・ー…「」『』【】〔〕（）()]', '', word)
-        if word_clean and word_clean not in rec_lower and len(word_clean) > 1:
-            idx = _normalize(expected).find(word)
-            if idx != -1:
-                return expected[idx: idx + len(word)]
-    return ""
-
-
-
-
-
-
 def _build_tip(accuracy: int, fluency: int, prosody: int, error_word: str,
-               rhythm_score: int = None, mode: str = "normal") -> str:
+               mode: str = "normal") -> str:
+    if mode == "shadowing" and accuracy < 50:
+        return "Bạn đọc thiếu hoặc khác nhiều so với câu mẫu. Nghe lại mẫu, đọc từng đoạn ngắn rồi ghép thành cả câu."
     if accuracy < 40:
         return "Điểm phát âm quá thấp. Lắng nghe lại mẫu, chú ý khẩu hình và vị trí lưỡi khi phát âm tiếng Nhật."
 
     if mode == "shadowing":
-        if rhythm_score is not None and rhythm_score < 60:
-            return (
-                "🎵 Nhịp ngắt không khớp với mẫu. Trong Shadowing, bạn cần ngắt đúng ở dấu 「、」 và 「。」. "
-                "Thử luyện chậm 0.75x, chú ý chỗ người đọc mẫu dừng hơi."
-            )
+        if error_word:
+            return f"Phần bôi đỏ 「{error_word}」 chưa đúng với câu mẫu. Nghe lại mẫu ở 0.75x rồi đọc lại riêng phần đó."
         if prosody < 65:
             return (
-                "🔤 Ngữ điệu (Prosody) Shadowing chưa khớp. Tiếng Nhật dùng Pitch-accent — "
-                "trợ từ は・が・を thường được nâng/hạ giọng. Nghe cẩn thận và bắt chước chính xác âm lên/xuống."
+                "Ngữ điệu còn chưa tự nhiên. Nghe lại mẫu và bắt chước chỗ giọng lên, giọng xuống."
             )
         if fluency < 65:
-            return "⏱️ Fluency còn thấp. Trong Shadowing, hãy đảm bảo nói đều đặn, không ngắt giữa từ ghép."
+            return "Bạn còn ngắt quãng nhiều. Đọc chậm lại và nói liền mạch, không dừng giữa một từ."
         if accuracy >= 85 and fluency >= 80 and prosody >= 75:
-            return "🌟 Shadowing xuất sắc! Nhịp ngắt, ngữ điệu và phát âm rất gần với mẫu bản ngữ!"
-        return "👍 Khá tốt! Tiếp tục luyện Shadowing để đồng bộ nhịp điệu và ngữ điệu với mẫu."
+            return "Xuất sắc! Bạn đọc đúng cả câu, trôi chảy và ngữ điệu tự nhiên."
+        return "Khá tốt! Đọc thêm vài lần cho rõ và đều hơn."
 
 
     if prosody < 60:
@@ -503,65 +388,40 @@ def _build_tip(accuracy: int, fluency: int, prosody: int, error_word: str,
 
 
 async def _ai_generate_tip(
-    accuracy: int,
-    fluency: int,
-    prosody: int,
-    error_word: str,
-    expected_text: str,
-    recognized_text: str,
-    fallback_tip: str,
-    mispronounced_words: list = None,
+    expected_text: str, romaji: str, words: list[str], fallback_tip: str
 ) -> str:
+    """How to read the words that went wrong.
+
+    The model never hears the recording, so it is told only which words were
+    wrong and must not guess how the learner sounded.
     """
-    Sinh gợi ý cải thiện phát âm cá nhân hóa bằng Gemini (có fallback model).
-    Sử dụng _gemini_post để tự động thử lần lượt các model khi bị quota.
-    """
-    if not GEMINI_API_KEY:
+    if not words or not GEMINI_API_KEY:
         return fallback_tip
-
-    mispronounced_info = ", ".join(mispronounced_words) if mispronounced_words else error_word
     prompt = (
-        "Bạn là giáo viên tiếng Nhật chuyên luyện phát âm và shadowing.\n"
-        "Học viên vừa đọc một câu tiếng Nhật và nhận được kết quả:\n\n"
-        f"- Câu gốc (mẫu):       {expected_text}\n"
-        f"- Câu nhận diện được:  {recognized_text or '(không nhận diện được)'}\n"
-        f"- Độ chính xác phát âm: {accuracy}/100\n"
-        f"- Fluency (ngắt nghỉ):  {fluency}/100\n"
-        f"- Prosody (ngữ điệu):   {prosody}/100\n"
-        + (f"- Từ/cụm phát âm sai:   {mispronounced_info}\n" if mispronounced_info else "")
-        + "\nYêu cầu:\n"
-        "- Nếu có từ sai: nêu rõ từ đó, giải thích tại sao khó, và hướng dẫn cách sửa cụ thể (vị trí miệng/lưỡi, so sánh với âm tiếng Việt).\n"
-        "- Nếu fluency thấp: hướng dẫn cách luyện nhịp ngắt.\n"
-        "- Nếu prosody thấp: hướng dẫn cách bắt chước pitch-accent.\n"
-        "- Nếu điểm tốt (≥90): động viên ngắn, gợi ý nâng cao.\n"
-        "Trả lời bằng tiếng Việt, không dùng markdown, tối đa 100 từ."
+        "Bạn là giáo viên tiếng Nhật, đang hướng dẫn một học viên người Việt.\n"
+        f"Câu mẫu: {expected_text}\n"
+        + (f"Romaji chuẩn của câu mẫu: {romaji}\n" if romaji else "")
+        + f"Phần học viên đọc sai hoặc bỏ sót: {', '.join(words)}\n"
+        f"Cách đọc của phần đó: {', '.join(_kanji_to_hira(word) for word in words)}\n\n"
+        "Viết lời hướng dẫn đọc đúng phần đó: ghi lại cách đọc ở trên bằng Hiragana và Romaji, "
+        "rồi nêu một mẹo ngắn để đọc đúng.\n"
+        "Trợ từ は đọc là wa, へ đọc là e, を đọc là o.\n"
+        "Bạn KHÔNG nghe được bản thu. Không đoán học viên đã đọc thành gì, "
+        "không nhận xét ngữ điệu, cao độ, tốc độ hay điểm số.\n"
+        "Xưng 'bạn', viết tiếng Việt, không markdown, không lời chào, tối đa 50 từ."
     )
+    result = await _gemini_post(prompt)
+    return result.get("_text", "").strip() or fallback_tip
 
 
-    result = await _gemini_post(prompt, timeout=30)
-    text = result.get("_text", "").strip()
-    if text:
-        return text
-
-    return fallback_tip
-
-
-
-_GEMINI_MODELS = [
-    "gemini-2.0-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-2.5-flash",
-]
-
-
-_MODEL_TIMEOUT = {
-    "gemini-2.0-flash-lite": 20,
-    "gemini-2.0-flash": 35,
-    "gemini-2.5-flash": 55,
+# Seconds to wait for each model; they are tried in this order.
+_GEMINI_MODELS = {
+    "gemini-3.5-flash-lite": 12,
+    "gemini-2.5-flash": 20,
 }
 
 
-async def _gemini_post(prompt: str, timeout: int = 20) -> dict:
+async def _gemini_post(prompt: str) -> dict:
     """
     Gọi Gemini API với fallback model + key rotation nếu bị 429 quota.
     Trả về parsed JSON hoặc {} nếu thất bại.
@@ -571,7 +431,7 @@ async def _gemini_post(prompt: str, timeout: int = 20) -> dict:
 
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
-    for model in _GEMINI_MODELS:
+    for model, model_timeout in _GEMINI_MODELS.items():
 
         tried_keys: set = set()
         for _ in range(max(len(_GEMINI_KEY_POOL), 1)):
@@ -585,7 +445,6 @@ async def _gemini_post(prompt: str, timeout: int = 20) -> dict:
                 f"{model}:generateContent?key={api_key}"
             )
             try:
-                model_timeout = _MODEL_TIMEOUT.get(model, timeout)
                 async with httpx.AsyncClient(timeout=model_timeout) as client:
                     resp = await client.post(url, json=payload)
 
@@ -613,136 +472,11 @@ async def _gemini_post(prompt: str, timeout: int = 20) -> dict:
 
                 print(f"[Gemini] {model} HTTP {resp.status_code}")
             except httpx.ReadTimeout:
-                print(f"[Gemini] {model} ReadTimeout after {_MODEL_TIMEOUT.get(model, timeout)}s, trying next model...")
+                print(f"[Gemini] {model} ReadTimeout after {model_timeout}s, trying next model...")
             except Exception as e:
                 print(f"[Gemini] {model} error: {repr(e)}")
 
     return {}
-
-
-
-async def _ai_full_evaluation(expected_text: str, recognized_text: str) -> dict:
-    """
-    Dùng Gemini để chấm điểm shadowing toàn diện.
-
-    Early-exit: nếu Hiragana của recognized khớp ≥ 95% với expected
-    thì không cần gọi Gemini — trả về điểm cao tức thì.
-    """
-    if not recognized_text or recognized_text == "(Được đọc)":
-        return {}
-
-
-    exp_hira_norm = _normalize_jp(expected_text)
-    rec_hira_norm = _normalize_jp(recognized_text)
-    quick_ratio   = SequenceMatcher(None, list(exp_hira_norm), list(rec_hira_norm)).ratio()
-
-
-    if quick_ratio >= 0.95:
-        acc = min(int(quick_ratio * 100), 100)
-        return {
-            "accuracy": acc,
-            "fluency":  max(acc - 5, 85),
-            "prosody":  max(acc - 10, 80),
-            "rhythm":   90,
-            "mispronounced_words": [],
-            "error_types": {"pronunciation": [], "prosody": [], "pitch_accent": [], "rhythm": []},
-            "words_analysis": [{"text": expected_text, "is_correct": True}],
-        }
-
-
-    expected_hira = _kanji_to_hira(expected_text)
-
-    prompt = (
-        "Bạn là giám khảo chấm thi nói tiếng Nhật. So sánh DỰA TRÊN ÂM ĐỌC Hiragana, KHÔNG phải ký tự bề mặt.\n\n"
-        f"★ Câu gốc (Kanji):    {expected_text}\n"
-        f"★ Câu gốc (Hiragana): {expected_hira}\n"
-        f"★ STT nhận dạng:      {recognized_text}\n\n"
-        "QUY TẮC QUAN TRỌNG:\n"
-        "- Kanji và Hiragana đọc giống nhau là ĐÚNG HOÀN TOÀN (is_correct=true).\n"
-        "  VD: 明日=あした, 早く=はやく, 起き=おき → là ĐÚNG nếu STT ra Hiragana tương ứng.\n"
-        "- Chỉ đánh sai (is_correct=false) khi ÂM ĐỌC thực sự khác nhau.\n"
-        "- Nếu STT Hiragana khớp ≥90% Hiragana câu gốc → accuracy 85-100.\n"
-        "- Nếu thiếu/thêm 1 mora → accuracy giảm 8 điểm.\n"
-        "- Nếu sai 1 từ → accuracy giảm 15 điểm. Sai nhiều → accuracy < 65.\n"
-        "- KHÔNG phạt khi Kanji và Hiragana tương đương nhau.\n\n"
-        "Trả về JSON THUẦN (không markdown, không text ngoài JSON):\n"
-        "{\n"
-        '  "accuracy": 85,\n'
-        '  "fluency": 80,\n'
-        '  "prosody": 75,\n'
-        '  "rhythm": 90,\n'
-        '  "mispronounced_words": ["từ sai 1"],\n'
-        '  "error_types": {"pronunciation": [], "prosody": [], "pitch_accent": [], "rhythm": []},\n'
-        '  "words_analysis": [\n'
-        '    {"text": "明日は", "is_correct": true},\n'
-        '    {"text": "早く起き", "is_correct": false}\n'
-        '  ]\n'
-        "}\n\n"
-        "Quy tắc words_analysis:\n"
-        "1. Chia câu gốc thành cụm 2-4 ký tự Kanji/Kana NGUYÊN GỐC.\n"
-        "2. is_correct=false CHỈ KHI âm đọc cụm đó KHÔNG có trong STT output.\n"
-        "3. Ghép lại phải khôi phục 100% câu gốc.\n"
-        "4. Nếu STT trống hoặc quá ngắn, đánh false cho hầu hết."
-    )
-
-    result = await _gemini_post(prompt, timeout=45)
-    if result and "accuracy" in result:
-
-        for k in ["accuracy", "fluency", "prosody", "rhythm"]:
-            if k in result:
-                result[k] = max(0, min(100, int(result[k])))
-
-        if quick_ratio >= 0.80 and result.get("accuracy", 0) < 60:
-            boost = int(quick_ratio * 85)
-            result["accuracy"] = max(result["accuracy"], boost)
-            result["fluency"]  = max(result.get("fluency", 0), boost - 10)
-            print(f"[SanityBoost] quick_ratio={quick_ratio:.2f} → accuracy boosted to {result['accuracy']}")
-        return result
-    return {}
-
-def _fallback_word_analysis(expected_text: str, recognized_text: str) -> list:
-    """Fallback tự cắt từ bằng Janome nếu Gemini hết quota."""
-    try:
-        from janome.tokenizer import Tokenizer
-        import pykakasi
-
-        t = Tokenizer()
-        kks = pykakasi.kakasi()
-        words_analysis = []
-        rec_clean = recognized_text.replace(' ', '').replace('、', '').replace('。', '')
-
-        tokens = [token.surface for token in t.tokenize(expected_text)]
-        for token in tokens:
-            if token in '。、！？!?.,・ー…「」『』【】〔〕（）()':
-                words_analysis.append({'text': token, 'is_correct': True})
-                continue
-
-            if token in rec_clean:
-                words_analysis.append({'text': token, 'is_correct': True})
-            else:
-                token_hira = ''.join([i['hira'] for i in kks.convert(token)])
-                if token_hira in rec_clean:
-                    words_analysis.append({'text': token, 'is_correct': True})
-                else:
-                    words_analysis.append({'text': token, 'is_correct': False})
-
-        merged = []
-        for item in words_analysis:
-            if merged and merged[-1]['is_correct'] == item['is_correct']:
-                merged[-1]['text'] += item['text']
-            else:
-                merged.append(item)
-        return merged
-    except Exception as e:
-        print("[Fallback Word Analysis Error]", e)
-        return [{"text": expected_text, "is_correct": False}]
-
-
-
-
-
-
-
 
 
 
@@ -939,6 +673,83 @@ async def evaluate_flashcard(
     raise HTTPException(503, 'Chưa chấm được phát âm. Hãy kiểm tra mô hình AI trên máy chủ và thử lại.')
 
 
+NO_SPEECH = "Không nghe thấy giọng đọc. Hãy lại gần micro và đọc lại câu này."
+NOT_SCORED = "Chưa chấm được bản thu. Hãy thử lại."
+
+
+@dataclass
+class SentenceScore:
+    accuracy: int
+    fluency: int
+    prosody: int
+    recognized_text: str
+    marks: list[TextMark]
+
+
+def _assess_sentence_with_azure(raw_audio: bytes, expected_text: str) -> SentenceScore | None:
+    """None when nobody spoke. Blocking: run it outside the event loop."""
+    import azure.cognitiveservices.speech as speechsdk
+
+    config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
+    config.speech_recognition_language = "ja-JP"
+    assessment = speechsdk.PronunciationAssessmentConfig(
+        reference_text=expected_text,
+        grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
+        granularity=speechsdk.PronunciationAssessmentGranularity.Phoneme,
+        enable_miscue=True,
+    )
+    assessment.enable_prosody_assessment()  # prosody_score is None without this
+    result = _azure_recognize_wav(_trim_silence(raw_audio), config, assessment)
+    if result.reason == speechsdk.ResultReason.NoMatch:
+        return None
+    if result.reason != speechsdk.ResultReason.RecognizedSpeech:
+        raise RuntimeError("Speech assessment did not complete")
+    # Azure reports silence as recognized speech with only punctuation.
+    if not any(char.isalnum() for char in result.text):
+        return None
+
+    scores = speechsdk.PronunciationAssessmentResult(result)
+    text_match = _mora_accuracy(expected_text, result.text) / 100
+    scale = 0.25 + 0.75 * text_match if text_match < 0.85 else 1
+    accuracy = int(scores.accuracy_score * scale)
+    fluency = int(scores.fluency_score * scale)
+    prosody = int(scores.prosody_score * scale)
+    if len(expected_text.strip()) < 15:
+        if accuracy >= 90:
+            fluency = max(fluency, 75)
+        elif accuracy >= 75:
+            fluency = max(fluency, 50)
+    words = _json.loads(result.json)["NBest"][0].get("Words", [])
+    marks = marks_from_assessment(expected_text, words)
+    if marks is None:
+        comparison = compare_reading(expected_text, result.text)
+        marks = comparison.reference if comparison else [TextMark(text=expected_text, correct=False)]
+    return SentenceScore(accuracy, fluency, prosody, result.text, marks)
+
+
+async def _score_sentence(audio: UploadFile | None, expected_text: str) -> SentenceScore:
+    raw_audio = await audio.read() if audio else b""
+    if not raw_audio:
+        raise HTTPException(422, "Máy chủ không nhận được bản thu. Hãy thu lại.")
+    if not AZURE_SPEECH_KEY and not GOOGLE_API_KEY:
+        raise HTTPException(503, "Máy chủ chưa bật chấm điểm phát âm.")
+    try:
+        if AZURE_SPEECH_KEY:
+            score = await run_in_threadpool(_assess_sentence_with_azure, raw_audio, expected_text)
+        else:
+            text, _ = await _google_stt(raw_audio, audio.filename or "record.webm")
+            comparison = compare_reading(expected_text, text)
+            score = comparison and SentenceScore(
+                *_compute_scores(expected_text, text), text, comparison.reference
+            )
+    except Exception as error:
+        logger.warning("Sentence assessment failed: %s", type(error).__name__)
+        raise HTTPException(503, NOT_SCORED) from None
+    if score is None:
+        raise HTTPException(422, NO_SPEECH)
+    return score
+
+
 @router.post("/")
 async def evaluate_voice(
     audio: UploadFile = File(None),
@@ -946,123 +757,17 @@ async def evaluate_voice(
     romaji: str = Form(None),
 ):
     """Chấm điểm phát âm chế độ thường (Normal mode)."""
-    recognized_text = ""
-    error_word      = ""
-    accuracy_score  = 0
-    fluency_score   = 0
-    prosody_score   = 0
-
-    try:
-
-        raw_audio_bytes = b""
-        if audio:
-            raw_audio_bytes = await audio.read()
-            with open("debug_raw_voice.raw", "wb") as f:
-                f.write(raw_audio_bytes)
-
-
-
-
-        if audio and AZURE_SPEECH_KEY and raw_audio_bytes:
-            audio_bytes = _trim_silence(raw_audio_bytes)
-
-            import azure.cognitiveservices.speech as speechsdk
-
-            speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
-            speech_config.speech_recognition_language = "ja-JP"
-            pron_cfg  = speechsdk.PronunciationAssessmentConfig(
-                reference_text=expected_text,
-                grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
-                granularity=speechsdk.PronunciationAssessmentGranularity.Phoneme,
-                enable_miscue=True,
-            )
-            pron_cfg.enable_prosody_assessment()  # prosody_score is None without this
-            result = _azure_recognize_wav(audio_bytes, speech_config, pron_cfg)
-
-            if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-                pr = speechsdk.PronunciationAssessmentResult(result)
-                accuracy_score  = int(pr.accuracy_score)
-                fluency_score   = int(pr.fluency_score)
-                prosody_score   = int(pr.prosody_score)
-                recognized_text = result.text
-                error_word      = _find_error_word(expected_text, recognized_text)
-
-
-
-
-                text_match = _mora_accuracy(expected_text, recognized_text) / 100.0
-                if text_match < 0.85:
-                    scale = 0.25 + 0.75 * text_match
-                    accuracy_score = int(accuracy_score * scale)
-                    fluency_score  = int(fluency_score  * scale)
-                    prosody_score  = int(prosody_score  * scale)
-
-
-                is_short = len(expected_text.strip()) < 15
-                if is_short:
-                    if accuracy_score >= 90:
-                        fluency_score = max(fluency_score, 75)
-                    elif accuracy_score >= 75:
-                        fluency_score = max(fluency_score, 50)
-            else:
-                raise ValueError("Azure không nhận diện được giọng nói.")
-
-
-
-
-        elif audio and GOOGLE_API_KEY and raw_audio_bytes:
-            audio_bytes = raw_audio_bytes
-            recognized_text, measured_pauses = await _google_stt(audio_bytes, audio.filename or "record.webm")
-            accuracy_score, fluency_score, prosody_score = _compute_scores(expected_text, recognized_text)
-            error_word = _find_error_word(expected_text, recognized_text)
-
-
-
-
-        elif audio:
-            import random
-            words = expected_text.split("、") if "、" in expected_text else expected_text.split()
-            recognized_words = words.copy()
-            has_error = random.random() < 0.3 and len(words) > 1
-            error_word = ""
-            if has_error:
-                idx = random.randint(0, len(words) - 1)
-                error_word = words[idx]
-                recognized_words[idx] = "..."
-            recognized_text = " ".join(recognized_words)
-            accuracy_score  = random.randint(75, 89) if has_error else random.randint(90, 100)
-            fluency_score   = accuracy_score - random.randint(0, 15) if accuracy_score > 80 else random.randint(40, 70)
-            prosody_score   = accuracy_score - random.randint(5, 20) if accuracy_score > 80 else random.randint(30, 60)
-            fluency_score   = max(0, fluency_score)
-            prosody_score   = max(0, prosody_score)
-
-
-
-
-        else:
-            recognized_text = "(Không nhận được audio)"
-
-        if accuracy_score >= 90:
-            error_word = ""
-
-        tip = _build_tip(accuracy_score, fluency_score, prosody_score, error_word, mode="normal")
-
-        return {
-            "success": True,
-            "accuracy": accuracy_score,
-            "fluency":  fluency_score,
-            "prosody":  prosody_score,
-            "recognized_text": recognized_text,
-            "error_word": error_word,
-            "tip": tip,
-        }
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-
-
+    score = await _score_sentence(audio, expected_text)
+    error_word = next(iter(wrong_words(score.marks)), "")
+    return {
+        "success": True,
+        "accuracy": score.accuracy,
+        "fluency": score.fluency,
+        "prosody": score.prosody,
+        "recognized_text": score.recognized_text,
+        "error_word": error_word,
+        "tip": _build_tip(score.accuracy, score.fluency, score.prosody, error_word),
+    }
 
 
 @router.post("/shadowing")
@@ -1071,197 +776,35 @@ async def evaluate_shadowing(
     expected_text: str = Form(...),
     romaji: str = Form(None),
 ):
-    """
-    Chấm điểm chế độ Shadowing.
-    Ngoài accuracy/fluency/prosody còn trả về rhythm_score (điểm nhịp ngắt).
-    Prosody được tính lại có trọng số nhịp ngắt (rhythm) — phù hợp để
-    luyện ngữ điệu và âm điệu theo mẫu bản ngữ.
-    """
-    recognized_text = ""
-    error_word      = ""
-    accuracy_score  = 0
-    fluency_score   = 0
-    prosody_score   = 0
-    rhythm_score    = 0
-    used_azure      = False
-
-    try:
-
-        raw_audio_bytes = b""
-        if audio:
-            raw_audio_bytes = await audio.read()
-            with open("debug_raw_shadowing.raw", "wb") as f:
-                f.write(raw_audio_bytes)
-
-
-
-
-        if audio and AZURE_SPEECH_KEY and raw_audio_bytes:
-            audio_bytes = _trim_silence(raw_audio_bytes)
-
-            import azure.cognitiveservices.speech as speechsdk
-
-            speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
-            speech_config.speech_recognition_language = "ja-JP"
-            pron_cfg  = speechsdk.PronunciationAssessmentConfig(
-                reference_text=expected_text,
-                grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
-                granularity=speechsdk.PronunciationAssessmentGranularity.Phoneme,
-                enable_miscue=True,
-            )
-            pron_cfg.enable_prosody_assessment()  # prosody_score is None without this
-            result = _azure_recognize_wav(audio_bytes, speech_config, pron_cfg)
-
-            if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-                pr = speechsdk.PronunciationAssessmentResult(result)
-                accuracy_score  = int(pr.accuracy_score)
-                fluency_score   = int(pr.fluency_score)
-                recognized_text = result.text
-                error_word      = _find_error_word(expected_text, recognized_text)
-                used_azure      = True
-
-
-
-                text_match = _mora_accuracy(expected_text, recognized_text) / 100.0
-                if text_match < 0.85:
-                    scale = 0.25 + 0.75 * text_match
-                    accuracy_score    = int(accuracy_score * scale)
-                    fluency_score     = int(fluency_score  * scale)
-
-                    _azure_prosody_raw = int(pr.prosody_score * scale)
-                else:
-                    _azure_prosody_raw = int(pr.prosody_score)
-
-
-                exp_pauses = _count_pauses(expected_text)
-                rec_pauses = _count_pauses(recognized_text)
-                if exp_pauses == 0:
-                    rhythm_score = 100
-                else:
-                    pause_ratio  = 1.0 - abs(exp_pauses - rec_pauses) / max(exp_pauses, 1)
-                    rhythm_score = max(int(pause_ratio * 100), 0)
-
-                prosody_score = min(int(_azure_prosody_raw * 0.7 + rhythm_score * 0.3), 100)
-
-
-                is_short = len(expected_text.strip()) < 15
-                if is_short:
-                    if accuracy_score >= 90:
-                        fluency_score = max(fluency_score, 75)
-                    elif accuracy_score >= 75:
-                        fluency_score = max(fluency_score, 50)
-            else:
-                raise ValueError("Azure không nhận diện được giọng nói.")
-
-
-
-
-        elif audio and GOOGLE_API_KEY and raw_audio_bytes:
-            audio_bytes = raw_audio_bytes
-            recognized_text, measured_pauses = await _google_stt(audio_bytes, audio.filename or "record.webm")
-            accuracy_score, fluency_score, prosody_score, rhythm_score = _compute_shadowing_scores(
-                expected_text, recognized_text
-            )
-
-
-            exp_pauses = _count_pauses(expected_text)
-            if exp_pauses > 0:
-                pause_ratio = 1.0 - abs(exp_pauses - measured_pauses) / max(exp_pauses, 1)
-                rhythm_score = max(int(pause_ratio * 100), 0)
-
-            error_word = _find_error_word(expected_text, recognized_text)
-
-
-
-
-        elif audio:
-            import random
-            accuracy_score  = random.randint(78, 100)
-            fluency_score   = accuracy_score - random.randint(0, 12)
-            rhythm_score    = random.randint(60, 100)
-            prosody_score   = min(int(accuracy_score * 0.7 + rhythm_score * 0.3), 100)
-            fluency_score   = max(0, fluency_score)
-            recognized_text = expected_text
-
-        else:
-            recognized_text = "(Không nhận được audio)"
-
-
-
-
-        words_analysis       = []
-        mispronounced_words  = []
-        error_types          = {"pronunciation": [], "prosody": [], "pitch_accent": [], "rhythm": []}
-
-        if recognized_text and recognized_text != "(Không nhận được audio)":
-            ai_eval = await _ai_full_evaluation(expected_text, recognized_text)
-            if ai_eval:
-
-
-
-
-                if not used_azure:
-                    accuracy_score = ai_eval.get("accuracy", accuracy_score)
-                    fluency_score  = ai_eval.get("fluency", fluency_score)
-                    prosody_score  = ai_eval.get("prosody", prosody_score)
-                    rhythm_score   = ai_eval.get("rhythm", rhythm_score)
-                words_analysis      = ai_eval.get("words_analysis", [])
-                mispronounced_words = ai_eval.get("mispronounced_words", [])
-                error_types         = ai_eval.get("error_types", error_types)
-
-        if not words_analysis:
-            words_analysis = _fallback_word_analysis(expected_text, recognized_text)
-
-
-        if mispronounced_words and not error_word:
-            error_word = mispronounced_words[0]
-
-
-
-
-        fallback_tip = _build_tip(
-            accuracy_score, fluency_score, prosody_score, error_word,
-            rhythm_score=rhythm_score, mode="shadowing"
-        )
-        tip = await _ai_generate_tip(
-            accuracy=accuracy_score,
-            fluency=fluency_score,
-            prosody=prosody_score,
-            error_word=error_word,
-            expected_text=expected_text,
-            recognized_text=recognized_text,
-            fallback_tip=fallback_tip,
-            mispronounced_words=mispronounced_words,
-        )
-
-
-
-
-        action_plan = _recommendation_engine.analyze(
-            accuracy=accuracy_score,
-            fluency=fluency_score,
-            prosody=prosody_score,
-            rhythm=rhythm_score,
-            mispronounced_words=mispronounced_words,
-            error_types=error_types,
-            sentence_length=len(expected_text),
-        )
-
-        return {
-            "success":             True,
-            "mode":               "shadowing",
-            "accuracy":           accuracy_score,
-            "fluency":            fluency_score,
-            "prosody":            prosody_score,
-            "rhythm":             rhythm_score,
-            "recognized_text":    recognized_text,
-            "error_word":         error_word,
-            "mispronounced_words": mispronounced_words,
-            "error_types":        error_types,
-            "words_analysis":     words_analysis,
-            "tip":                tip,
-            "action_plan":        action_plan.to_dict(),
-        }
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    """Chấm điểm chế độ Shadowing, kèm các phần đọc sai và gợi ý luyện tiếp."""
+    score = await _score_sentence(audio, expected_text)
+    words = wrong_words(score.marks)
+    error_word = words[0] if words else ""
+    error_types = {"pronunciation": words, "prosody": [], "pitch_accent": [], "rhythm": []}
+    tip = _build_tip(score.accuracy, score.fluency, score.prosody, error_word, mode="shadowing")
+    if score.accuracy >= 50:  # below that, single words are not the problem
+        tip = await _ai_generate_tip(expected_text, romaji or "", words, tip)
+    action_plan = _recommendation_engine.analyze(
+        accuracy=score.accuracy,
+        fluency=score.fluency,
+        prosody=score.prosody,
+        mispronounced_words=words,
+        error_types=error_types,
+        sentence_length=len(expected_text),
+    )
+    return {
+        "success": True,
+        "mode": "shadowing",
+        "accuracy": score.accuracy,
+        "fluency": score.fluency,
+        "prosody": score.prosody,
+        "recognized_text": score.recognized_text,
+        "error_word": error_word,
+        "mispronounced_words": words,
+        "error_types": error_types,
+        "words_analysis": [
+            {"text": mark.text, "is_correct": mark.correct} for mark in score.marks
+        ],
+        "tip": tip,
+        "action_plan": action_plan.to_dict(),
+    }

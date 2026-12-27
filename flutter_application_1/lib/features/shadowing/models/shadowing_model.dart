@@ -122,7 +122,6 @@ class ShadowingFeedbackModel {
   final int accuracy;
   final int fluency;
   final int prosody;
-  final int rhythm;
   final String feedbackHtml;
   final String tip;
   final List<WordAnalysisModel> wordsAnalysis;
@@ -134,7 +133,6 @@ class ShadowingFeedbackModel {
     required this.accuracy,
     this.fluency = 0,
     this.prosody = 0,
-    this.rhythm = 0,
     required this.feedbackHtml,
     required this.tip,
     this.wordsAnalysis = const [],

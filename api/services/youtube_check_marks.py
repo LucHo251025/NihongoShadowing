@@ -6,7 +6,7 @@ import unicodedata
 
 from pydantic import BaseModel
 
-from ..routers.evaluation import _jp_mora_split, _reading_parts
+from .japanese_reading import _jp_mora_split, _reading_parts
 
 
 _KANA = re.compile(r"[\u3041-\u309f\u30a0-\u30ff]+")
