@@ -2,6 +2,16 @@ typedef PracticeRange = ({double start, double end});
 
 const maxYoutubePracticeSeconds = 10 * Duration.secondsPerMinute;
 
+/// Subtitles for ten minutes take about four times as long to create.
+const defaultYoutubePracticeSeconds = 2 * Duration.secondsPerMinute;
+
+PracticeRange defaultYoutubePracticeRange(double duration) => (
+      start: 0,
+      end: duration < defaultYoutubePracticeSeconds
+          ? duration
+          : defaultYoutubePracticeSeconds.toDouble(),
+    );
+
 bool isValidYoutubePracticeRange(PracticeRange range, double duration) =>
     range.start >= 0 &&
     range.end > range.start &&

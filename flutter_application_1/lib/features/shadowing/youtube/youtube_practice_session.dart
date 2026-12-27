@@ -17,6 +17,7 @@ import 'youtube_practice_player.dart';
 import 'youtube_practice_range.dart';
 import 'youtube_practice_transcript.dart';
 import 'youtube_subtitle_import.dart';
+import 'youtube_subtitle_wait.dart';
 
 class YoutubePracticeSession extends StatefulWidget {
   const YoutubePracticeSession({
@@ -167,7 +168,7 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         oldWidget.demo == null &&
         widget.demo != null &&
         _confirmedRange == null &&
-        _range == _defaultRange(duration)) {
+        _range == defaultYoutubePracticeRange(duration)) {
       _range = _initialRange(duration);
     }
   }
@@ -193,13 +194,8 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         isValidYoutubePracticeRange(preferredRange, duration)) {
       return preferredRange;
     }
-    return _defaultRange(duration);
+    return defaultYoutubePracticeRange(duration);
   }
-
-  PracticeRange _defaultRange(double duration) => (
-        start: 0,
-        end: math.min(duration, maxYoutubePracticeSeconds.toDouble()),
-      );
 
   void _startRangeEdit() {
     _editingRange = true;
@@ -306,8 +302,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
         success: edited ? 'Đã lưu phiên bản phụ đề mới.' : 'Đã tải phụ đề.',
       );
 
+  static const _generating = 'Gemini đang tạo phụ đề Nhật–Việt…';
+
   Future<void> _generateSubtitles() => _runSubtitleAction(
-        'Gemini đang tạo phụ đề Nhật–Việt…',
+        _generating,
         (range, token) {
           if (token == null) {
             throw const YoutubeSubtitleException(
@@ -374,7 +372,10 @@ class _YoutubePracticeSessionState extends State<YoutubePracticeSession> {
             icon: const Icon(Icons.upload_file),
             label: const Text('Tải phụ đề SRT/VTT'),
           ),
-          if (_subtitleProgress case final progress?) Text(progress),
+          if (_subtitleProgress case final progress?)
+            progress == _generating
+                ? const YoutubeSubtitleWait(message: _generating)
+                : Text(progress),
           if (_subtitleMessage case final message?) Text(message),
           if (_confirmedRange == null)
             const Text('Xác nhận đoạn luyện trước khi tạo phụ đề.'),
