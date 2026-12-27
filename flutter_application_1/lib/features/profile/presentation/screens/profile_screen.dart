@@ -74,6 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground(context),
       body: SafeArea(
+        bottom: false,
         child: FutureBuilder<_ProfileData>(
           future: _profileFuture,
           builder: (context, snapshot) {
@@ -89,7 +90,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onRefresh: _refresh,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 120),
+                padding: EdgeInsets.fromLTRB(
+                    20, 18, 20, MediaQuery.paddingOf(context).bottom + 24),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 960),
@@ -727,6 +729,8 @@ class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView(
+      // Without this the grid adds the height of the bottom bar below itself.
+      padding: EdgeInsets.zero,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 110),
       physics: const NeverScrollableScrollPhysics(),

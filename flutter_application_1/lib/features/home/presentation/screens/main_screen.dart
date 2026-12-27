@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
+import 'package:flutter_application_1/features/curriculum/presentation/study_theme.dart';
 import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/main_bottom_nav_bar.dart';
 import 'package:flutter_application_1/features/home/presentation/components/main_side_navigation.dart';
@@ -87,6 +88,7 @@ class _MainScreenState extends State<MainScreen> {
 
   /// The open page's own background, for the space around it.
   Color get _pageBackground => switch (_currentIndex) {
+        1 => studyTheme(context).scaffoldBackgroundColor,
         2 => AppColors.learningBackground,
         3 => RoleplayTheme.canvas(context),
         _ => AppColors.scaffoldBackground(context),
@@ -136,12 +138,16 @@ class _MainScreenState extends State<MainScreen> {
 
         if (!useSidebar) {
           return Scaffold(
-            // Lets the home scenery reach behind the bar.
-            extendBody: _currentIndex == 0,
+            // Pages run behind the floating bar instead of being cut above it.
+            // Each one adds the bar's height to its bottom padding.
+            extendBody: true,
             backgroundColor: _pageBackground,
             body: page(0),
             bottomNavigationBar: MainBottomNavBar(
               currentIndex: _currentIndex,
+              // The home scenery stays visible around the bar; on other pages
+              // the content fades out before it could show below the bar.
+              fadeColor: _currentIndex == 0 ? null : _pageBackground,
               onTap: _onTabTapped,
             ),
           );

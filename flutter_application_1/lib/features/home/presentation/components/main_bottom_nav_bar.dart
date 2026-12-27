@@ -7,10 +7,16 @@ class MainBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
+  /// The colour that page content fades into behind the bar.
+  final Color? fadeColor;
+
+  static const _radius = 24.0;
+
   const MainBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.fadeColor,
   });
 
   static const _items = [
@@ -27,34 +33,51 @@ class MainBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface(context).withValues(
-                alpha: isDark ? 0.92 : 0.98,
+    final fade = fadeColor;
+    return Container(
+      decoration: fade == null
+          ? null
+          : BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [fade.withValues(alpha: 0), fade],
+                stops: const [0, 0.6],
               ),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: AppColors.border(context).withValues(alpha: 0.65),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.shadow(context, opacity: 0.10),
-                  blurRadius: 26,
-                  offset: const Offset(0, -8),
-                ),
-              ],
             ),
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 82,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        // The shadow sits outside the clip, or the clip would hide it.
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(_radius),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow(context, opacity: 0.10),
+                blurRadius: 18,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_radius),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                height: 66,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: AppColors.surface(context).withValues(
+                    alpha: isDark ? 0.92 : 0.98,
+                  ),
+                  borderRadius: BorderRadius.circular(_radius),
+                  border: Border.all(
+                    color: AppColors.border(context).withValues(alpha: 0.65),
+                  ),
+                ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 0; i < _items.length; i++)
                       Expanded(
@@ -76,6 +99,7 @@ class MainBottomNavBar extends StatelessWidget {
   }
 }
 
+/// One item. Its pink cell never grows, so it always stays inside the bar.
 class _BottomNavItem extends StatelessWidget {
   final _NavItemData data;
   final bool isSelected;
@@ -91,141 +115,63 @@ class _BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: isSelected ? 1 : 0),
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) {
-        final inactiveColor =
-            AppColors.isDark(context) ? AppColors.slate400 : AppColors.slate500;
-        final iconColor = Color.lerp(inactiveColor, Colors.white, value)!;
-        final labelColor =
-            Color.lerp(
-                inactiveColor,
-                AppColors.isDark(context)
-                    ? AppColors.sakuraPink
-                    : AppColors.learningAction,
-                value)!;
-        final iconSize = lerpDouble(23, 28, value)!;
-        final bubbleSize = lerpDouble(36, 54, value)!;
-        final top = lerpDouble(10, 0, value)!;
-        final labelBottom = lerpDouble(10, 7, value)!;
+    // The same colours as the selected item in the side navigation.
+    final isDark = AppColors.isDark(context);
+    final accent = isDark ? AppColors.toriiRed : AppColors.learningAction;
+    final highlight = isDark
+        ? AppColors.softAccentSurface(context, accent)
+        : AppColors.learningAccentSurface;
+    final color = isSelected ? accent : AppColors.secondaryText(context);
 
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(28),
-            child: SizedBox(
-              height: 82,
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    top: top,
-                    child: _IconBubble(
-                      icon: isSelected ? data.selectedIcon : data.icon,
-                      iconColor: iconColor,
-                      iconSize: iconSize,
-                      size: bubbleSize,
-                      selectedProgress: value,
-                      showBadge: showBadge && !isSelected,
-                    ),
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: Material(
+        color: isSelected ? highlight : Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: accent.withValues(alpha: 0.05),
+          highlightColor: accent.withValues(alpha: 0.08),
+          splashColor: accent.withValues(alpha: 0.08),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Badge(
+                  isLabelVisible: showBadge && !isSelected,
+                  smallSize: 8,
+                  backgroundColor: AppColors.learningAction,
+                  child: Icon(
+                    isSelected ? data.selectedIcon : data.icon,
+                    color: color,
+                    size: 24,
                   ),
-                  Positioned(
-                    bottom: labelBottom,
-                    left: 2,
-                    right: 2,
-                    child: Text(
-                      data.label.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: labelColor,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _IconBubble extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final double iconSize;
-  final double size;
-  final double selectedProgress;
-  final bool showBadge;
-
-  const _IconBubble({
-    required this.icon,
-    required this.iconColor,
-    required this.iconSize,
-    required this.size,
-    required this.selectedProgress,
-    required this.showBadge,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final background = Color.lerp(
-      Colors.transparent,
-      AppColors.learningAction,
-      selectedProgress,
-    )!;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: background,
-            shape: BoxShape.circle,
-            boxShadow: selectedProgress > 0.05
-                ? [
-                    BoxShadow(
-                      color: AppColors.learningAction.withValues(
-                        alpha: 0.28 * selectedProgress,
-                      ),
-                      blurRadius: 22 * selectedProgress,
-                      spreadRadius: 2 * selectedProgress,
-                      offset: Offset(0, 9 * selectedProgress),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Icon(icon, color: iconColor, size: iconSize),
-        ),
-        if (showBadge)
-          Positioned(
-            right: 5,
-            top: 4,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: AppColors.learningAction,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.surface(context),
-                  width: 1.5,
                 ),
-              ),
+                const SizedBox(height: 3),
+                // Shrinks on narrow phones instead of cutting the word.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      data.label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
