@@ -27,7 +27,7 @@ class YoutubePracticeLayout extends StatelessWidget {
   static const _playbackHeight = 56.0;
   static const _twoPanelMinWidth = 800.0;
   static const _twoPanelMinHeight = 620.0;
-  static const _videoBesideMinWidth = 560.0;
+  static const _videoBesideMinWidth = 440.0;
 
   final Widget header;
   final Widget player;

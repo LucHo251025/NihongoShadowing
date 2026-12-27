@@ -44,8 +44,11 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The video and its buttons need nearly all the height of a sideways phone.
+    final short = MediaQuery.sizeOf(context).height < 420;
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: short ? 48 : null,
         leading: BackButton(onPressed: widget.onBack),
         title: const Text('Shadowing YouTube'),
       ),
@@ -57,7 +60,9 @@ class _YoutubePracticeScreenState extends State<YoutubePracticeScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1320),
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: short
+                    ? const EdgeInsets.fromLTRB(20, 8, 20, 0)
+                    : const EdgeInsets.all(20),
                 child: YoutubePracticeSession(
                   key: _playerKey,
                   videoId: _videoId,
