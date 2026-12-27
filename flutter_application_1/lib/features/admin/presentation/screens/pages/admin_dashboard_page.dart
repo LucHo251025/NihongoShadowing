@@ -1,228 +1,163 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/admin/presentation/widgets/admin_curriculum_widgets.dart';
 import 'package:flutter_application_1/features/admin/presentation/widgets/admin_ui.dart';
 import 'package:flutter_application_1/features/admin/services/admin_api_service.dart';
 
-class AdminDashboardPage extends StatefulWidget {
+class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({super.key, required this.api});
 
   final AdminApiService api;
 
-  @override
-  State<AdminDashboardPage> createState() => _AdminDashboardPageState();
-}
-
-class _AdminDashboardPageState extends State<AdminDashboardPage> {
-  bool _isLoading = true;
-  String? _error;
-  Map<String, dynamic>? _overview;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadOverview();
-  }
-
-  Future<void> _loadOverview() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final overview = await widget.api.fetchOverview();
-      if (!mounted) return;
-      setState(() {
-        _overview = overview;
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString();
-        _isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (_error != null) {
-      return AdminSurface(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AdminPalette.lessonSurface,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(
-                Icons.cloud_off_rounded,
-                size: 30,
-                color: AdminPalette.lessonAccent,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Không thể tải được tổng quan Admin',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: AdminPalette.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              _error!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AdminPalette.textMuted),
-            ),
-            const SizedBox(height: 16),
-            AdminPrimaryButton(
-              label: 'Thử lại',
-              icon: Icons.refresh_rounded,
-              onPressed: _loadOverview,
-            ),
-          ],
-        ),
-      );
-    }
-
-    final counts =
-        Map<String, dynamic>.from((_overview?['counts'] as Map?) ?? {});
-    final latestLessons = ((_overview?['latest_lessons'] as List?) ?? [])
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
-    final latestTopics = ((_overview?['latest_topics'] as List?) ?? [])
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-        const AdminSectionHeader(
-          title: 'Tổng quan nội dung',
-          subtitle:
-              'Số liệu được đọc trực tiếp từ backend FastAPI và MySQL Laragon.',
-        ),
-        const SizedBox(height: 18),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            _StatCard(
-              label: 'Bài học',
-              value: '${counts['lessons'] ?? 0}',
-              icon: Icons.menu_book_rounded,
-              color: AdminPalette.lessonAccent,
-              backgroundColor: AdminPalette.lessonSurface,
-            ),
-            _StatCard(
-              label: 'Chủ đề',
-              value: '${counts['topics'] ?? 0}',
-              icon: Icons.graphic_eq_rounded,
-              color: AdminPalette.topicAccent,
-              backgroundColor: AdminPalette.topicSurface,
-            ),
-            _StatCard(
-              label: 'Từ vựng',
-              value: '${counts['vocabularies'] ?? 0}',
-              icon: Icons.translate_rounded,
-              color: AdminPalette.vocabularyAccent,
-              backgroundColor: AdminPalette.vocabularySurface,
-            ),
-            _StatCard(
-              label: 'Kịch bản nhập vai',
-              value: '${counts['scenarios'] ?? 0}',
-              icon: Icons.forum_rounded,
-              color: AdminPalette.roleplayAccent,
-              backgroundColor: AdminPalette.roleplaySurface,
-            ),
-            _StatCard(
-              label: 'Lượt học',
-              value: '${counts['sessions'] ?? 0}',
-              icon: Icons.history_rounded,
-              color: AdminPalette.neutralAccent,
-              backgroundColor: AdminPalette.neutralSurface,
-            ),
-            _StatCard(
-              label: 'Kết quả học',
-              value: '${counts['shadowing_results'] ?? 0}',
-              icon: Icons.analytics_rounded,
-              color: AdminPalette.topicAccent,
-              backgroundColor: AdminPalette.topicSurface,
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-              Expanded(
-                child: AdminSurface(
-                  child: _RecentListCard(
-                    title: 'Bài học mới nhất',
-                    emptyLabel: 'Chưa có bài học nào.',
-                    items: latestLessons,
-                    builder: (item) => ListTile(
-                       contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        backgroundColor: AdminPalette.lessonSurface,
-                        child: Icon(
-                          Icons.menu_book_rounded,
-                          color: AdminPalette.lessonAccent,
-                        ),
-                      ),
-                      title: Text(
-                        (item['chapter_name'] ?? 'Không tên').toString(),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        'Cấp độ ${item['level'] ?? 'N/A'} | Thứ tự ${item['order_index'] ?? '-'}',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: AdminSurface(
-                  child: _RecentListCard(
-                    title: 'Chủ đề mới nhất',
-                    emptyLabel: 'Chưa có chủ đề nào.',
-                    items: latestTopics,
-                    builder: (item) => ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        backgroundColor: AdminPalette.topicSurface,
-                        child: Icon(
-                          Icons.graphic_eq_rounded,
-                          color: AdminPalette.topicAccent,
-                        ),
-                      ),
-                      title: Text(
-                        (item['title'] ?? 'Không tên').toString(),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        'Cấp độ ${item['level'] ?? 'N/A'} | Bài học ${item['lesson_id'] ?? '-'}',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+  Future<(List<Map<String, dynamic>>, Map<String, dynamic>, int)>
+      _load() async {
+    final curriculum = api.fetchCurriculum();
+    final overview = api.fetchOverview();
+    final topics = api.fetchSegmentTopics();
+    // Waiting for all of them keeps the first error readable.
+    await Future.wait([curriculum, overview, topics]);
+    return (
+      [
+        for (final level in (await curriculum)['levels'] as List)
+          Map<String, dynamic>.from(level as Map),
+      ],
+      Map<String, dynamic>.from((await overview)['counts'] as Map),
+      (await topics).length,
     );
   }
+
+  @override
+  Widget build(BuildContext context) => AdminLoader(
+        load: _load,
+        builder: (context, data) {
+          final (levels, counts, topics) = data;
+          int sum(String key) =>
+              levels.fold(0, (total, level) => total + (level[key] as int));
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AdminSectionHeader(
+                  title: 'Tổng quan nội dung',
+                  subtitle: 'Nội dung người học đang dùng và các bản nháp.',
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    _StatCard(
+                      label: 'Chặng đang mở',
+                      value: '${sum('open')} / ${sum('units')}',
+                      icon: Icons.menu_book_rounded,
+                      color: AdminPalette.lessonAccent,
+                      backgroundColor: AdminPalette.lessonSurface,
+                    ),
+                    _StatCard(
+                      label: 'Từ vựng',
+                      value: '${sum('vocab')}',
+                      icon: Icons.translate_rounded,
+                      color: AdminPalette.vocabularyAccent,
+                      backgroundColor: AdminPalette.vocabularySurface,
+                    ),
+                    _StatCard(
+                      label: 'Kanji',
+                      value: '${sum('kanji')}',
+                      icon: Icons.edit_rounded,
+                      color: AdminPalette.vocabularyAccent,
+                      backgroundColor: AdminPalette.vocabularySurface,
+                    ),
+                    _StatCard(
+                      label: 'Ngữ pháp',
+                      value: '${sum('grammar')}',
+                      icon: Icons.notes_rounded,
+                      color: AdminPalette.vocabularyAccent,
+                      backgroundColor: AdminPalette.vocabularySurface,
+                    ),
+                    _StatCard(
+                      label: 'Câu hỏi luyện tập',
+                      value: '${sum('exercises')}',
+                      icon: Icons.quiz_rounded,
+                      color: AdminPalette.lessonAccent,
+                      backgroundColor: AdminPalette.lessonSurface,
+                    ),
+                    _StatCard(
+                      label: 'Chủ đề Shadowing',
+                      value: '$topics',
+                      icon: Icons.graphic_eq_rounded,
+                      color: AdminPalette.topicAccent,
+                      backgroundColor: AdminPalette.topicSurface,
+                    ),
+                    _StatCard(
+                      label: 'Kịch bản nhập vai',
+                      value: '${counts['scenarios'] ?? 0}',
+                      icon: Icons.forum_rounded,
+                      color: AdminPalette.roleplayAccent,
+                      backgroundColor: AdminPalette.roleplaySurface,
+                    ),
+                    _StatCard(
+                      label: 'Lượt trò chuyện',
+                      value: '${counts['sessions'] ?? 0}',
+                      icon: Icons.history_rounded,
+                      color: AdminPalette.neutralAccent,
+                      backgroundColor: AdminPalette.neutralSurface,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                AdminSurface(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Theo cấp độ',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AdminPalette.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: DataTable(
+                          columns: [
+                            for (final label in const [
+                              'Cấp',
+                              'Chặng đang mở',
+                              'Tổng chặng',
+                              'Từ vựng',
+                              'Kanji',
+                              'Ngữ pháp',
+                              'Câu hỏi',
+                            ])
+                              DataColumn(
+                                  label: Text(label), numeric: label != 'Cấp'),
+                          ],
+                          rows: [
+                            for (final level in levels)
+                              DataRow(cells: [
+                                for (final key in const [
+                                  'level',
+                                  'open',
+                                  'units',
+                                  'vocab',
+                                  'kanji',
+                                  'grammar',
+                                  'exercises',
+                                ])
+                                  DataCell(Text('${level[key]}')),
+                              ]),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
 }
 
 class _StatCard extends StatelessWidget {
@@ -282,41 +217,3 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _RecentListCard extends StatelessWidget {
-  const _RecentListCard({
-    required this.title,
-    required this.items,
-    required this.builder,
-    required this.emptyLabel,
-  });
-
-  final String title;
-  final List<Map<String, dynamic>> items;
-  final Widget Function(Map<String, dynamic>) builder;
-  final String emptyLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: AdminPalette.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (items.isEmpty)
-          AdminEmptyState(
-            title: emptyLabel,
-            subtitle: 'Khi có dữ liệu mới, danh sách sẽ hiển thị ở đây.',
-          )
-        else
-          ...items.map(builder),
-      ],
-    );
-  }
-}

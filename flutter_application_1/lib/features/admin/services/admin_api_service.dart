@@ -120,6 +120,40 @@ class AdminApiService {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<Map<String, dynamic>> fetchCurriculum() async {
+    final data = await _request('GET', '/admin/curriculum');
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  Future<Map<String, dynamic>> fetchCurriculumUnit(String unitId) async {
+    final data = await _request(
+        'GET', '/admin/curriculum/units/${Uri.encodeComponent(unitId)}');
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  Future<Map<String, dynamic>> fetchCurriculumItems({
+    String query = '',
+    String? level,
+    String? kind,
+    bool missingVietnamese = false,
+    int offset = 0,
+    int limit = 50,
+  }) async {
+    final data = await _request(
+      'GET',
+      '/admin/curriculum/items',
+      queryParameters: {
+        if (query.isNotEmpty) 'q': query,
+        if (level != null) 'level': level,
+        if (kind != null) 'kind': kind,
+        if (missingVietnamese) 'missing_vi': true,
+        'offset': offset,
+        'limit': limit,
+      },
+    );
+    return Map<String, dynamic>.from(data as Map);
+  }
+
   Future<List<Map<String, dynamic>>> fetchLessons() async {
     final data = await _request('GET', '/lessons/');
     return (data as List)
