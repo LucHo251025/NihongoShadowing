@@ -12,9 +12,9 @@ from google.oauth2 import id_token
 _bearer = HTTPBearer(auto_error=False)
 
 
-def require_firebase_owner(
+def _verified_claims(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
-) -> str:
+) -> dict:
     unauthorized = HTTPException(
         status_code=401,
         detail="A valid Firebase sign-in is required.",
@@ -46,4 +46,25 @@ def require_firebase_owner(
     ):
         raise unauthorized
 
-    return hashlib.sha256(f"{project}:{uid}".encode()).hexdigest()
+    return claims
+
+
+def require_firebase_owner(claims: dict = Depends(_verified_claims)) -> str:
+    return hashlib.sha256(f"{claims['aud']}:{claims['sub']}".encode()).hexdigest()
+
+
+def require_admin(claims: dict = Depends(_verified_claims)) -> str:
+    """Allow only the verified emails in ADMIN_EMAILS; nobody when it is empty."""
+    admins = {
+        email.strip().casefold()
+        for email in os.getenv("ADMIN_EMAILS", "").split(",")
+        if email.strip()
+    }
+    email = claims.get("email")
+    if (
+        claims.get("email_verified") is not True
+        or not isinstance(email, str)
+        or email.casefold() not in admins
+    ):
+        raise HTTPException(403, "Tài khoản này không có quyền quản trị.")
+    return email.casefold()

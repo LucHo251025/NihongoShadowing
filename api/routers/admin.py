@@ -7,9 +7,12 @@ from ..models.roleplay import RoleplayScenario, RoleplaySession
 from ..models.shadowing_result import ShadowingResult
 from ..models.shadowing_topic import ShadowingTopic
 from ..models.vocabulary import Vocabulary
+from ..services.firebase_auth import require_admin
 
 
-router = APIRouter(prefix="/admin", tags=["Admin"])
+router = APIRouter(
+    prefix="/admin", tags=["Admin"], dependencies=[Depends(require_admin)]
+)
 
 
 @router.get("/overview")

@@ -1,7 +1,8 @@
 import os
 import uuid
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, Depends, File, UploadFile, HTTPException
 from ..media_paths import UPLOAD_DIR
+from ..services.firebase_auth import require_admin
 
 router = APIRouter(prefix="/upload", tags=["Upload"])
 
@@ -10,7 +11,7 @@ ALLOWED_EXTENSIONS = {
     ".mp3", ".wav", ".ogg", ".aac", ".m4a", ".flac"
 }
 
-@router.post("/")
+@router.post("/", dependencies=[Depends(require_admin)])
 async def upload_file(file: UploadFile = File(...)):
     try:
         ext = os.path.splitext(file.filename)[1].lower()

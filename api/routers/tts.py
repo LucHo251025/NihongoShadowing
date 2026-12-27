@@ -22,10 +22,11 @@ import logging
 import tempfile
 import httpx
 from pathlib import Path
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from ..media_paths import UPLOAD_DIR
+from ..services.firebase_auth import require_admin
 
 router = APIRouter(prefix="/tts", tags=["Text-to-Speech (Shadowing Sample)"])
 logger = logging.getLogger(__name__)
@@ -302,6 +303,7 @@ class GenerateShadowingAudioRequest(BaseModel):
 
 @router.post(
     "/generate-shadowing-audio",
+    dependencies=[Depends(require_admin)],
     summary="Tạo audio AI từ script Shadowing (Admin)",
     description=(
         "Admin dùng endpoint này để tạo file audio MP3 từ toàn bộ script tiếng Nhật của bài Shadowing. "

@@ -2,7 +2,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/theme/app_theme.dart';
-import 'package:flutter_application_1/features/admin/presentation/screens/admin_shell_screen.dart';
+import 'package:flutter_application_1/features/admin/presentation/screens/admin_gate.dart';
 import 'package:flutter_application_1/features/auth/presentation/screens/auth_gate.dart';
 import 'firebase_options.dart';
 
@@ -48,7 +48,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
-      home: _isAdminRoute ? const AdminShellScreen() : const AuthGate(),
+      home: _isAdminRoute ? const AdminGate() : const AuthGate(),
     );
   }
 }

@@ -5,11 +5,12 @@ from typing import List, Optional
 from ..database import get_db
 from ..models.shadowing_segment import ShadowingSegment
 from ..schemas.shadowing_segment import ShadowingSegmentCreate, ShadowingSegment as SegSchema
+from ..services.firebase_auth import require_admin
 
 router = APIRouter(prefix="/shadowing/segments", tags=["Shadowing Segments"])
 
 
-@router.post("/bulk", response_model=List[SegSchema], status_code=status.HTTP_201_CREATED)
+@router.post("/bulk", dependencies=[Depends(require_admin)], response_model=List[SegSchema], status_code=status.HTTP_201_CREATED)
 def create_bulk(bodies: List[ShadowingSegmentCreate], db: Session = Depends(get_db)):
     """Tạo nhiều segment cùng lúc (bulk insert). topic_id có thể null."""
     created = []
@@ -58,7 +59,7 @@ def get_one_segment(seg_id: int, db: Session = Depends(get_db)):
     return seg
 
 
-@router.post("/standalone", response_model=SegSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/standalone", dependencies=[Depends(require_admin)], response_model=SegSchema, status_code=status.HTTP_201_CREATED)
 def create_standalone(body: ShadowingSegmentCreate, db: Session = Depends(get_db)):
     """Tạo segment độc lập (topic_id có thể null hoặc được chỉ định)."""
     data = body.model_dump()
@@ -69,7 +70,7 @@ def create_standalone(body: ShadowingSegmentCreate, db: Session = Depends(get_db
     return seg
 
 
-@router.post("/", response_model=SegSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/", dependencies=[Depends(require_admin)], response_model=SegSchema, status_code=status.HTTP_201_CREATED)
 def create(topic_id: int, body: ShadowingSegmentCreate, db: Session = Depends(get_db)):
     """Tạo segment gắn vào topic (topic_id bắt buộc qua query param)."""
     seg = ShadowingSegment(**body.model_dump(exclude={"topic_id"}), topic_id=topic_id)
@@ -79,7 +80,7 @@ def create(topic_id: int, body: ShadowingSegmentCreate, db: Session = Depends(ge
     return seg
 
 
-@router.put("/{seg_id}", response_model=SegSchema)
+@router.put("/{seg_id}", dependencies=[Depends(require_admin)], response_model=SegSchema)
 def update(seg_id: int, body: ShadowingSegmentCreate, db: Session = Depends(get_db)):
     seg = db.query(ShadowingSegment).filter(ShadowingSegment.id == seg_id).first()
     if not seg:
@@ -91,7 +92,7 @@ def update(seg_id: int, body: ShadowingSegmentCreate, db: Session = Depends(get_
     return seg
 
 
-@router.delete("/{seg_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{seg_id}", dependencies=[Depends(require_admin)], status_code=status.HTTP_204_NO_CONTENT)
 def delete(seg_id: int, db: Session = Depends(get_db)):
     seg = db.query(ShadowingSegment).filter(ShadowingSegment.id == seg_id).first()
     if not seg:

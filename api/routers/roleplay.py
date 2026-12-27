@@ -6,14 +6,14 @@ from sqlalchemy.orm import Session
 from ..crud import roleplay as crud_roleplay
 from ..database import get_db
 from ..schemas import roleplay as schemas_roleplay
-from ..services.firebase_auth import require_firebase_owner
+from ..services.firebase_auth import require_admin, require_firebase_owner
 from ..services.gemini_service import RoleplayAIService, RoleplayAIUnavailable
 
 
 router = APIRouter(prefix="/roleplay", tags=["Roleplay Contextual"])
 
 
-@router.post("/scenarios", response_model=schemas_roleplay.RoleplayScenarioResp)
+@router.post("/scenarios", dependencies=[Depends(require_admin)], response_model=schemas_roleplay.RoleplayScenarioResp)
 def create_scenario(
     scenario_req: schemas_roleplay.RoleplayScenarioBase,
     db: Session = Depends(get_db),
@@ -34,7 +34,7 @@ def get_scenario(scenario_id: int, db: Session = Depends(get_db)):
     return scenario
 
 
-@router.put("/scenarios/{scenario_id}", response_model=schemas_roleplay.RoleplayScenarioResp)
+@router.put("/scenarios/{scenario_id}", dependencies=[Depends(require_admin)], response_model=schemas_roleplay.RoleplayScenarioResp)
 def update_scenario(
     scenario_id: int,
     scenario_req: schemas_roleplay.RoleplayScenarioBase,
@@ -46,7 +46,7 @@ def update_scenario(
     return scenario
 
 
-@router.delete("/scenarios/{scenario_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/scenarios/{scenario_id}", dependencies=[Depends(require_admin)], status_code=status.HTTP_204_NO_CONTENT)
 def delete_scenario(scenario_id: int, db: Session = Depends(get_db)):
     scenario = crud_roleplay.delete_scenario(db, scenario_id)
     if scenario is None:

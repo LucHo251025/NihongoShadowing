@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from ..crud import lesson as crud
 from ..database import get_db
 from ..schemas import lesson as schemas
+from ..services.firebase_auth import require_admin
 
 
 router = APIRouter(prefix="/lessons", tags=["Lessons"])
@@ -24,12 +25,12 @@ def read_lesson(lesson_id: int, db: Session = Depends(get_db)):
     return db_lesson
 
 
-@router.post("/", response_model=schemas.Lesson, status_code=status.HTTP_201_CREATED)
+@router.post("/", dependencies=[Depends(require_admin)], response_model=schemas.Lesson, status_code=status.HTTP_201_CREATED)
 def create_lesson(lesson: schemas.LessonCreate, db: Session = Depends(get_db)):
     return crud.create_lesson(db=db, lesson=lesson)
 
 
-@router.put("/{lesson_id}", response_model=schemas.Lesson)
+@router.put("/{lesson_id}", dependencies=[Depends(require_admin)], response_model=schemas.Lesson)
 def update_lesson(lesson_id: int, lesson: schemas.LessonCreate, db: Session = Depends(get_db)):
     db_lesson = crud.update_lesson(db, lesson_id=lesson_id, lesson=lesson)
     if db_lesson is None:
@@ -37,7 +38,7 @@ def update_lesson(lesson_id: int, lesson: schemas.LessonCreate, db: Session = De
     return db_lesson
 
 
-@router.delete("/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{lesson_id}", dependencies=[Depends(require_admin)], status_code=status.HTTP_204_NO_CONTENT)
 def delete_lesson(lesson_id: int, db: Session = Depends(get_db)):
     db_lesson = crud.delete_lesson(db, lesson_id=lesson_id)
     if db_lesson is None:

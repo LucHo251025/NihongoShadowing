@@ -1,9 +1,25 @@
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart' as http;
 
+class AdminApiException implements Exception {
+  const AdminApiException(this.statusCode, this.message);
+
+  final int statusCode;
+  final String message;
+
+  @override
+  String toString() => 'Exception: $message';
+}
+
 class AdminApiService {
+  AdminApiService({Future<String?> Function()? getIdToken})
+      : _getIdToken = getIdToken ??
+            (() async => FirebaseAuth.instance.currentUser?.getIdToken());
+
+  final Future<String?> Function() _getIdToken;
   final String _baseUrl = ApiConfig.baseUrl;
 
   String get baseUrl => _baseUrl;
@@ -14,6 +30,14 @@ class AdminApiService {
         (key, value) => MapEntry(key, value?.toString()),
       ),
     );
+  }
+
+  Future<Map<String, String>> _headers({bool json = true}) async {
+    final token = await _getIdToken();
+    return {
+      if (json) 'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
   }
 
   Future<dynamic> _decodeResponse(http.Response response) async {
@@ -30,28 +54,29 @@ class AdminApiService {
     Map<String, dynamic>? queryParameters,
   }) async {
     final uri = _uri(path, queryParameters);
+    final headers = await _headers();
     late http.Response response;
 
     switch (method) {
       case 'GET':
-        response = await http.get(uri);
+        response = await http.get(uri, headers: headers);
         break;
       case 'POST':
         response = await http.post(
           uri,
-          headers: {'Content-Type': 'application/json'},
+          headers: headers,
           body: jsonEncode(body ?? {}),
         );
         break;
       case 'PUT':
         response = await http.put(
           uri,
-          headers: {'Content-Type': 'application/json'},
+          headers: headers,
           body: jsonEncode(body ?? {}),
         );
         break;
       case 'DELETE':
-        response = await http.delete(uri);
+        response = await http.delete(uri, headers: headers);
         break;
       default:
         throw Exception('Unsupported method: $method');
@@ -61,14 +86,21 @@ class AdminApiService {
       return _decodeResponse(response);
     }
 
-    final payload = await _decodeResponse(response);
-    final detail = payload is Map<String, dynamic> ? payload['detail'] : null;
-    throw Exception(detail ?? 'HTTP ${response.statusCode}');
+    Object? detail;
+    try {
+      final payload = await _decodeResponse(response);
+      detail = payload is Map<String, dynamic> ? payload['detail'] : null;
+    } on FormatException {
+      // A proxy or a crashed server can answer with plain text.
+    }
+    throw AdminApiException(
+        response.statusCode, '${detail ?? 'HTTP ${response.statusCode}'}');
   }
 
   Future<String> uploadFile(List<int> bytes, String filename) async {
     final uri = _uri('/upload/');
     final request = http.MultipartRequest('POST', uri);
+    request.headers.addAll(await _headers(json: false));
     request.files.add(
       http.MultipartFile.fromBytes('file', bytes, filename: filename),
     );
@@ -292,7 +324,7 @@ class AdminApiService {
     final uri = _uri('/segment-topics/$id/set-categories');
     final response = await http.put(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(),
       body: jsonEncode(catIds),
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -318,7 +350,7 @@ class AdminApiService {
     final uri = _uri('/shadowing/segments/bulk');
     final response = await http.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(),
       body: jsonEncode(
         segments.map((s) => {...s, 'topic_id': null}).toList(),
       ),
