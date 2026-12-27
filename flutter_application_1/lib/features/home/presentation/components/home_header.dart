@@ -34,36 +34,49 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
 
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(2.0),
-              child: ClipOval(
-                child: user.avatarUrl.isNotEmpty
-                    ? Image.network(
-                        ApiConfig.mediaUrl(user.avatarUrl),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return _buildFallbackAvatar(user.name);
-                        },
-                      )
-                    : _buildFallbackAvatar(user.name),
-              ),
-            ),
+          UserAvatar(user: user),
+        ],
+      ),
+    );
+  }
+}
+
+/// The learner's photo, or the first letter of their name.
+class UserAvatar extends StatelessWidget {
+  final UserModel user;
+  final double size;
+
+  const UserAvatar({super.key, required this.user, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(2.0),
+        child: ClipOval(
+          child: user.avatarUrl.isNotEmpty
+              ? Image.network(
+                  ApiConfig.mediaUrl(user.avatarUrl),
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return _buildFallbackAvatar(user.name);
+                  },
+                )
+              : _buildFallbackAvatar(user.name),
+        ),
       ),
     );
   }

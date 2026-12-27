@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/main_side_navigation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/main.dart';
@@ -19,6 +20,12 @@ void main() {
             MainSideNavigation(
               currentIndex: 0,
               expanded: false,
+              user: UserModel(
+                name: 'Luc',
+                avatarUrl: '',
+                streakDays: 0,
+                balanceYen: 0,
+              ),
               onTap: (index) => selected = index,
               onToggle: () {},
             ),

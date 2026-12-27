@@ -19,7 +19,13 @@ import 'package:flutter_application_1/features/shadowing/services/shadowing_prog
 typedef _RoadmapProgress = ({String level, List<LessonModel> lessons});
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.showHeader = true, this.onProgress});
+
+  /// False when the sidebar already shows the logo and the learner.
+  final bool showHeader;
+
+  /// Reports the roadmap progress, such as "N5 · 4%", once it has loaded.
+  final ValueChanged<String>? onProgress;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,6 +58,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<_RoadmapProgress> _loadRoadmap(String uid) async {
     final level = await UserPrefsService().getLevel(uid) ?? 'N5';
     final lessons = await loadRoadmapLessons(uid, level);
+    if (mounted && lessons.isNotEmpty) {
+      final completed = lessons
+          .where((lesson) => lesson.status == LessonStatus.completed)
+          .length;
+      widget.onProgress
+          ?.call('$level · ${(completed / lessons.length * 100).round()}%');
+    }
     return (level: level, lessons: lessons);
   }
 
@@ -103,14 +116,15 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: Column(
           children: [
-            HomeHeader(user: user),
+            if (widget.showHeader) HomeHeader(user: user),
             Expanded(
               child: RefreshIndicator(
                 color: AppColors.learningAccent,
                 onRefresh: _refresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(top: 16, bottom: 48),
+                  padding: EdgeInsets.only(
+                      top: widget.showHeader ? 16 : 28, bottom: 48),
                   child: _buildDashboard(),
                 ),
               ),
