@@ -35,6 +35,9 @@ AZURE_SPEECH_KEY    = os.getenv("AZURE_SPEECH_KEY", "")
 AZURE_SPEECH_REGION = os.getenv("AZURE_SPEECH_REGION", "eastasia")
 GOOGLE_API_KEY      = os.getenv("GOOGLE_API_KEY", "")
 
+# 16 kHz audio has nothing above 8 kHz, which makes "s" and "sh" sound harsh.
+AZURE_OUTPUT_FORMAT = "audio-24khz-96kbitrate-mono-mp3"
+
 
 _CACHE_DIR = Path(tempfile.gettempdir()) / "koe_tts_cache"
 _CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -65,8 +68,18 @@ class TTSRequest(BaseModel):
 
 
 
+def _preferred_source() -> str:
+    if AZURE_SPEECH_KEY:
+        return "azure"
+    return "google" if GOOGLE_API_KEY else "gtts"
+
+
 def _cache_key(text: str, speed: float, gender: str) -> Path:
-    digest = hashlib.md5(f"{text}|{speed}|{gender}".encode()).hexdigest()
+    # Naming the voice keeps clips from an older or weaker one from being reused.
+    voice = _preferred_source()
+    if voice == "azure":
+        voice = AZURE_OUTPUT_FORMAT
+    digest = hashlib.md5(f"{text}|{speed}|{gender}|{voice}".encode()).hexdigest()
     return _CACHE_DIR / f"{digest}.mp3"
 
 
@@ -119,13 +132,15 @@ async def _azure_tts(text: str, speed: float, gender: str) -> bytes:
     headers = {
         "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
         "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": "audio-16khz-128kbitrate-mono-mp3",
+        "X-Microsoft-OutputFormat": AZURE_OUTPUT_FORMAT,
     }
 
     async with httpx.AsyncClient(timeout=15) as client:
         resp = await client.post(url, content=ssml.encode("utf-8"), headers=headers)
 
     if resp.status_code == 200:
+        if not resp.content:
+            raise RuntimeError("Azure TTS returned no audio")
         print(f"[TTS] Azure OK — voice={voice}, rate={rate_str}, len={len(resp.content)}")
         return resp.content
     else:
@@ -268,7 +283,9 @@ async def get_shadowing_sample(req: TTSRequest):
             detail=f"Không thể tạo audio mẫu. Lỗi: {'; '.join(errors)}",
         )
 
-    _write_cached_audio(cache_path, audio_bytes)
+    # A backup voice is for this request only: the next one tries the better voice again.
+    if source == _preferred_source():
+        _write_cached_audio(cache_path, audio_bytes)
 
     return Response(
         content=audio_bytes,
