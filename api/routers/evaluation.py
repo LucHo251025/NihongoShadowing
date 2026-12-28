@@ -816,29 +816,31 @@ def _assess_flashcard_with_azure(audio: bytes, reference: str):
 
     config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
     config.speech_recognition_language = 'ja-JP'
-    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as file:
-        path = file.name
-        file.write(audio)
-    try:
-        recognizer = speechsdk.SpeechRecognizer(
-            speech_config=config, audio_config=speechsdk.audio.AudioConfig(filename=path)
-        )
-        assessment = speechsdk.PronunciationAssessmentConfig(
-            reference_text=reference,
-            grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
-            granularity=speechsdk.PronunciationAssessmentGranularity.Word,
-            enable_miscue=True,
-        )
-        assessment.apply_to(recognizer)
-        result = recognizer.recognize_once()
-        if result.reason == speechsdk.ResultReason.NoMatch:
-            return None
-        if result.reason != speechsdk.ResultReason.RecognizedSpeech:
-            raise RuntimeError('Speech assessment did not complete')
-        score = speechsdk.PronunciationAssessmentResult(result).accuracy_score
-        return round(score), result.text
-    finally:
-        os.unlink(path)
+    with wave.open(io.BytesIO(audio), 'rb') as clip:
+        pcm = clip.readframes(clip.getnframes())
+    stream_format = speechsdk.audio.AudioStreamFormat(
+        samples_per_second=16000, bits_per_sample=16, channels=1,
+    )
+    stream = speechsdk.audio.PushAudioInputStream(stream_format=stream_format)
+    stream.write(pcm)
+    stream.close()
+    recognizer = speechsdk.SpeechRecognizer(
+        speech_config=config, audio_config=speechsdk.audio.AudioConfig(stream=stream)
+    )
+    assessment = speechsdk.PronunciationAssessmentConfig(
+        reference_text=reference,
+        grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
+        granularity=speechsdk.PronunciationAssessmentGranularity.Word,
+        enable_miscue=True,
+    )
+    assessment.apply_to(recognizer)
+    result = recognizer.recognize_once()
+    if result.reason == speechsdk.ResultReason.NoMatch:
+        return None
+    if result.reason != speechsdk.ResultReason.RecognizedSpeech:
+        raise RuntimeError('Speech assessment did not complete')
+    score = speechsdk.PronunciationAssessmentResult(result).accuracy_score
+    return round(score), result.text
 
 
 @router.get('/flashcard/capabilities')

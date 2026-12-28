@@ -1,7 +1,7 @@
 import io
 import unittest
 import wave
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -39,6 +39,27 @@ class FlashcardPronunciationTests(unittest.TestCase):
             data={'word': '本', 'reading': 'ほん'},
             files={'audio': ('flashcard.wav', self.clip if clip is None else clip, 'audio/wav')},
         )
+
+    def test_azure_receives_pcm_stream_without_temporary_files(self):
+        import azure.cognitiveservices.speech as speechsdk
+
+        result = MagicMock(reason=speechsdk.ResultReason.RecognizedSpeech, text='本。')
+        with patch.object(speechsdk, 'SpeechConfig') as config, \
+             patch.object(speechsdk.audio, 'AudioStreamFormat') as stream_format, \
+             patch.object(speechsdk.audio, 'PushAudioInputStream') as push_stream, \
+             patch.object(speechsdk.audio, 'AudioConfig') as audio_config, \
+             patch.object(speechsdk, 'SpeechRecognizer') as recognizer, \
+             patch.object(speechsdk, 'PronunciationAssessmentConfig'), \
+             patch.object(speechsdk, 'PronunciationAssessmentResult') as assessment, \
+             patch.object(evaluation.tempfile, 'NamedTemporaryFile', side_effect=AssertionError('unexpected temporary file')):
+            recognizer.return_value.recognize_once.return_value = result
+            assessment.return_value.accuracy_score = 82.4
+            self.assertEqual(evaluation._assess_flashcard_with_azure(self.clip, 'ほん'), (82, '本。'))
+        stream_format.assert_called_once_with(samples_per_second=16000, bits_per_sample=16, channels=1)
+        push_stream.return_value.write.assert_called_once_with(bytes(16000))
+        push_stream.return_value.close.assert_called_once()
+        audio_config.assert_called_once_with(stream=push_stream.return_value)
+        self.assertEqual(config.return_value.speech_recognition_language, 'ja-JP')
 
     @patch.object(evaluation, 'AZURE_SPEECH_KEY', 'test key')
     @patch.object(evaluation, '_assess_flashcard_with_azure', return_value=(82, '本。'))
