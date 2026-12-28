@@ -1,12 +1,16 @@
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/api_config.dart';
 import 'package:flutter_application_1/features/admin/presentation/widgets/admin_ui.dart';
 import 'package:flutter_application_1/features/admin/services/admin_api_service.dart';
 
+/// Edits the topics learners see. They live in `segment_topics`; the older
+/// `shadowing_topics` table is not shown to learners.
 class AdminTopicsPage extends StatefulWidget {
-  const AdminTopicsPage({super.key, required this.api, this.initialLessonId});
+  const AdminTopicsPage({super.key, required this.api});
 
   final AdminApiService api;
-  final int? initialLessonId;
 
   @override
   State<AdminTopicsPage> createState() => _AdminTopicsPageState();
@@ -15,714 +19,751 @@ class AdminTopicsPage extends StatefulWidget {
 class _AdminTopicsPageState extends State<AdminTopicsPage> {
   bool _isLoading = true;
   String? _error;
-  List<Map<String, dynamic>> _lessons = [];
   List<Map<String, dynamic>> _topics = [];
-  List<Map<String, dynamic>> _allTopics = [];
-  int? _selectedLessonId;
+  List<Map<String, dynamic>> _categories = [];
+  List<Map<String, dynamic>> _allSegments = [];
 
   @override
   void initState() {
     super.initState();
-    _selectedLessonId = widget.initialLessonId;
     _loadData();
   }
 
-  void _applyFilter() {
-    if (_selectedLessonId == null) {
-      _topics = _allTopics;
-    } else if (_selectedLessonId == -1) {
-      _topics = _allTopics.where((t) => t['lesson_id'] == null).toList();
-    } else {
-      _topics = _allTopics.where((t) => t['lesson_id'] == _selectedLessonId).toList();
-    }
-  }
-
   Future<void> _loadData() async {
-    if (!mounted) return;
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
+    setState(() { _isLoading = true; _error = null; });
     try {
-      final lessons = await widget.api.fetchLessons();
-      final topics = await widget.api.fetchTopics();
+      final results = await Future.wait([
+        widget.api.fetchSegmentTopics(),
+        widget.api.fetchCategories(),
+        widget.api.fetchAllSegments(),
+      ]);
       if (!mounted) return;
       setState(() {
-        _lessons = lessons.map((l) => Map<String, dynamic>.from(l)).toList()
-          ..sort((a, b) => ((a['id'] ?? 0) as int).compareTo((b['id'] ?? 0) as int));
-
-        _allTopics = topics.map((t) => Map<String, dynamic>.from(t)).toList()
-          ..sort((a, b) => ((a['id'] ?? 0) as int).compareTo((b['id'] ?? 0) as int));
-
-        _applyFilter();
+        _topics = (results[0] as List<Map<String, dynamic>>)
+          ..sort((a, b) => (a['id'] as int).compareTo(b['id'] as int));
+        _categories = results[1] as List<Map<String, dynamic>>;
+        _allSegments = (results[2] as List<Map<String, dynamic>>)
+          ..sort((a, b) => (a['id'] as int).compareTo(b['id'] as int));
         _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _error = "Lỗi tải dữ liệu: $e";
-        _isLoading = false;
-      });
+      setState(() { _error = e.toString(); _isLoading = false; });
     }
-  }
-
-  List<Map<String, String>> _normalizeRows(
-    dynamic source,
-    List<String> keys,
-  ) {
-    final items = source is List ? source : <dynamic>[];
-    if (items.isEmpty) {
-      return [
-        for (final _ in [0]) {for (final key in keys) key: ''}
-      ];
-    }
-
-    return items.map<Map<String, String>>((item) {
-      final map = Map<String, dynamic>.from(item as Map);
-      return {
-        for (final key in keys) key: (map[key] ?? '').toString(),
-      };
-    }).toList();
   }
 
   Future<void> _openTopicDialog([Map<String, dynamic>? topic]) async {
-    final titleController = TextEditingController(
-      text: (topic?['title'] ?? '').toString(),
-    );
-    String? level = topic?['level']?.toString();
-    String? lessonId = topic?['lesson_id']?.toString();
+    final isEditing = topic != null;
+    final titleCtrl = TextEditingController(text: (topic?['title'] ?? '').toString());
+    final descCtrl  = TextEditingController(text: (topic?['description'] ?? '').toString());
+    final imageCtrl = TextEditingController(text: (topic?['image_url'] ?? '').toString());
 
+    final imgState = <String, dynamic>{
+      'bytes': null,
+      'uploading': false,
+    };
 
-    final rawSegments = topic?['segments'];
-    final segments = <Map<String, String>>[];
-    if (rawSegments is List && rawSegments.isNotEmpty) {
-      for (final s in rawSegments) {
-        final m = Map<String, dynamic>.from(s as Map);
-        segments.add({
-          'kanji_content': (m['kanji_content'] ?? '').toString(),
-          'furigana': (m['furigana'] ?? '').toString(),
-          'translation_vi': (m['translation_vi'] ?? '').toString(),
-          'order_index': (m['order_index'] ?? '').toString(),
-          'romaji': (m['romaji'] ?? '').toString(),
-          'sino_vietnamese': (m['sino_vietnamese'] ?? '').toString(),
-          'start_time': (m['start_time'] ?? '').toString(),
-          'end_time': (m['end_time'] ?? '').toString(),
-        });
-      }
-    }
-    if (segments.isEmpty) {
-      segments.add({
-        'kanji_content': '',
-        'furigana': '',
-        'translation_vi': '',
-        'order_index': '1',
-        'romaji': '',
-        'sino_vietnamese': '',
-        'start_time': '',
-        'end_time': '',
-      });
-    }
+    final existingCatIds = ((topic?['categories'] as List?) ?? [])
+        .map((c) => (c as Map)['id'] as int)
+        .toSet();
+    final selectedCatIds = Set<int>.from(existingCatIds);
 
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(
-                topic == null ? 'Thêm Shadowing Topic' : 'Chỉnh sửa Shadowing Topic',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-              content: SizedBox(
-                width: 760,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      _twoColumn(
-                        TextField(
-                          controller: titleController,
-                          decoration: const InputDecoration(
-                            labelText: 'Tên chủ đề',
-                            hintText: 'VD: Chào hỏi cơ bản',
-                            border: OutlineInputBorder(),
-                          ),
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDS) => AlertDialog(
+          title: Text(
+            isEditing ? 'Sửa chủ đề Shadowing' : 'Tạo chủ đề Shadowing mới',
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          content: SizedBox(
+            width: 580,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextFormField(
+                    controller: titleCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Tiêu đề chủ đề *',
+                      hintText: 'VD: Giao tiếp hàng ngày',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.folder_copy_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: descCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Mô tả (tùy chọn)',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.description_outlined),
+                    ),
+                  ),
+                  const Text(
+                    'Ảnh minh hoạ',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () async {
+                      final result = await FilePicker.pickFiles(
+                        type: FileType.image,
+                        withData: true,
+                      );
+                      if (result == null || result.files.single.bytes == null) return;
+                      final bytes = result.files.single.bytes!;
+                      final name = result.files.single.name;
+                      setDS(() => imgState['uploading'] = true);
+                      try {
+                        final url = await widget.api.uploadFile(bytes, name);
+                        setDS(() {
+                          imageCtrl.text = url;
+                          imgState['bytes'] = bytes;
+                          imgState['uploading'] = false;
+                        });
+                      } catch (e) {
+                        setDS(() => imgState['uploading'] = false);
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(content: Text('Lỗi upload: $e')),
+                          );
+                        }
+                      }
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      height: 180,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AdminPalette.sidebarSelectedForeground.withValues(alpha: 0.5),
+                          width: 2,
+                          strokeAlign: BorderSide.strokeAlignInside,
                         ),
-                        DropdownButtonFormField<String>(
-                          value: level,
-                          decoration: const InputDecoration(
-                            labelText: 'Cấp độ JLPT',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: const ['N5', 'N4', 'N3', 'N2', 'N1']
-                              .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                              .toList(),
-                          onChanged: (v) => setDialogState(() => level = v),
-                        ),
+                        color: AdminPalette.surfaceMuted,
                       ),
-                      const SizedBox(height: 12),
+                      clipBehavior: Clip.hardEdge,
+                      child: () {
+                        final previewBytes = imgState['bytes'] as Uint8List?;
+                        final uploading = imgState['uploading'] as bool;
+                        final currentUrl = imageCtrl.text.trim();
 
-
-                      DropdownButtonFormField<String?>(
-                        isExpanded: true,
-                        value: _lessons.any((l) => l['id'].toString() == lessonId) ? lessonId : null,
-                        decoration: const InputDecoration(
-                          labelText: 'Gán vào Lesson (tuỳ chọn)',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: [
-                          const DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text('Không chọn lesson'),
-                          ),
-                          ..._lessons.map(
-                            (lesson) => DropdownMenuItem<String?>(
-                              value: lesson['id'].toString(),
-                              child: Text(
-                                '${lesson['chapter_name'] ?? 'Không tên'} (${lesson['level'] ?? 'N/A'})',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                        ],
-                        onChanged: (v) => setDialogState(() => lessonId = v),
-                      ),
-                      const SizedBox(height: 20),
-
-
-                      Row(
-                        children: [
-                          const Text(
-                            'Các câu Shadowing',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: AdminPalette.textPrimary,
-                            ),
-                          ),
-                          const Spacer(),
-                          TextButton.icon(
-                            onPressed: () => setDialogState(() {
-                              segments.add({
-                                'kanji_content': '',
-                                'furigana': '',
-                                'translation_vi': '',
-                                'order_index': '${segments.length + 1}',
-                                'romaji': '',
-                                'sino_vietnamese': '',
-                                'start_time': '',
-                                'end_time': '',
-                              });
-                            }),
-                            icon: const Icon(Icons.add_rounded),
-                            label: const Text('Thêm câu'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      ...List.generate(segments.length, (index) {
-                        final seg = segments[index];
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AdminPalette.surfaceMuted,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AdminPalette.borderSoft),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                        if (uploading) {
+                          return const Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    'Câu ${index + 1}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: AdminPalette.textPrimary,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  if (segments.length > 1)
-                                    IconButton(
-                                      onPressed: () => setDialogState(() => segments.removeAt(index)),
-                                      icon: const Icon(Icons.delete_outline_rounded),
-                                      tooltip: 'Xóa câu này',
-                                    ),
+                                  CircularProgressIndicator(),
+                                  SizedBox(height: 12),
+                                  Text('Đang tải lên...', style: TextStyle(color: Colors.grey)),
                                 ],
                               ),
-                              const SizedBox(height: 8),
-                              TextFormField(
-                                initialValue: seg['kanji_content'],
-                                onChanged: (v) => seg['kanji_content'] = v,
-                                decoration: const InputDecoration(
-                                  labelText: '漢字 — Câu gốc (có Kanji)',
-                                  hintText: 'VD: 日本語を勉強しています',
-                                  border: OutlineInputBorder(),
+                            );
+                        }
+                        if (previewBytes != null) {
+                          return Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.memory(previewBytes, fit: BoxFit.cover),
+                                _changeOverlay(),
+                              ],
+                            );
+                        }
+                        if (currentUrl.isNotEmpty) {
+                          return Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.network(
+                                  ApiConfig.mediaUrl(currentUrl),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => _dropZonePlaceholder(),
                                 ),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                              const SizedBox(height: 8),
-                              TextFormField(
-                                initialValue: seg['furigana'],
-                                onChanged: (v) => seg['furigana'] = v,
-                                decoration: const InputDecoration(
-                                  labelText: 'Furigana — Phiên âm Hiragana',
-                                  hintText: 'VD: にほんごをべんきょうしています',
-                                  border: OutlineInputBorder(),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              TextFormField(
-                                initialValue: seg['translation_vi'],
-                                onChanged: (v) => seg['translation_vi'] = v,
-                                decoration: const InputDecoration(
-                                  labelText: 'Dịch nghĩa tiếng Việt',
-                                  hintText: 'VD: Tôi đang học tiếng Nhật.',
-                                  border: OutlineInputBorder(),
-                                ),
-                              ),
-                            ],
+                                _changeOverlay(),
+                              ],
+                            );
+                        }
+                        return _dropZonePlaceholder();
+                      }()
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: imageCtrl,
+                    onChanged: (_) => setDS(() => imgState['bytes'] = null),
+                    decoration: const InputDecoration(
+                      labelText: 'Hoặc nhập URL ảnh trực tiếp',
+                      hintText: '/static/uploads/...',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.link_rounded),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Phân loại (Danh mục)',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_categories.isEmpty)
+                    const Text(
+                      'Chưa có danh mục. Hãy tạo trong mục Phân đoạn & Danh mục.',
+                      style: TextStyle(color: Colors.grey),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _categories.map((cat) {
+                        final id = cat['id'] as int;
+                        final selected = selectedCatIds.contains(id);
+                        return FilterChip(
+                          label: Text(cat['name']?.toString() ?? ''),
+                          selected: selected,
+                          onSelected: (v) => setDS(() {
+                            if (v) selectedCatIds.add(id);
+                            else selectedCatIds.remove(id);
+                          }),
+                          selectedColor: AdminPalette.sidebarSelectedBackground,
+                          checkmarkColor: AdminPalette.sidebarSelectedForeground,
+                          labelStyle: TextStyle(
+                            color: selected
+                                ? AdminPalette.sidebarSelectedForeground
+                                : AdminPalette.textPrimary,
                           ),
                         );
-                      }),
-                    ],
-                  ),
-                ),
+                      }).toList(),
+                    ),
+                ],
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Hủy'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: const Text('Lưu'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Lưu'),
+            ),
+          ],
+        ),
+      ),
     );
 
-    if (saved != true) return;
+    if (saved != true || !mounted) return;
 
     final payload = {
-      'title': titleController.text.trim(),
-      'level': level,
-      'lesson_id': int.tryParse(lessonId ?? ''),
-      'image_url': null,
-      'full_audio_url': null,
-      'full_script_ja': null,
-      'total_duration': null,
-      'vocabularies': [],
-      'segments': segments
-          .where((s) => (s['kanji_content'] ?? '').trim().isNotEmpty)
-          .toList()
-          .asMap()
-          .entries
-          .map((e) => {
-                'order_index': e.key + 1,
-                'kanji_content': _nullable(e.value['kanji_content']),
-                'furigana': _nullable(e.value['furigana']),
-                'translation_vi': _nullable(e.value['translation_vi']),
-                'romaji': null,
-                'sino_vietnamese': null,
-                'start_time': null,
-                'end_time': null,
-              })
-          .toList(),
+      'title': titleCtrl.text.trim(),
+      'description': descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+      'image_url': imageCtrl.text.trim().isEmpty ? null : imageCtrl.text.trim(),
     };
 
     try {
-      if (topic == null) {
-        await widget.api.createTopic(payload);
+      Map<String, dynamic> result;
+      if (isEditing) {
+        result = await widget.api.updateSegmentTopic(topic['id'] as int, payload);
       } else {
-        await widget.api.updateTopic(topic['id'] as int, payload);
+        result = await widget.api.createSegmentTopic(payload);
       }
+      await widget.api.setSegmentTopicCategories(
+          result['id'] as int, selectedCatIds.toList());
       await _loadData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Đã lưu chủ đề Shadowing!')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Không thể lưu topic: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Lỗi: $e')));
     }
   }
-
-
 
   Future<void> _deleteTopic(Map<String, dynamic> topic) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xóa topic?'),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa chủ đề Shadowing?'),
         content: Text(
-          'Topic "${topic['title'] ?? ''}" sẽ bị xóa cùng các segment và vocabulary liên quan.',
+          '"${topic['title']}" và ${((topic['segments'] as List?) ?? []).length} câu '
+          'trong chủ đề sẽ bị xóa hẳn, không khôi phục được.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Hủy'),
-          ),
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Hủy')),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(backgroundColor: AdminPalette.errorRed),
+            onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Xóa'),
           ),
         ],
       ),
     );
-
     if (confirmed != true) return;
-
     try {
-      await widget.api.deleteTopic(topic['id'] as int);
+      await widget.api.deleteSegmentTopic(topic['id'] as int);
       await _loadData();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Không thể xóa topic: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Không thể xóa: $e')));
     }
   }
 
-  String? _nullable(String? value) {
-    final trimmed = value?.trim() ?? '';
-    return trimmed.isEmpty ? null : trimmed;
-  }
+  Future<void> _openManageSegmentsDialog(Map<String, dynamic> topic) async {
+    final topicId = topic['id'] as int;
+    final assignedIds = ((topic['segments'] as List?) ?? [])
+        .map((s) => (s as Map)['id'] as int)
+        .toSet();
 
-  Widget _smallField(
-    Map<String, String> values,
-    String key,
-    String label,
-  ) {
-    return TextFormField(
-      initialValue: values[key] ?? '',
-      onChanged: (value) => values[key] = value,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
-    );
-  }
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDS) {
+          final available = _allSegments.where((s) {
+            final stid = s['segment_topic_id'];
+            return stid == null || stid == topicId;
+          }).toList();
 
-  Widget _sectionTitle(String title, {required VoidCallback onAdd}) {
-    return Row(
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: AdminPalette.textPrimary,
-          ),
-        ),
-        const Spacer(),
-        TextButton.icon(
-          onPressed: onAdd,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text('Them'),
-        ),
-      ],
-    );
-  }
-
-  Widget _twoColumn(Widget left, Widget right) {
-    return Row(
-      children: [
-        Expanded(child: left),
-        const SizedBox(width: 12),
-        Expanded(child: right),
-      ],
-    );
-  }
-
-  Widget _threeColumn(Widget first, Widget second, Widget third) {
-    return Row(
-      children: [
-        Expanded(child: first),
-        const SizedBox(width: 10),
-        Expanded(child: second),
-        const SizedBox(width: 10),
-        Expanded(child: third),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AdminSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: AdminSectionHeader(
-                  title: 'Shadowing Topics',
-                  subtitle: 'Quản lý topic, segment và vocabulary cho bài Shadowing.',
-                ),
-              ),
-              SizedBox(
-                width: 280,
-                child: DropdownButtonFormField<int?>(
-                  isExpanded: true,
-                  value: (_selectedLessonId == null || _selectedLessonId == -1 || _lessons.any((l) => l['id'] == _selectedLessonId)) ? _selectedLessonId : null,
-                  decoration: const InputDecoration(
-                    labelText: 'Lọc theo lesson',
-                    border: OutlineInputBorder(),
+          return AlertDialog(
+            title: Row(
+              children: [
+                const Icon(Icons.manage_search_rounded, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Các câu của: ${topic['title']}',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  items: [
-                    const DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text('Tất cả topic'),
-                    ),
-                    const DropdownMenuItem<int?>(
-                      value: -1,
-                      child: Text('Topic độc lập (Không thuộc lesson)'),
-                    ),
-                    ..._lessons.map(
-                      (lesson) => DropdownMenuItem<int?>(
-                        value: lesson['id'] as int,
-                        child: Text(
-                          (lesson['chapter_name'] ?? 'Không tên').toString(),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedLessonId = value;
-                      _applyFilter();
-                    });
-                  },
                 ),
-              ),
-              const SizedBox(width: 12),
-              AdminPrimaryButton(
-                label: 'Thêm topic',
-                onPressed: _openTopicDialog,
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Expanded(child: _buildBody()),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (_error != null) {
-      return Center(
-          child:
-              Text(_error!, style: const TextStyle(color: AdminPalette.errorRed)));
-    }
-
-    if (_topics.isEmpty) {
-      return const AdminEmptyState(
-        title: 'Chưa có topic shadowing nào',
-        subtitle: 'Thêm topic mới để người học có nội dung luyện nghe nói.',
-      );
-    }
-
-    return ListView.separated(
-      itemCount: _topics.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final topic = _topics[index];
-        final segments = (topic['segments'] as List?) ?? const [];
-
-        return Container(
-          decoration: BoxDecoration(
-            color: AdminPalette.surfaceMuted,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AdminPalette.borderSoft),
-          ),
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: AdminPalette.topicSurface,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.graphic_eq_rounded,
-                  color: AdminPalette.topicAccent,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            (topic['title'] ?? 'Không tên').toString(),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: AdminPalette.textPrimary,
-                            ),
-                          ),
-                        ),
-                        _badge('JLPT ${topic['level'] ?? 'N/A'}'),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        _metaChip(Icons.layers_rounded,
-                            'Lesson ${topic['lesson_id'] ?? '-'}'),
-                        _metaChip(Icons.list_alt_rounded,
-                            '${segments.length} segments'),
-                        _metaChip(Icons.schedule_rounded,
-                            '${topic['total_duration'] ?? '-'}'),
-                      ],
-                    ),
-                    if ((topic['full_script_ja'] ?? '')
-                        .toString()
-                        .isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        (topic['full_script_ja'] ?? '').toString(),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AdminPalette.textSecondary, height: 1.5),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
+              ],
+            ),
+            content: SizedBox(
+              width: 680,
+              height: 500,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(
-                    tooltip: 'Sửa',
-                    onPressed: () => _openTopicDialog(topic),
-                    icon: const Icon(Icons.edit_outlined),
+                  Text(
+                    '${assignedIds.length} câu đang thuộc chủ đề này',
+                    style: const TextStyle(color: AdminPalette.textMuted, fontSize: 12),
                   ),
-                  IconButton(
-                    tooltip: 'Xóa',
-                    onPressed: () => _deleteTopic(topic),
-                    icon: const Icon(Icons.delete_outline_rounded),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: available.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Không có câu Shadowing nào để gán.\nTạo câu ở tab Câu Shadowing trước.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: available.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 6),
+                            itemBuilder: (_, i) {
+                              final seg = available[i];
+                              final segId = seg['id'] as int;
+                              final isAssigned = assignedIds.contains(segId);
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: isAssigned
+                                      ? AdminPalette.sidebarSelectedBackground
+                                          .withValues(alpha: 0.2)
+                                      : AdminPalette.surfaceMuted,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isAssigned
+                                        ? AdminPalette.sidebarSelectedForeground
+                                            .withValues(alpha: 0.4)
+                                        : AdminPalette.borderSoft,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 28,
+                                      child: isAssigned
+                                          ? const Icon(
+                                              Icons.check_circle_rounded,
+                                              size: 18,
+                                              color: AdminPalette
+                                                  .sidebarSelectedForeground)
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            (seg['kanji_content'] ??
+                                                    seg['title'] ??
+                                                    'Câu $segId')
+                                                .toString(),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 14,
+                                              color: AdminPalette.textPrimary,
+                                            ),
+                                          ),
+                                          if ((seg['translation_vi'] ?? '')
+                                              .toString()
+                                              .isNotEmpty)
+                                            Text(
+                                              seg['translation_vi'].toString(),
+                                              style: const TextStyle(
+                                                  color: AdminPalette.textMuted,
+                                                  fontSize: 12),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    FilledButton.tonal(
+                                      onPressed: () async {
+                                        try {
+                                          if (isAssigned) {
+                                            await widget.api
+                                                .removeSegmentFromTopic(
+                                                    topicId, segId);
+                                            setDS(() =>
+                                                assignedIds.remove(segId));
+                                          } else {
+                                            await widget.api
+                                                .assignSegmentToTopic(
+                                                    topicId, segId);
+                                            setDS(
+                                                () => assignedIds.add(segId));
+                                          }
+                                        } catch (e) {
+                                          if (ctx.mounted) {
+                                            ScaffoldMessenger.of(ctx)
+                                                .showSnackBar(SnackBar(
+                                                    content:
+                                                        Text('Lỗi: $e')));
+                                          }
+                                        }
+                                      },
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: isAssigned
+                                            ? AdminPalette.errorRed
+                                                .withValues(alpha: 0.15)
+                                            : AdminPalette
+                                                .sidebarSelectedBackground,
+                                        foregroundColor: isAssigned
+                                            ? AdminPalette.errorRed
+                                            : AdminPalette
+                                                .sidebarSelectedForeground,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 14, vertical: 8),
+                                        textStyle:
+                                            const TextStyle(fontSize: 12),
+                                      ),
+                                      child: Text(
+                                          isAssigned ? 'Gỡ ra' : 'Gán vào'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
                   ),
                 ],
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _badge(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AdminPalette.topicSurface,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: AdminPalette.topicAccent,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
-  Widget _metaChip(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: AdminPalette.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AdminPalette.borderSoft),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: AdminPalette.textMuted),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AdminPalette.textSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
             ),
-          ),
-        ],
+            actions: [
+              FilledButton(
+                onPressed: () async {
+                  Navigator.of(ctx).pop();
+                  await _loadData();
+                },
+                child: const Text('Xong'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
-}
-
-class _ItemEditorCard extends StatelessWidget {
-  const _ItemEditorCard({
-    required this.title,
-    required this.child,
-    this.onRemove,
-  });
-
-  final String title;
-  final Widget child;
-  final VoidCallback? onRemove;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AdminPalette.surfaceMuted,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AdminPalette.borderSoft),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AdminPalette.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              if (onRemove != null)
-                IconButton(
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                ),
-            ],
+  Widget build(BuildContext context) => AdminSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AdminSectionHeader(
+              title: 'Chủ đề Shadowing',
+              subtitle: 'Các chủ đề người học đang thấy và những câu trong từng chủ đề.',
+            ),
+            const SizedBox(height: 12),
+            Expanded(child: _buildBody()),
+          ],
+        ),
+      );
+
+  Widget _buildBody() {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) {
+      return Center(
+          child: Text(_error!, style: const TextStyle(color: AdminPalette.errorRed)));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('${_topics.length} chủ đề',
+                style: const TextStyle(color: AdminPalette.textMuted)),
+            const Spacer(),
+            AdminPrimaryButton(
+              label: 'Tạo chủ đề mới',
+              onPressed: _openTopicDialog,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (_topics.isEmpty)
+          const Expanded(
+            child: AdminEmptyState(
+              title: 'Chưa có chủ đề Shadowing nào',
+              subtitle: 'Tạo chủ đề để nhóm các câu theo chủ đề.\nMỗi chủ đề thuộc nhiều danh mục.',
+            ),
+          )
+        else
+          Expanded(
+            child: ListView.separated(
+              itemCount: _topics.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, i) {
+                final topic = _topics[i];
+                final cats = (topic['categories'] as List?) ?? [];
+                final segs = (topic['segments'] as List?) ?? [];
+                final imgUrl = (topic['image_url'] ?? '').toString();
+                final fullImg = ApiConfig.mediaUrl(imgUrl);
+
+                return Container(
+                  decoration: BoxDecoration(
+                    color: AdminPalette.surfaceMuted,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AdminPalette.borderSoft),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: fullImg.isNotEmpty
+                                ? Image.network(
+                                    fullImg,
+                                    width: 56,
+                                    height: 56,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => _noImgBox(),
+                                  )
+                                : _noImgBox(),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  topic['title']?.toString() ?? '(Không tên)',
+                                  style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: AdminPalette.textPrimary),
+                                ),
+                                if ((topic['description'] ?? '').toString().isNotEmpty)
+                                  Text(
+                                    topic['description'].toString(),
+                                    style: const TextStyle(
+                                        color: AdminPalette.textMuted,
+                                        fontSize: 12),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'ID: ${topic['id']}  •  ${segs.length} câu',
+                                  style: const TextStyle(
+                                      color: AdminPalette.textSecondary,
+                                      fontSize: 11),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Quản lý các câu',
+                            onPressed: () => _openManageSegmentsDialog(topic),
+                            icon: const Icon(
+                                Icons.playlist_add_check_rounded,
+                                size: 20,
+                                color: AdminPalette.sidebarSelectedForeground),
+                          ),
+                          IconButton(
+                            tooltip: 'Chỉnh sửa',
+                            onPressed: () => _openTopicDialog(topic),
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                          ),
+                          IconButton(
+                            tooltip: 'Xóa',
+                            onPressed: () => _deleteTopic(topic),
+                            icon: const Icon(Icons.delete_outline_rounded,
+                                size: 18, color: Colors.redAccent),
+                          ),
+                        ],
+                      ),
+                      if (cats.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: cats
+                              .map((c) => Chip(
+                                    label: Text(
+                                      (c as Map)['name']?.toString() ?? '',
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                    backgroundColor:
+                                        AdminPalette.sidebarSelectedBackground,
+                                    labelStyle: const TextStyle(
+                                        color: AdminPalette
+                                            .sidebarSelectedForeground,
+                                        fontWeight: FontWeight.w600),
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                  ))
+                              .toList(),
+                        ),
+                      ],
+                      if (segs.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AdminPalette.surface,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Các câu:',
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AdminPalette.textSecondary)),
+                              const SizedBox(height: 4),
+                              ...segs.take(3).map((s) => Padding(
+                                    padding: const EdgeInsets.only(top: 3),
+                                    child: Row(children: [
+                                      const Icon(Icons.chevron_right,
+                                          size: 14,
+                                          color: AdminPalette.textMuted),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          ((s as Map)['kanji_content'] ??
+                                                  s['title'] ??
+                                                  'Câu ${s['id']}')
+                                              .toString(),
+                                          style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AdminPalette.textPrimary),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ]),
+                                  )),
+                              if (segs.length > 3)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 3),
+                                  child: Text(
+                                      '... và ${segs.length - 3} câu khác',
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AdminPalette.textMuted)),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
-          child,
-        ],
-      ),
+      ],
     );
   }
+
+  Widget _noImgBox() => Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: AdminPalette.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AdminPalette.borderSoft),
+        ),
+        child: const Icon(Icons.folder_copy_outlined, color: Colors.grey),
+      );
+
+  Widget _dropZonePlaceholder() => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.add_photo_alternate_outlined,
+            size: 48,
+            color: AdminPalette.sidebarSelectedForeground.withValues(alpha: 0.6),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Nhấp để chọn ảnh',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'JPG, PNG, WEBP — tối đa 10MB',
+            style: TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+        ],
+      );
+
+  Widget _changeOverlay() => Positioned(
+        bottom: 0, left: 0, right: 0,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          color: Colors.black54,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.refresh_rounded, size: 14, color: Colors.white70),
+              SizedBox(width: 6),
+              Text('Nhấp để đổi ảnh', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            ],
+          ),
+        ),
+      );
 }
