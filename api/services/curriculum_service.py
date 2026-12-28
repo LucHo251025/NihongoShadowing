@@ -6,6 +6,7 @@ import json
 import unicodedata
 
 from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
 from ..models.curriculum import (CurriculumUnit, CurriculumExercise, CurriculumProgress,
                                CurriculumAttempt, CurriculumReview)
 from .vocabulary_localization import localized_feedback
@@ -55,16 +56,32 @@ def unit_or_404(db, unit_id):
     return unit
 
 
-def progress(db, uid, unit_id):
+def _saved_progress(db, uid, unit_id):
     unit = unit_or_404(db, unit_id)
     for prerequisite in unit.content.get('prerequisite_unit_ids', []):
         if not prerequisite_complete(db, uid, prerequisite):
             raise HTTPException(409, {'message': 'Hoàn thành bài trước để mở bài này', 'prerequisite_unit_id': prerequisite})
-    row = db.query(CurriculumProgress).filter_by(uid=uid, unit_id=unit_id).first()
+    return db.query(CurriculumProgress).filter_by(uid=uid, unit_id=unit_id)
+
+
+def progress_state(db, uid, unit_id):
+    """The saved state, for requests that only read: they must not create the row."""
+    row = _saved_progress(db, uid, unit_id).first()
+    return row.state if row else {}
+
+
+def progress(db, uid, unit_id):
+    saved = _saved_progress(db, uid, unit_id)
+    row = saved.first()
     if row is None:
-        row = CurriculumProgress(uid=uid, unit_id=unit_id, state={})
-        db.add(row)
-        db.flush()
+        try:
+            with db.begin_nested():
+                row = CurriculumProgress(uid=uid, unit_id=unit_id, state={})
+                db.add(row)
+        except IntegrityError:
+            # The app opens a lesson with several requests at once, and another one
+            # saved the row first. MySQL needs a locking read to see that row here.
+            row = saved.with_for_update(read=True).one()
     return row
 
 
