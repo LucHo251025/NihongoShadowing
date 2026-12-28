@@ -388,7 +388,7 @@ def review_answer(unit_id: str, body: Submission, uid: str = Depends(require_lea
 def mistakes(unit_id: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     vocab,finished=service.vocabulary_round(db,uid,unit_id)
-    marks = set(service.progress(db, uid, unit_id).state.get('mistake_marks', []))
+    marks = set(service.progress_state(db, uid, unit_id).get('mistake_marks', []))
     return [reading_assistance(db,unit_id,{"exercise_id": a.exercise_id, "target_item_ids": db.get(CurriculumExercise, a.exercise_id).content["target_item_ids"],
              "prompt": db.get(CurriculumExercise, a.exercise_id).content["prompt"],
              "sentence_ja": db.get(CurriculumExercise, a.exercise_id).content.get("sentence_ja"),
