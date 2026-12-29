@@ -1,0 +1,51 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "counts": {
+    "train": {
+      "used": 1761,
+      "too_long_skipped": 0
+    },
+    "validation": {
+      "used": 212,
+      "too_long_skipped": 0,
+      "evaluated": 212
+    },
+    "test": {
+      "used": 232,
+      "too_long_skipped": 0,
+      "evaluated": 232
+    }
+  },
+  "training": {
+    "train_runtime": 1863.3824,
+    "train_samples_per_second": 0.945,
+    "train_steps_per_second": 0.119,
+    "total_flos": 5187220178543616.0,
+    "train_loss": 0.14978740199119256,
+    "epoch": 1.0
+  },
+  "dataset_fingerprint": "481eafdb5f07190b8f51b09abe1456c51cdbca82dc563af305d5b5b60c954854",
+  "optimizer_steps": 221,
+  "batch_size": 2,
+  "gradient_accumulation": 4,
+  "resumed_from_checkpoint": "/kaggle/working/checkpoint-import/checkpoint-110",
+  "checkpoint_every_steps": 10,
+  "before": {
+    "base_test_loss": 1.1414363384246826,
+    "base_test_model_preparation_time": 0.0062,
+    "base_test_runtime": 143.1142,
+    "base_test_samples_per_second": 1.621,
+    "base_test_steps_per_second": 1.621
+  },
+  "after": {
+    "adapted_test_loss": 0.2833988666534424,
+    "adapted_test_model_preparation_time": 0.0062,
+    "adapted_test_runtime": 155.0864,
+    "adapted_test_samples_per_second": 1.496,
+    "adapted_test_steps_per_second": 1.496,
+    "epoch": 1.0
+  },
+  "training_completed": true,
+  "interpretation": "Template teacher-forced loss only. Not proof of better retention, speaking or curriculum quality.",
+  "smoke_test_only": false
+}

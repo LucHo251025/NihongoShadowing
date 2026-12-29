@@ -1,0 +1,100 @@
+{
+  "version": "n4-n3-n2-authoring-v1",
+  "levels": [
+    "N4",
+    "N3",
+    "N2"
+  ],
+  "source": "OpenJLPT bundled curriculum",
+  "source_sha256": "572cb43189bfd7cdc957ca8883b3264317748454d4b6aae2fa9d4051535f5748",
+  "dataset_fingerprint": "481eafdb5f07190b8f51b09abe1456c51cdbca82dc563af305d5b5b60c954854",
+  "counts": {
+    "train": 1761,
+    "validation": 212,
+    "test": 232
+  },
+  "by_level": {
+    "N4": {
+      "examples": {
+        "train": {
+          "kanji_reading": 106,
+          "grammar_recognition": 19
+        },
+        "validation": {
+          "kanji_reading": 14,
+          "grammar_recognition": 3
+        },
+        "test": {
+          "kanji_reading": 13,
+          "grammar_recognition": 3
+        }
+      },
+      "units": {
+        "test": 6,
+        "validation": 6,
+        "train": 45
+      },
+      "excluded": {
+        "no_in_scope_kanji_spelling": 483,
+        "multiple_dictionary_readings": 14,
+        "no_short_grounded_grammar_example": 73
+      }
+    },
+    "N3": {
+      "examples": {
+        "train": {
+          "kanji_reading": 661,
+          "grammar_recognition": 61
+        },
+        "validation": {
+          "kanji_reading": 75,
+          "grammar_recognition": 7
+        },
+        "test": {
+          "kanji_reading": 85,
+          "grammar_recognition": 7
+        }
+      },
+      "units": {
+        "test": 16,
+        "validation": 16,
+        "train": 134
+      },
+      "excluded": {
+        "no_in_scope_kanji_spelling": 791,
+        "multiple_dictionary_readings": 47,
+        "no_short_grounded_grammar_example": 26
+      }
+    },
+    "N2": {
+      "examples": {
+        "train": {
+          "kanji_reading": 844,
+          "grammar_recognition": 70
+        },
+        "validation": {
+          "kanji_reading": 105,
+          "grammar_recognition": 8
+        },
+        "test": {
+          "kanji_reading": 116,
+          "grammar_recognition": 8
+        }
+      },
+      "units": {
+        "test": 17,
+        "validation": 17,
+        "train": 144
+      },
+      "excluded": {
+        "no_in_scope_kanji_spelling": 699,
+        "multiple_dictionary_readings": 14,
+        "no_short_grounded_grammar_example": 37
+      }
+    }
+  },
+  "split_by": "unit_id_within_level",
+  "training_completed": false,
+  "automatic_publication": false,
+  "official_exam": false
+}

@@ -1,0 +1,38 @@
+{
+  "version": "kaiwa-n4-n3-n2-drafts-v1",
+  "levels": [
+    "N4",
+    "N3",
+    "N2"
+  ],
+  "quality": "assistant_authored_requires_teacher_review",
+  "automatic_publication": false,
+  "training_completed": false,
+  "official_exam": false,
+  "split_by": "unit_id_within_level",
+  "dataset_fingerprint": "0390aa4922afda1da3f7dd676863e6c111dfcf17b38ed972993e9a748160dda5",
+  "counts": {
+    "train": 67,
+    "validation": 16,
+    "test": 14
+  },
+  "by_level": {
+    "N4": {
+      "train": 43,
+      "validation": 10,
+      "test": 8
+    },
+    "N3": {
+      "train": 12,
+      "validation": 3,
+      "test": 3
+    },
+    "N2": {
+      "train": 12,
+      "validation": 3,
+      "test": 3
+    }
+  },
+  "source": "OpenJLPT CC-BY-SA-4.0; authored examples and Vietnamese notes",
+  "scope": "Starter samples, not a full JLPT curriculum; do not combine with other splits without deduplicating source targets."
+}

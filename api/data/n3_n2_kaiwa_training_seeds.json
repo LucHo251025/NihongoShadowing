@@ -1,0 +1,355 @@
+{
+  "version": "n3-n2-kaiwa-seeds-v1",
+  "quality": "assistant_authored_requires_teacher_review",
+  "official_exam": false,
+  "lessons": [
+    {
+      "level": "N3",
+      "topic": "Chuẩn bị cuộc họp",
+      "word": "確認",
+      "vocab_sentence": "会議の前に資料を（　）します。",
+      "vocab_options": [
+        "確認",
+        "参加",
+        "挨拶",
+        "努力"
+      ],
+      "vocab_answer": "確認",
+      "vocab_translation": "Trước cuộc họp, tôi kiểm tra tài liệu.",
+      "grammar_id": "koto-ni-shite-iru",
+      "grammar_sentence": "毎朝、予定を確認する（　）。",
+      "grammar_options": [
+        "ことにしています",
+        "わけがありません",
+        "ところです",
+        "はずがありません"
+      ],
+      "grammar_answer": "ことにしています",
+      "grammar_explanation": "ことにしている diễn tả việc người nói tự đặt thành thói quen.",
+      "question": "会議の前に何を確認しますか。",
+      "cue": "Kiểm tra tài liệu.",
+      "reply": "資料を確認します。",
+      "reply_vi": "Tôi kiểm tra tài liệu.",
+      "grammar_translation_vi": "Tôi đặt thành thói quen kiểm tra lịch mỗi sáng."
+    },
+    {
+      "level": "N3",
+      "topic": "Tham gia sự kiện",
+      "word": "参加",
+      "vocab_sentence": "週末のイベントに（　）します。",
+      "vocab_options": [
+        "参加",
+        "確認",
+        "挨拶",
+        "努力"
+      ],
+      "vocab_answer": "参加",
+      "vocab_translation": "Tôi tham gia sự kiện cuối tuần.",
+      "grammar_id": "ni-tsuite",
+      "grammar_sentence": "イベント（　）質問があります。",
+      "grammar_options": [
+        "について",
+        "の代わりに",
+        "のせいで",
+        "のまま"
+      ],
+      "grammar_answer": "について",
+      "grammar_explanation": "について dùng khi nêu chủ đề muốn hỏi hoặc trao đổi.",
+      "question": "週末のイベントに参加しますか。",
+      "cue": "Có, bạn sẽ tham gia.",
+      "reply": "はい、参加します。",
+      "reply_vi": "Có, tôi sẽ tham gia.",
+      "grammar_translation_vi": "Tôi có câu hỏi về sự kiện."
+    },
+    {
+      "level": "N3",
+      "topic": "Chào hỏi nơi làm việc",
+      "word": "挨拶",
+      "vocab_sentence": "初めて会う人に（　）します。",
+      "vocab_options": [
+        "挨拶",
+        "確認",
+        "参加",
+        "努力"
+      ],
+      "vocab_answer": "挨拶",
+      "vocab_translation": "Tôi chào hỏi người gặp lần đầu.",
+      "grammar_id": "zu-ni",
+      "grammar_sentence": "朝、朝食を食べ（　）家を出ました。",
+      "grammar_options": [
+        "ずに",
+        "ながら",
+        "ために",
+        "ように"
+      ],
+      "grammar_answer": "ずに",
+      "grammar_explanation": "食べずに diễn tả ra khỏi nhà mà không ăn sáng.",
+      "question": "初めて会う人に何をしますか。",
+      "cue": "Chào hỏi người đó.",
+      "reply": "まず挨拶します。",
+      "reply_vi": "Trước tiên tôi chào hỏi.",
+      "grammar_translation_vi": "Buổi sáng tôi ra khỏi nhà mà không ăn sáng."
+    },
+    {
+      "level": "N3",
+      "topic": "Kết quả và dự đoán",
+      "word": "結果",
+      "vocab_sentence": "試験の（　）は来週分かります。",
+      "vocab_options": [
+        "結果",
+        "挨拶",
+        "参加",
+        "努力"
+      ],
+      "vocab_answer": "結果",
+      "vocab_translation": "Tuần sau sẽ biết kết quả kỳ thi.",
+      "grammar_id": "wake-da",
+      "grammar_sentence": "毎日練習していたのですね。上手な（　）。",
+      "grammar_options": [
+        "わけですね",
+        "ままですね",
+        "うちですね",
+        "ことですね"
+      ],
+      "grammar_answer": "わけですね",
+      "grammar_explanation": "わけだ nêu kết luận hợp lý từ thông tin vừa biết.",
+      "question": "試験の結果はいつ分かりますか。",
+      "cue": "Tuần sau.",
+      "reply": "来週分かります。",
+      "reply_vi": "Tuần sau sẽ biết.",
+      "grammar_translation_vi": "Bạn luyện tập mỗi ngày à. Thảo nào bạn giỏi như vậy."
+    },
+    {
+      "level": "N3",
+      "topic": "Duy trì việc học",
+      "word": "努力",
+      "vocab_sentence": "日本語が上手になるように毎日（　）します。",
+      "vocab_options": [
+        "努力",
+        "挨拶",
+        "確認",
+        "参加"
+      ],
+      "vocab_answer": "努力",
+      "vocab_translation": "Tôi nỗ lực mỗi ngày để giỏi tiếng Nhật.",
+      "grammar_id": "uchi-ni",
+      "grammar_sentence": "忘れない（　）メモしてください。",
+      "grammar_options": [
+        "うちに",
+        "代わりに",
+        "わけに",
+        "について"
+      ],
+      "grammar_answer": "うちに",
+      "grammar_explanation": "忘れないうちに nghĩa là làm trước khi quên.",
+      "question": "日本語のために何をしていますか。",
+      "cue": "Nỗ lực luyện tập mỗi ngày.",
+      "reply": "毎日練習するように努力しています。",
+      "reply_vi": "Tôi cố gắng luyện tập mỗi ngày.",
+      "grammar_translation_vi": "Hãy ghi chú trước khi quên."
+    },
+    {
+      "level": "N3",
+      "topic": "Ảnh hưởng của thời tiết",
+      "word": "影響",
+      "vocab_sentence": "大雨の（　）で電車が遅れています。",
+      "vocab_options": [
+        "影響",
+        "挨拶",
+        "参加",
+        "努力"
+      ],
+      "vocab_answer": "影響",
+      "vocab_translation": "Tàu bị trễ do ảnh hưởng của mưa lớn.",
+      "grammar_id": "ni-yoru-to-ni-yoreba",
+      "grammar_sentence": "天気予報（　）、明日は雨です。",
+      "grammar_options": [
+        "によると",
+        "について",
+        "に代わって",
+        "にとって"
+      ],
+      "grammar_answer": "によると",
+      "grammar_explanation": "によると nêu nguồn của thông tin được thuật lại.",
+      "question": "どうして電車が遅れていますか。",
+      "cue": "Do mưa lớn.",
+      "reply": "大雨の影響です。",
+      "reply_vi": "Do ảnh hưởng của mưa lớn.",
+      "grammar_translation_vi": "Theo dự báo thời tiết, ngày mai trời mưa."
+    },
+    {
+      "level": "N2",
+      "topic": "Thống nhất phương hướng",
+      "word": "方針",
+      "vocab_sentence": "会議で今後の（　）を決めます。",
+      "vocab_options": [
+        "方針",
+        "挨拶",
+        "延長",
+        "応対"
+      ],
+      "vocab_answer": "方針",
+      "vocab_translation": "Chúng tôi quyết định phương hướng sắp tới trong cuộc họp.",
+      "grammar_id": "ni-sotte",
+      "grammar_sentence": "決めた方針（　）計画を進めます。",
+      "grammar_options": [
+        "に沿って",
+        "に反して",
+        "を除いて",
+        "に際して"
+      ],
+      "grammar_answer": "に沿って",
+      "grammar_explanation": "に沿って diễn tả tiến hành phù hợp với phương hướng đã định.",
+      "question": "どのように計画を進めますか。",
+      "cue": "Theo phương hướng đã quyết định.",
+      "reply": "決めた方針に沿って進めます。",
+      "reply_vi": "Chúng tôi tiến hành theo phương hướng đã quyết định.",
+      "grammar_translation_vi": "Chúng tôi tiến hành kế hoạch theo phương hướng đã quyết định."
+    },
+    {
+      "level": "N2",
+      "topic": "Phương án xử lý",
+      "word": "対策",
+      "vocab_sentence": "事故を防ぐための（　）を考えます。",
+      "vocab_options": [
+        "対策",
+        "挨拶",
+        "延長",
+        "応対"
+      ],
+      "vocab_answer": "対策",
+      "vocab_translation": "Chúng tôi nghĩ biện pháp để phòng tai nạn.",
+      "grammar_id": "ni-oujite",
+      "grammar_sentence": "状況（　）対策を変えます。",
+      "grammar_options": [
+        "に応じて",
+        "に反して",
+        "を除いて",
+        "に際して"
+      ],
+      "grammar_answer": "に応じて",
+      "grammar_explanation": "に応じて diễn tả điều chỉnh cho phù hợp với từng tình huống.",
+      "question": "対策はいつも同じですか。",
+      "cue": "Thay đổi tùy tình huống.",
+      "reply": "いいえ、状況に応じて変えます。",
+      "reply_vi": "Không, chúng tôi thay đổi tùy tình huống.",
+      "grammar_translation_vi": "Chúng tôi thay đổi biện pháp tùy theo tình hình."
+    },
+    {
+      "level": "N2",
+      "topic": "Trao đổi trước dự án",
+      "word": "打合せ",
+      "vocab_sentence": "明日の（　）で予定を確認しましょう。",
+      "vocab_options": [
+        "打合せ",
+        "延長",
+        "応対",
+        "方針"
+      ],
+      "vocab_answer": "打合せ",
+      "vocab_translation": "Hãy xác nhận kế hoạch trong buổi trao đổi ngày mai.",
+      "grammar_id": "ni-saishite",
+      "grammar_sentence": "新しい事業を始める（　）、計画を確認します。",
+      "grammar_options": [
+        "に際して",
+        "に反して",
+        "を除いて",
+        "に代わって"
+      ],
+      "grammar_answer": "に際して",
+      "grammar_explanation": "に際して là cách nói trang trọng khi bắt đầu một sự kiện quan trọng.",
+      "question": "打合せでは何を確認しますか。",
+      "cue": "Xác nhận kế hoạch.",
+      "reply": "計画を確認します。",
+      "reply_vi": "Chúng tôi xác nhận kế hoạch.",
+      "grammar_translation_vi": "Khi bắt đầu một dự án mới, chúng tôi kiểm tra kế hoạch."
+    },
+    {
+      "level": "N2",
+      "topic": "Gia hạn thời gian",
+      "word": "延長",
+      "vocab_sentence": "申し込みの期限を一週間（　）します。",
+      "vocab_options": [
+        "延長",
+        "応対",
+        "打合せ",
+        "方針"
+      ],
+      "vocab_answer": "延長",
+      "vocab_translation": "Chúng tôi gia hạn thời hạn đăng ký thêm một tuần.",
+      "grammar_id": "ni-tomonatte",
+      "grammar_sentence": "期限の延長（　）、予定も変更します。",
+      "grammar_options": [
+        "に伴って",
+        "に反して",
+        "を除いて",
+        "に際して"
+      ],
+      "grammar_answer": "に伴って",
+      "grammar_explanation": "に伴って diễn tả một thay đổi xảy ra cùng với thay đổi khác.",
+      "question": "期限はいつまで延長されましたか。",
+      "cue": "Thêm một tuần.",
+      "reply": "一週間延長されました。",
+      "reply_vi": "Thời hạn đã được gia hạn thêm một tuần.",
+      "grammar_translation_vi": "Đi cùng với việc gia hạn thời hạn, chúng tôi cũng thay đổi kế hoạch."
+    },
+    {
+      "level": "N2",
+      "topic": "Tiếp khách",
+      "word": "応対",
+      "vocab_sentence": "受付でお客様に丁寧に（　）します。",
+      "vocab_options": [
+        "応対",
+        "延長",
+        "方針",
+        "打合せ"
+      ],
+      "vocab_answer": "応対",
+      "vocab_translation": "Tôi tiếp khách lịch sự tại quầy lễ tân.",
+      "grammar_id": "ni-kuwaete",
+      "grammar_sentence": "日本語（　）、英語でも応対できます。",
+      "grammar_options": [
+        "に加えて",
+        "に反して",
+        "を除いて",
+        "に際して"
+      ],
+      "grammar_answer": "に加えて",
+      "grammar_explanation": "に加えて bổ sung thêm một thông tin bên cạnh thông tin trước.",
+      "question": "何語でお客様に応対できますか。",
+      "cue": "Tiếng Nhật và tiếng Anh.",
+      "reply": "日本語に加えて、英語でも応対できます。",
+      "reply_vi": "Ngoài tiếng Nhật, tôi còn có thể tiếp khách bằng tiếng Anh.",
+      "grammar_translation_vi": "Ngoài tiếng Nhật, tôi còn có thể tiếp khách bằng tiếng Anh."
+    },
+    {
+      "level": "N2",
+      "topic": "Tiếp nhận yêu cầu",
+      "word": "承る",
+      "vocab_sentence": "担当者がご相談を（　）。",
+      "vocab_options": [
+        "承ります",
+        "確認します",
+        "検討します",
+        "お伝えします"
+      ],
+      "vocab_answer": "承ります",
+      "vocab_translation": "Người phụ trách sẽ tiếp nhận yêu cầu trao đổi của quý khách.",
+      "grammar_id": "kaneru",
+      "grammar_sentence": "申し訳ありませんが、そのご要望にはお応え（　）。",
+      "grammar_options": [
+        "しかねます",
+        "に沿います",
+        "に応じます",
+        "に加えます"
+      ],
+      "grammar_answer": "しかねます",
+      "grammar_explanation": "お応えしかねます là cách từ chối lịch sự khi không thể đáp ứng yêu cầu.",
+      "question": "そのご要望には対応できますか。",
+      "cue": "Lịch sự nói không thể đáp ứng.",
+      "reply": "申し訳ありませんが、お応えしかねます。",
+      "reply_vi": "Rất tiếc, chúng tôi không thể đáp ứng yêu cầu đó.",
+      "grammar_translation_vi": "Rất tiếc, chúng tôi không thể đáp ứng yêu cầu đó."
+    }
+  ]
+}
