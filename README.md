@@ -1,237 +1,108 @@
-﻿# NihongoShadowing
+# KageGo · NihongoShadowing
 
-Standalone snapshot of the Flutter learning app and FastAPI backend.
+KageGo là ứng dụng hỗ trợ học tiếng Nhật trên Web và Android. Người học có thể theo lộ trình N5, luyện nghe và nói bằng phương pháp Shadowing, trò chuyện nhập vai với AI và theo dõi tiến độ học tập.
 
-## Project layout
+## Chức năng
 
-- `flutter_application_1/` — Flutter client.
-- `api/` — FastAPI backend and database code.
-- `docs/` — project assignment workbook, project map, and run guide.
+- **Người học** — Đăng ký và đăng nhập, học theo lộ trình N5, làm bài tập và ôn lại câu sai, luyện Shadowing theo chủ đề hoặc video YouTube, luyện hội thoại nhập vai và tra từ điển Nhật–Việt.
+- **Quản trị viên** — Xem tổng quan và quản lý nội dung học như lộ trình, chủ đề Shadowing và kịch bản Roleplay.
 
-Unit N5 pilot: [data import, grading, progression and review API](api/CURRICULUM.vi.md).
+## Công nghệ
 
-## Team contribution
+- **Giao diện** — Flutter, Dart, Firebase Authentication và Google Sign-In.
+- **Máy chủ và dữ liệu** — Python, FastAPI, Uvicorn, SQLAlchemy và MySQL.
+- **AI và giọng nói** — Gemini, Azure Speech và Azure Key Vault cho cấu hình khóa dùng chung của nhóm.
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — branch, commit, ownership, and pull request rules.
-- [Project map](docs/PROJECT_MAP.md) — current Flutter → API → database wiring and known gaps.
-- [Run guide](docs/RUN_GUIDE.md) — local API and Flutter startup instructions.
-- [Assignment workbook](docs/PhanCong_NihongoShadowing.xlsx) — task IDs, owners, dependencies, and test checklist.
+## Cài đặt trên Windows
 
-## Run Flutter Web
+Chuẩn bị Git, PowerShell, Python 3.13 trở lên, Flutter 3.44 trở lên đi kèm Dart 3.12 trở lên và MySQL 8.4. Dùng Chrome để chạy Web hoặc Android Studio với một máy ảo Android. Cài FFmpeg và kiểm tra bằng `ffmpeg -version` nếu thử chức năng chấm phát âm.
 
-```powershell
-.\run-web.ps1
-```
+### 1. Tải mã nguồn và nạp dữ liệu
 
-The current dependency lockfile requires Dart 3.13 or newer. The launcher uses
-the workspace Flutter 3.50 SDK when present, otherwise checks Flutter on PATH.
-To choose another compatible SDK, pass `-FlutterSdk C:\path\to\flutter`.
-The app opens at `http://localhost:8081`; use the browser window opened by Flutter
-for debugging. If DWDS reports `Not connected to an application`, stop the run
-with `q`, close its old app tab and rerun the launcher to create a fresh debug
-connection. Avoid keeping app tabs connected to stopped development servers.
-
-## Run the API
-
-Install Python 3, then run these commands from the repository root. Set
-`DATABASE_BACKEND` to `mysql` when using the MySQL credentials in `api/.env`;
-use `sqlite` for a local SQLite database.
+Chạy trong PowerShell.
 
 ```powershell
-py -3 -m venv .\api\.venv
-.\api\.venv\Scripts\python.exe -m pip install -r .\api\requirements.txt
-$env:DATABASE_BACKEND = "mysql"
-.\api\.venv\Scripts\python.exe -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
+git clone --branch main https://github.com/LucHo251025/NihongoShadowing.git
+cd NihongoShadowing
 ```
 
-API docs: `http://127.0.0.1:8000/docs`. Flutter Web uses `127.0.0.1:8000`; Android Emulator uses `10.0.2.2:8000`.
-
-The N5 curriculum, grading and reviews work without a Gemini key. Gemini is
-only needed for the AI features that call it. Use MySQL to access the existing
-25-unit curriculum; an empty SQLite database will show an empty learning map.
-`api/.env` is loaded from its absolute project path regardless of working directory.
-
-Firebase client configuration is in the Flutter project. Keep server API keys in local environment variables, not in Git.
-
-# YouTube Shadowing
-
-## Hướng dẫn cài đặt và chạy dự án với Azure Key Vault
-
-Dự án sử dụng Azure Key Vault để quản lý API keys tập trung. Thành viên không cần chia sẻ file `.env` chứa các API key đã được lưu trên Azure.
-
-## 1. Yêu cầu môi trường
-
-- Python
-- Flutter SDK
-- Git
-- Azure CLI
-- Visual Studio Code
-- Tài khoản Microsoft được cấp quyền truy cập Azure Key Vault
-
-## 2. Cài đặt Azure CLI
-
-Mở PowerShell và chạy:
+Giải nén [hồ sơ KageGo trên Google Drive](https://drive.google.com/file/d/1YiXVsiSVbLt4zxMZ5kaPFg_qfu_RbAJc/view?usp=sharing), rồi chép `3_CSDL_nihongo_learning1.sql` vào thư mục gốc vừa clone. Dùng một máy chủ MySQL chưa có các bảng của `nihongo_learning1` và chạy lệnh sau. Nếu MySQL được cài ở đường dẫn khác, thay đường dẫn tới `mysql.exe`.
 
 ```powershell
-winget install Microsoft.AzureCLI
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 -e "source 3_CSDL_nihongo_learning1.sql"
 ```
 
-Nếu không cài được bằng winget, tải trực tiếp tại:
+Nhập mật khẩu MySQL khi được hỏi. File SQL tạo cơ sở dữ liệu `nihongo_learning1` với dữ liệu học mẫu.
 
-https://aka.ms/installazurecliwindowsx64
+### 2. Cấu hình và chạy FastAPI
 
-Sau khi cài đặt, khởi động lại VS Code.
-
-Kiểm tra:
+Từ thư mục gốc, sao chép file cấu hình mẫu.
 
 ```powershell
-az --version
+Copy-Item api\.env.example api\.env
+notepad api\.env
 ```
 
-Nếu PowerShell không nhận diện lệnh `az`, chạy:
+Trong `api/.env`, đặt `DATABASE_BACKEND=mysql` và thêm hoặc sửa các biến sau. Thay giá trị mẫu ở `MYSQL_PASSWORD` bằng mật khẩu của tài khoản MySQL trên máy cài đặt.
 
-```powershell
-$env:Path += ";C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin"
+```dotenv
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=mat_khau_mysql_cua_ban
+MYSQL_DATABASE=nihongo_learning1
+ADMIN_EMAILS=
 ```
 
-## 3. Đăng nhập Azure
+Giữ `FIREBASE_PROJECT_IDS` từ file mẫu. Để thử Roleplay và tạo phụ đề YouTube bằng AI, điền `GEMINI_API_KEY`. Để thử chấm phát âm, điền `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` khớp với tài nguyên Azure Speech.
+
+Khi khởi động, máy chủ lấy các biến `OPENAI_API_KEY`, `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` còn trống từ Azure Key Vault. Người dùng không có quyền vào Key Vault cần cung cấp đủ ba biến trong `api/.env`. Để chạy thử các luồng cơ bản mà chưa có khóa, tài liệu cài đặt dùng giá trị `chua-cau-hinh` cho hai biến khóa này và `eastasia` cho vùng Azure. Các chức năng phụ thuộc dịch vụ vẫn cần khóa hợp lệ. Giữ khóa và mật khẩu trong cấu hình cục bộ.
+
+Thành viên đã được cấp quyền Azure Key Vault có thể đăng nhập Azure CLI trước khi chạy API.
 
 ```powershell
 az login --use-device-code --tenant thota23itevkuudn.onmicrosoft.com --allow-no-subscriptions
 ```
 
-Mở đường dẫn đăng nhập được hiển thị trong terminal, nhập mã xác thực và đăng nhập bằng tài khoản đã được cấp quyền.
-
-Nếu Azure yêu cầu chọn subscription, chọn subscription phù hợp hoặc nhấn Enter để giữ mặc định.
-
-Thành viên cần được quản trị viên cấp quyền **Key Vault Secrets User** trên Key Vault `nihongo-shadowing-be`.
-
-Kiểm tra quyền truy cập:
+Tạo môi trường Python, cài thư viện và khởi động API từ thư mục gốc.
 
 ```powershell
-az keyvault secret list --vault-name nihongo-shadowing-be --query "[].name" -o table
+py -3 -m venv .\api\.venv
+.\api\.venv\Scripts\python.exe -m pip install -r .\api\requirements.txt
+.\api\.venv\Scripts\python.exe -m uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-## 4. Tải source code
+Giữ cửa sổ này mở. Tài liệu Swagger có tại [localhost cổng 8000](http://127.0.0.1:8000/docs) khi máy chủ đang chạy.
 
-Nếu chưa clone dự án:
+### 3. Chạy Flutter
 
-```bash
-git clone <repository-url>
-cd NihongoShadowing
-git checkout key/render-youtube-team
-```
-
-Nếu đã clone dự án:
-
-```bash
-git checkout key/render-youtube-team
-git pull origin key/render-youtube-team
-```
-
-## 5. Cài đặt Backend
-
-Tại thư mục gốc `NihongoShadowing`, chạy:
+**Web.** Mở cửa sổ PowerShell thứ hai tại thư mục gốc và chạy lệnh sau. Ứng dụng mở ở `http://localhost:8081` và gọi API tại `http://127.0.0.1:8000`.
 
 ```powershell
-python -m venv api/.venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-.\api\.venv\Scripts\Activate.ps1
-python -m pip install -r api/requirements.txt
+.\run-web.ps1
 ```
 
-Không cần tạo lại `.venv` nếu đã có môi trường Python hoạt động.
+Nếu có nhiều bản Flutter, dùng tham số `-FlutterSdk` để chọn thư mục SDK tương thích.
 
-## 6. Kiểm tra Azure Key Vault
-
-Tại thư mục gốc dự án:
-
-```powershell
-python -c "import os; from api.azure_config import load_secrets; load_secrets(); print({k: bool(os.getenv(k)) for k in ['OPENAI_API_KEY','AZURE_SPEECH_KEY','AZURE_SPEECH_REGION']})"
-```
-
-Kết quả mong đợi:
-
-```text
-[Azure] Loaded secrets successfully
-{'OPENAI_API_KEY': True, 'AZURE_SPEECH_KEY': True, 'AZURE_SPEECH_REGION': True}
-```
-
-Các API key OpenAI và Azure Speech được tải tự động từ Azure Key Vault nếu chưa có trong môi trường local.
-
-Chức năng tạo phụ đề bằng Gemini cần cấu hình thêm `GEMINI_API_KEY` nếu secret này chưa được tích hợp vào Azure Key Vault.
-
-## 7. Chạy dự án
-
-Mở hai terminal riêng biệt trong VS Code.
-
-### Terminal 1 — Backend (FastAPI)
-
-Chạy từ thư mục gốc `NihongoShadowing`:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-.\api\.venv\Scripts\Activate.ps1
-$env:Path += ";C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin"
-python -m uvicorn api.main:app --host 0.0.0.0 --port 8000
-```
-
-Backend API:
-
-http://127.0.0.1:8000
-
-Swagger API:
-
-http://127.0.0.1:8000/docs
-
-Chờ thông báo `Application startup complete` trước khi sử dụng Frontend.
-
-### Terminal 2 — Frontend (Flutter Web)
-
-Mở terminal mới tại thư mục gốc dự án:
+**Android.** Khởi động máy ảo trong Android Studio, rồi chạy các lệnh sau từ thư mục gốc. Thay `emulator-5554` bằng mã thiết bị hiển thị trong `flutter devices`. Máy ảo gọi API trên máy tính qua `http://10.0.2.2:8000`.
 
 ```powershell
 cd flutter_application_1
 flutter pub get
-flutter run -d web-server --web-hostname localhost --web-port 8081
+flutter devices
+flutter run -d emulator-5554
 ```
 
-Truy cập ứng dụng:
+## Dùng thử
 
-http://localhost:8081
+- **Người học** — Bấm **Tạo tài khoản**, nhập email và đặt mật khẩu từ 6 ký tự. Chọn trình độ N5, mở một bài học và thử trắc nghiệm hoặc Shadowing. Dùng email và mật khẩu trên máy ảo Android. Cấp quyền micro khi ứng dụng yêu cầu.
+- **Quản trị viên** — Thêm email Google dùng thử vào `ADMIN_EMAILS`, khởi động lại API, mở `http://localhost:8081/admin` trên Chrome và đăng nhập bằng tài khoản Google đó. API kiểm tra email đã được xác minh và có trong danh sách cấu hình.
 
-Giữ cả hai terminal hoạt động trong quá trình sử dụng ứng dụng.
+## Tài liệu dự án
 
-## 8. Database
-
-Backend ưu tiên sử dụng MySQL.
-
-Nếu không kết nối được MySQL, Backend sẽ chuyển sang SQLite tại:
-
-```text
-api/nihongo_learning1.db
-```
-
-Dữ liệu SQLite có thể khác dữ liệu trong MySQL.
-
-## 9. Xử lý lỗi thường gặp
-
-| Lỗi | Cách xử lý |
-|---|---|
-| Azure CLI not found on path | Kiểm tra Azure CLI và cập nhật PATH |
-| DefaultAzureCredential failed | Kiểm tra đăng nhập Azure và quyền Key Vault |
-| No module named azure_config | Kiểm tra relative import trong api/main.py |
-| Attempted relative import | Chạy Backend từ thư mục gốc bằng api.main:app |
-| ERR_CONNECTION_REFUSED | Kiểm tra Backend tại cổng 8000 |
-| No pubspec.yaml file found | Chuyển vào thư mục flutter_application_1 |
-| Gemini 502 Bad Gateway | Kiểm tra Gemini API key, model, quota và log Backend |
-
-## 10. Bảo mật
-
-- Không commit file `.env` chứa API key thật.
-- Không commit thư mục `.venv`.
-- Không hardcode API key trong source code.
-- Không chia sẻ access token hoặc thông tin xác thực.
-- Chỉ cấp quyền Key Vault cho thành viên đáng tin cậy.
-- Thành viên có quyền Key Vault Secrets User có thể đọc giá trị secret.
-- Không chỉnh sửa source code bên trong thư mục `.venv`.
+- [Hồ sơ nộp bài, hướng dẫn cài đặt, cơ sở dữ liệu và video demo](https://drive.google.com/file/d/1YiXVsiSVbLt4zxMZ5kaPFg_qfu_RbAJc/view?usp=sharing)
+- [Hướng dẫn chạy và trình bày](docs/RUN_GUIDE.md)
+- [Sơ đồ kết nối Flutter, API và cơ sở dữ liệu](docs/PROJECT_MAP.md)
+- [Lộ trình N5, nhập dữ liệu và API ôn tập](api/CURRICULUM.vi.md)
+- [Bảng phân công và checklist kiểm thử](docs/PhanCong_NihongoShadowing.xlsx)
+- [Quy ước đóng góp](CONTRIBUTING.md)
