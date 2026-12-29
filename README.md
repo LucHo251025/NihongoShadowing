@@ -79,10 +79,12 @@ Giữ cửa sổ này mở. Tài liệu Swagger có tại [localhost cổng 8000
 **Web.** Mở cửa sổ PowerShell thứ hai tại thư mục gốc và chạy lệnh sau. Ứng dụng mở ở `http://localhost:8081` và gọi API tại `http://127.0.0.1:8000`.
 
 ```powershell
-.\run-web.ps1
+cd flutter_application_1
+flutter pub get
+flutter run -d chrome --web-port 8081
 ```
 
-Nếu có nhiều bản Flutter, dùng tham số `-FlutterSdk` để chọn thư mục SDK tương thích.
+Nếu có nhiều bản Flutter, chạy `.\run-web.ps1 -FlutterSdk <thư mục SDK>` từ thư mục gốc để chọn bản tương thích. Cách này cần PowerShell cho phép chạy script.
 
 **Android.** Khởi động máy ảo trong Android Studio, rồi chạy các lệnh sau từ thư mục gốc. Thay `emulator-5554` bằng mã thiết bị hiển thị trong `flutter devices`. Máy ảo gọi API trên máy tính qua `http://10.0.2.2:8000`.
 
