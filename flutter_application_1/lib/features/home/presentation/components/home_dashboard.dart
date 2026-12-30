@@ -23,7 +23,11 @@ class HomeDashboard extends StatelessWidget {
   /// Width that the sidebar covers. Only the scenery runs behind it.
   final double leftInset;
   final String shadowingHint;
+
+  /// Questions to review today; the review tile is hidden at 0.
+  final int reviewCount;
   final ValueChanged<LessonModel> onOpenLesson;
+  final VoidCallback onOpenReview;
   final VoidCallback onOpenRoadmap;
   final VoidCallback onOpenShadowing;
   final VoidCallback onOpenChat;
@@ -38,7 +42,9 @@ class HomeDashboard extends StatelessWidget {
     this.headerUser,
     this.leftInset = 0,
     required this.shadowingHint,
+    this.reviewCount = 0,
     required this.onOpenLesson,
+    required this.onOpenReview,
     required this.onOpenRoadmap,
     required this.onOpenShadowing,
     required this.onOpenChat,
@@ -129,6 +135,10 @@ class HomeDashboard extends StatelessWidget {
                     SizedBox(height: short ? 14 : 28),
                     _LessonCard(this),
                     SizedBox(height: short ? 12 : 20),
+                    if (reviewCount > 0) ...[
+                      _LinkTile(link: _reviewLink, vertical: false),
+                      const SizedBox(height: 12),
+                    ],
                     for (final link in _links(context)) ...[
                       _LinkTile(link: link, vertical: false),
                       const SizedBox(height: 12),
@@ -209,6 +219,10 @@ class HomeDashboard extends StatelessWidget {
                     children: [
                       _LessonCard(this),
                       const SizedBox(height: 12),
+                      if (reviewCount > 0) ...[
+                        _LinkTile(link: _reviewLink, vertical: false),
+                        const SizedBox(height: 12),
+                      ],
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,6 +314,9 @@ class HomeDashboard extends StatelessWidget {
         ),
     ];
   }
+
+  _Link get _reviewLink => _Link(Icons.event_repeat_rounded, 'Ôn tập hôm nay',
+      '$reviewCount câu đến lúc ôn lại', onOpenReview);
 
   List<_Link> _links(BuildContext context) => [
         _Link(Icons.record_voice_over_outlined, 'Shadowing', shadowingHint,

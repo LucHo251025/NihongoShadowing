@@ -7,8 +7,8 @@ import unicodedata
 
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
-from ..models.curriculum import (CurriculumUnit, CurriculumExercise, CurriculumProgress,
-                               CurriculumAttempt, CurriculumReview)
+from ..models.curriculum import (CurriculumUnit, CurriculumItem, CurriculumExercise,
+                               CurriculumProgress, CurriculumAttempt, CurriculumReview)
 from .vocabulary_localization import localized_feedback
 
 STAGES = ("flashcards", "vocab_test", "grammar_lesson", "grammar_test", "integration")
@@ -378,6 +378,52 @@ def schedule(db, uid, unit_id, targets, correct):
             row.weak = True
             days = 1
         row.due_at = now() + timedelta(days=days)
+
+
+def review_questions(db, uid, unit, rows):
+    """Pairs of (review, question) for one lesson; the question is None when none fits.
+
+    Letters of an unfinished kana quiz are left out, so a review does not reveal its answers.
+    """
+    vocab, finished = vocabulary_round(db, uid, unit.id)
+    unfinished_kana = unit.content.get('lesson_kind') == 'kana_foundation' and vocab and not finished
+    bank = {stage: exercises(db, unit.id, stage) for stage in ('vocab_test', 'grammar_test', 'grammar_review')}
+    result = []
+    for row in rows:
+        # Item IDs are identifiers, not types: kana groups are vocabulary too.
+        item = db.get(CurriculumItem, row.item_id)
+        vocabulary = bool(item and item.content.get('kind') == 'vocab')
+        if unfinished_kana and vocabulary:
+            continue
+        candidates = bank['vocab_test'] if vocabulary else bank['grammar_review'] + bank['grammar_test']
+        result.append((row, next((e for e in candidates if row.item_id in e.content['target_item_ids']), None)))
+    return result
+
+
+def due_questions(db, uid):
+    """Every question to review now, across lessons, the longest overdue first.
+
+    One question can cover several due items, so it is listed once. Lessons that
+    cannot be answered any more (withdrawn, locked again) are skipped.
+    """
+    by_unit = {}
+    for row in db.query(CurriculumReview).filter_by(uid=uid).filter(CurriculumReview.due_at <= now()).all():
+        by_unit.setdefault(row.unit_id, []).append(row)
+    found = {}
+    for unit_id, rows in by_unit.items():
+        try:
+            unit = unit_or_404(db, unit_id)
+        except HTTPException:
+            continue
+        if not all(prerequisite_complete(db, uid, key) for key in unit.content.get('prerequisite_unit_ids', [])):
+            continue
+        for row, question in review_questions(db, uid, unit, rows):
+            if question is None:
+                continue
+            due_at, _, _ = found.get(question.id, (row.due_at, unit, question))
+            found[question.id] = (min(due_at, row.due_at), unit, question)
+    return [(unit, question) for _, unit, question in
+            sorted(found.values(), key=lambda entry: (entry[0], entry[2].id))]
 
 
 def submit(db, uid, unit_id, body, review=False):

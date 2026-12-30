@@ -50,6 +50,7 @@ void main() {
     List<LessonModel> lessons = const [],
     Brightness brightness = Brightness.light,
     double textScale = 1,
+    int reviewCount = 0,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -72,6 +73,8 @@ void main() {
           leftInset: leftInset,
           shadowingHint: 'Chọn bài để luyện',
           onOpenLesson: (lesson) => events.add(lesson.id),
+          reviewCount: reviewCount,
+          onOpenReview: () => events.add('review'),
           onOpenRoadmap: () => events.add('roadmap'),
           onOpenShadowing: () => events.add('shadowing'),
           onOpenChat: () => events.add('chat'),
@@ -89,7 +92,10 @@ void main() {
       for (final done in const [0, 1, 13, 25, 26]) {
         for (final scale in const [1.0, 1.5]) {
           await pump(tester, size,
-              leftInset: inset, lessons: _lessons(done), textScale: scale);
+              leftInset: inset,
+              lessons: _lessons(done),
+              textScale: scale,
+              reviewCount: done);
           final reason = '$size, $done done, text x$scale';
           expect(tester.takeException(), isNull, reason: reason);
           for (final finder in [
@@ -139,6 +145,20 @@ void main() {
     await tester.tap(find.text('Từ điển'));
     await tester.tap(find.text('Shadowing'));
     expect(events, ['u3', 'roadmap', 'u4', 'chat', 'dictionary', 'shadowing']);
+  });
+
+  testWidgets('The review tile shows only when something is due',
+      (tester) async {
+    for (final (size, inset) in _sizes) {
+      await pump(tester, size, leftInset: inset, lessons: _lessons(3));
+      expect(find.text('Ôn tập hôm nay'), findsNothing);
+      final events = await pump(tester, size,
+          leftInset: inset, lessons: _lessons(3), reviewCount: 12);
+      expect(find.text('12 câu đến lúc ôn lại'), findsOneWidget);
+      await tester.ensureVisible(find.text('Ôn tập hôm nay'));
+      await tester.tap(find.text('Ôn tập hôm nay'));
+      expect(events, ['review'], reason: '$size');
+    }
   });
 
   testWidgets('Loading, failed, empty, and finished pages say so',

@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/services/user_prefs_service.dart';
 import 'package:flutter_application_1/features/curriculum/presentation/open_curriculum_unit.dart';
+import 'package:flutter_application_1/features/curriculum/services/daily_review_api.dart';
 import 'package:flutter_application_1/features/dictionary/presentation/screens/dictionary_screen.dart';
 import 'package:flutter_application_1/features/home/models/user_model.dart';
 import 'package:flutter_application_1/features/home/presentation/components/home_dashboard.dart';
@@ -41,17 +42,22 @@ class _HomeScreenState extends State<HomeScreen> {
   // Shown while the page reloads, so coming back to it does not flash.
   static ({String uid, _RoadmapProgress roadmap})? _savedRoadmap;
   static ({String uid, ShadowingTopicProgress? topic})? _savedShadowing;
+  static ({String uid, int count})? _savedReview;
 
   User? _user = FirebaseAuth.instance.currentUser;
   bool _authReady = false;
   Future<_RoadmapProgress>? _roadmap;
   ShadowingTopicProgress? _lastShadowing;
+  int _reviewCount = 0;
 
   @override
   void initState() {
     super.initState();
     if (_savedShadowing case final saved? when saved.uid == _user?.uid) {
       _lastShadowing = saved.topic;
+    }
+    if (_savedReview case final saved? when saved.uid == _user?.uid) {
+      _reviewCount = saved.count;
     }
     _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
@@ -98,6 +104,22 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Without a count the review tile stays as it is.
+  Future<void> _loadReview(User? user) async {
+    var count = 0;
+    try {
+      if (user != null) {
+        count = await DailyReviewApi(user.uid).count();
+        _savedReview = (uid: user.uid, count: count);
+      }
+    } catch (_) {
+      return;
+    }
+    if (mounted && _user?.uid == user?.uid) {
+      setState(() => _reviewCount = count);
+    }
+  }
+
   Future<void> _refresh() async {
     final user = _user;
     final roadmap = user == null ? null : _loadRoadmap(user.uid);
@@ -105,7 +127,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _roadmap = roadmap;
     });
     try {
-      await Future.wait([if (roadmap != null) roadmap, _loadShadowing(user)]);
+      await Future.wait([
+        if (roadmap != null) roadmap,
+        _loadShadowing(user),
+        _loadReview(user),
+      ]);
     } catch (_) {
       // The lesson card shows the error and a retry button.
     }
@@ -115,6 +141,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = _user;
     if (user == null) return;
     await openCurriculumUnit(context, user.uid, lesson.id);
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _openReview() async {
+    final user = _user;
+    if (user == null) return;
+    await openDailyReview(context, user.uid);
     if (mounted) await _refresh();
   }
 
@@ -162,7 +195,9 @@ class _HomeScreenState extends State<HomeScreen> {
           shadowingHint: topic == null
               ? 'Chọn bài để luyện'
               : '${topic.title} · ${topic.percent}%',
+          reviewCount: _reviewCount,
           onOpenLesson: _openLesson,
+          onOpenReview: _openReview,
           onOpenRoadmap: () => MainScreen.switchTab(context, 1),
           onOpenShadowing: _openShadowing,
           onOpenChat: () => MainScreen.switchTab(context, 3),

@@ -10,6 +10,8 @@ import 'package:flutter_application_1/core/network/app_http_client.dart'
 import 'package:flutter_application_1/core/utils/sample_audio_player.dart';
 import '../services/curriculum_api.dart';
 import 'study_theme.dart';
+import 'study_timer.dart';
+import 'study_widgets.dart';
 import 'exercise_input.dart';
 import 'kana_lesson.dart';
 import 'japanese_text.dart';
@@ -54,81 +56,13 @@ class CurriculumScreen extends StatelessWidget {
   const CurriculumScreen({super.key, required this.api});
 
   @override
-  Widget build(BuildContext context) =>
-      Theme(data: studyTheme(context), child: _StudyTimer(api: api, child: _StudyLesson(api: api)));
-}
-
-class _StudyTimer extends StatefulWidget {
-  final CurriculumApi api;
-  final Widget child;
-  const _StudyTimer({required this.api, required this.child});
-  @override
-  State<_StudyTimer> createState() => _StudyTimerState();
-}
-
-class _StudyTimerState extends State<_StudyTimer> with WidgetsBindingObserver {
-  Timer? _timer;
-  DateTime _lastTick = DateTime.now();
-  DateTime _lastInteraction = DateTime.now();
-  bool _foreground = true;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _flush());
-  }
-
-  void _interact() {
-    final now = DateTime.now();
-    if (now.difference(_lastInteraction) >= const Duration(seconds: 60)) {
-      _flush();
-      _lastTick = now;
-    }
-    _lastInteraction = now;
-  }
-
-  void _flush() {
-    final now = DateTime.now();
-    final deadline = _lastInteraction.add(const Duration(seconds: 60));
-    final end = now.isBefore(deadline) ? now : deadline;
-    final seconds = _foreground ? end.difference(_lastTick).inSeconds.clamp(0, 30) : 0;
-    _lastTick = now;
-    if (seconds == 0 || widget.api is! StudyTimeApi) return;
-    final random = Random.secure();
-    final eventId = '${now.microsecondsSinceEpoch}-${List.generate(12, (_) => random.nextInt(16).toRadixString(16)).join()}';
-    (widget.api as StudyTimeApi).recordStudyTime(eventId, seconds).catchError((Object error) {
-      debugPrint('[Curriculum] Không lưu được thời gian học: $error');
-    });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) {
-      _flush();
-      _foreground = false;
-    } else {
-      _foreground = true;
-      _lastTick = DateTime.now();
-      _lastInteraction = _lastTick;
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _flush();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) => _interact(),
-    onPointerMove: (_) => _interact(),
-    onPointerSignal: (_) => _interact(),
-    child: Focus(onKeyEvent: (node, event) { _interact(); return KeyEventResult.ignored; }, child: widget.child),
-  );
+  Widget build(BuildContext context) => Theme(
+        data: studyTheme(context),
+        child: StudyTimer(
+          api: api is StudyTimeApi ? api as StudyTimeApi : null,
+          child: _StudyLesson(api: api),
+        ),
+      );
 }
 
 class _StudyLesson extends StatefulWidget {
@@ -656,28 +590,6 @@ class _StudyLessonState extends State<_StudyLesson> {
         child: child,
       );
 
-  Widget _answerFeedback(String label, String answer, {required bool correct}) {
-    final accent = correct ? const Color(0xFF18794E) : const Color(0xFFB42332);
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: correct ? const Color(0xFFE8F6ED) : const Color(0xFFFFEBEE),
-        border: Border.all(color: accent, width: 2),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Icon(correct ? Icons.check_circle : Icons.cancel, color: accent),
-          const SizedBox(width: 10),
-          Expanded(child: JapaneseText('$label: $answer',
-              style: Theme.of(context).textTheme.titleMedium)),
-        ],
-      ),
-    );
-  }
-
   Widget _button(String label, VoidCallback? action, {Key? key}) => Padding(
         key: key,
         padding: const EdgeInsets.only(top: 16),
@@ -691,21 +603,7 @@ class _StudyLessonState extends State<_StudyLesson> {
             child: Text(_busy ? 'Đang lưu...' : label)),
       );
 
-  Widget _panel(List<Widget> children) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    );
-  }
+  Widget _panel(List<Widget> children) => StudyPanel(children: children);
 
   Widget _lesson(bool vocab) {
     final unit = _bundle['unit'] as Map;
@@ -943,9 +841,6 @@ class _StudyLessonState extends State<_StudyLesson> {
   Widget _test() {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    // Phones: smaller type and padding so a short sentence fits on one line
-    // and the answer choices stay closer to the question.
-    final compact = MediaQuery.sizeOf(context).width < 480;
     final question = _question;
     final instantVocabulary = !_isKana && _next['action'] == 'vocab_test';
     if (question == null) {
@@ -977,8 +872,8 @@ class _StudyLessonState extends State<_StudyLesson> {
         ],
         if (!correct)
           if (_feedback!['answer_display'] case final String selected)
-            _answerFeedback('Bạn đã chọn', selected, correct: false),
-        _answerFeedback('Đáp án đúng',
+            AnswerResultBox('Bạn đã chọn', selected, correct: false),
+        AnswerResultBox('Đáp án đúng',
             (_feedback!['accepted_answers'] as List).join(' / '), correct: true),
         if (_feedback!['star_answer'] != null) ...[
           const SizedBox(height: 8),
@@ -1039,57 +934,7 @@ class _StudyLessonState extends State<_StudyLesson> {
             : 'Kiểm tra từng câu để xem đáp án và cách dùng từ ngay.'),
       ],
       const SizedBox(height: 16),
-      Container(
-        width: double.infinity,
-        padding: compact
-            ? const EdgeInsets.fromLTRB(14, 16, 14, 18)
-            : const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF2F6),
-          border: Border.all(color: const Color(0xFFE9A9BE), width: 1.5),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('CÂU HỎI', style: theme.textTheme.labelLarge?.copyWith(
-              color: colors.primary,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.2,
-            )),
-            const SizedBox(height: 10),
-            JapaneseText('${question['prompt']}', style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: compact ? 22 : 28,
-              color: colors.onSurface,
-              fontWeight: FontWeight.w700,
-              height: 1.35,
-            )),
-            if (question['sentence_ja'] case final String sentence) ...[
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: compact
-                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 18)
-                    : const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x140D1220), blurRadius: 12, offset: Offset(0, 4)),
-                  ],
-                ),
-                child: JapaneseText(sentence,
-                  style: TextStyle(
-                    fontSize: compact ? 26 : 32,
-                    fontWeight: FontWeight.w700,
-                    height: 1.6,
-                    color: Color(0xFF271B22),
-                  )),
-              ),
-            ],
-          ],
-        ),
-      ),
+      QuestionCard(question),
       if (question['translation_vi'] != null) ...[
         const SizedBox(height: 10),
         Text(question['translation_vi'] as String,
@@ -1496,11 +1341,11 @@ class _StudyLessonState extends State<_StudyLesson> {
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _answerFeedback('Bạn đã chọn',
+                      AnswerResultBox('Bạn đã chọn',
                           '${mistake['answer_display'] ?? mistake['answer']}',
                           correct: false),
                       if (mistake['accepted_answers'] is List)
-                        _answerFeedback('Đáp án đúng',
+                        AnswerResultBox('Đáp án đúng',
                             (mistake['accepted_answers'] as List).join(' / '),
                             correct: true),
                       const SizedBox(height: 12),

@@ -354,22 +354,28 @@ def retry(unit_id: str, stage: str, uid: str = Depends(require_learner), db: Ses
     return result
 
 
+@router.get("/reviews/due")
+def due_reviews(limit: int = Query(default=20, ge=0, le=50), uid: str = Depends(require_learner),
+                db: Session = Depends(transaction_db)):
+    """The daily review over all lessons. Answers go to the lesson's own review route."""
+    due = service.due_questions(db, uid)
+    upcoming = db.query(CurriculumReview.due_at).filter_by(uid=uid).filter(
+        CurriculumReview.due_at > service.now()).order_by(CurriculumReview.due_at).first()
+    return {
+        'total': len(due),
+        'next_due_at': upcoming.due_at.isoformat() + 'Z' if upcoming else None,
+        'questions': [with_furigana({'unit_id': unit.id, 'unit_title_vi': unit.content['title_vi'],
+                                     'question': service.public_exercise(question)}, unit.content['level'])
+                      for unit, question in due[:limit]],
+    }
+
+
 @router.get("/units/{unit_id}/reviews")
 def reviews(unit_id: str, uid: str = Depends(require_learner), db: Session = Depends(transaction_db)):
     unit = service.unit_or_404(db, unit_id)
     result = []
-    vocab,finished=service.vocabulary_round(db,uid,unit_id)
-    # Item IDs are identifiers, not types: kana groups are vocabulary too.
-    bank = {stage: service.exercises(db,unit_id,stage)
-            for stage in ['vocab_test','grammar_test','grammar_review']}
-    for row in db.query(CurriculumReview).filter_by(uid=uid, unit_id=unit_id).order_by(CurriculumReview.due_at).all():
-        item = db.get(CurriculumItem,row.item_id)
-        stage = 'vocab_test' if item and item.content.get('kind')=='vocab' else 'grammar_test'
-        if (unit.content.get('lesson_kind') == 'kana_foundation'
-                and vocab and not finished and stage=='vocab_test'):
-            continue
-        candidates = bank['grammar_review'] + bank[stage] if stage == 'grammar_test' else bank[stage]
-        question = next((e for e in candidates if row.item_id in e.content['target_item_ids']),None)
+    rows = db.query(CurriculumReview).filter_by(uid=uid, unit_id=unit_id).order_by(CurriculumReview.due_at).all()
+    for row, question in service.review_questions(db, uid, unit, rows):
         if question is None:
             raise HTTPException(409, 'Nội dung ôn tập đã thay đổi; chưa có câu hỏi phù hợp với mục đã lưu')
         result.append({"item_id": row.item_id, "weak": row.weak, "due_at": row.due_at.isoformat() + "Z",
