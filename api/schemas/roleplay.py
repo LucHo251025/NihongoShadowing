@@ -22,6 +22,17 @@ class GrammarCorrectionSchema(BaseModel):
     correction: str
     explanation: str
 
+class ReviewImprovement(BaseModel):
+    original: str
+    better: str
+    translation: str = ""
+    explanation: str = ""
+
+class SessionReviewResp(BaseModel):
+    praise: str
+    improvements: List[ReviewImprovement] = []
+    next_step: str
+
 class RoleplayScenarioBase(BaseModel):
     title: str
     description: Optional[str] = None
@@ -94,3 +105,4 @@ class SessionHistoryDetailResp(BaseModel):
     scenario_description: Optional[str] = None
     created_at: UtcDatetime
     messages: List[RoleplayMessageResp] = []
+    review: Optional[SessionReviewResp] = None

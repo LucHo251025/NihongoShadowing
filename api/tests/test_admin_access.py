@@ -18,6 +18,7 @@ LEARNER_WRITES = {
     ('POST', '/roleplay/session'),
     ('PATCH', '/roleplay/session/{session_id}/mode'),
     ('POST', '/roleplay/chat'),
+    ('POST', '/roleplay/session/{session_id}/review'),
     ('POST', '/tts/sample'),
 }
 
