@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_application_1/features/roleplay/roleplay_service.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_check_api.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_demo_lesson.dart';
 import 'package:flutter_application_1/features/shadowing/youtube/youtube_history_api.dart';
@@ -83,6 +84,19 @@ void main() {
     final marks = (await submit(client)).marks!;
     expect(marks.reference[1], (text: 'にち', correct: false));
     expect(marks.recognized[1], (text: 'ばん', correct: false));
+  });
+
+  test("shows the server's message when today's turns are used up", () async {
+    const message = 'Bạn đã dùng hết 60 lượt chấm điểm YouTube hôm nay.';
+    http.Response refused = http.Response.bytes(
+        utf8.encode(jsonEncode({'detail': message})), 429);
+    final client = MockClient((_) async => refused);
+    addTearDown(client.close);
+
+    expect((await submit(client)).error, message);
+    expect(RoleplayRequestException.fromResponse(refused).limitMessage, message);
+    refused = http.Response('Too many requests', 429);
+    expect((await submit(client)).error, contains('hết lượt AI hôm nay'));
   });
 
   test('leaves the score blank when recognition fails', () async {

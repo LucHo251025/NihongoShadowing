@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/ai_limit_message.dart';
 import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
@@ -280,6 +281,11 @@ class _PronunciationDialogState extends State<_PronunciationDialog> {
           )
           .timeout(const Duration(seconds: 12));
       if (!mounted) return;
+      final limit = aiLimitMessage(response);
+      if (limit != null) {
+        setState(() => _message = limit);
+        return;
+      }
       if (response.statusCode != 200) throw StateError('TTS unavailable');
       await _player
           .play(BytesSource(response.bodyBytes, mimeType: 'audio/mpeg'));

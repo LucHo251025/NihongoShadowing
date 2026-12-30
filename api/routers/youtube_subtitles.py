@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models.youtube_check_history import YoutubeTranscriptSnapshot
+from ..services.ai_limits import ai_turn
 from ..services.youtube_gemini import YoutubeGenerationError, generate_youtube_cues
 from ..services.youtube_identity import require_youtube_account, youtube_bearer
 from ..services.youtube_subtitles import (
@@ -127,7 +128,8 @@ def generate_transcript(clip: VideoClip, db: Database, credentials: Credentials)
         return latest.payload
     db.rollback()  # Do not keep a database transaction open during the Gemini request.
     try:
-        cues = generate_youtube_cues(clip.video_id, clip.start_ms, clip.end_ms)
+        with ai_turn(db, account, "subtitles"):
+            cues = generate_youtube_cues(clip.video_id, clip.start_ms, clip.end_ms)
         transcript = build_bilingual_transcript(cues, clip.video_id, clip.start_ms, clip.end_ms, 1)
     except YoutubeGenerationError as exc:
         raise HTTPException(exc.status, str(exc)) from exc

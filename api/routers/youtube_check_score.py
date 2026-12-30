@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from ..services.youtube_check_marks import TextMark, compare_reading
 from ..database import get_db
 from ..models.youtube_check_history import YoutubeCheckAttempt
+from ..services.ai_limits import ai_turn
 from ..services.youtube_check_speech import MAX_AUDIO_BYTES, read_recording, recognize_japanese
 from ..services.youtube_identity import require_youtube_account, youtube_bearer
 from ..services.youtube_subtitles import MAX_PRACTICE_MS
@@ -52,37 +53,39 @@ def score_check(
         return _not_scored("Đoạn kiểm tra không hợp lệ.")
     if (transcript_id is None) != (transcript_revision is None):
         return _not_scored("Thông tin phiên bản phụ đề không đầy đủ.")
-    if attempt_id is not None:
-        account = require_youtube_account(credentials)
-        saved_id = str(attempt_id)
-        attempt = YoutubeCheckAttempt(
-            account=account, attempt_id=saved_id, video_id=video_id,
-            title=(title or "").strip() or "Video YouTube",
-            start_ms=start_ms, end_ms=end_ms,
-            transcript_id=transcript_id, transcript_revision=transcript_revision,
-        )
-        db.add(attempt)
-        try:
-            # Save the pending attempt before contacting the speech provider.
-            db.commit()
-        except IntegrityError:
-            db.rollback()
-            if db.get(YoutubeCheckAttempt, (account, saved_id)) is None:
-                raise
-            raise HTTPException(409, "Lần kiểm tra này đã được gửi.") from None
-
-    result = _assess(audio, reference_text)
-    if attempt_id is not None and result.score is not None:
-        db.execute(
-            update(YoutubeCheckAttempt)
-            .where(
-                YoutubeCheckAttempt.account == account,
-                YoutubeCheckAttempt.attempt_id == saved_id,
+    # Recognition is billed per use, so only signed-in learners may ask for it.
+    account = require_youtube_account(credentials)
+    with ai_turn(db, account, "youtube_check"):
+        if attempt_id is not None:
+            saved_id = str(attempt_id)
+            attempt = YoutubeCheckAttempt(
+                account=account, attempt_id=saved_id, video_id=video_id,
+                title=(title or "").strip() or "Video YouTube",
+                start_ms=start_ms, end_ms=end_ms,
+                transcript_id=transcript_id, transcript_revision=transcript_revision,
             )
-            .values(score=result.score)
-        )
-        db.commit()
-    return result
+            db.add(attempt)
+            try:
+                # Save the pending attempt before contacting the speech provider.
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+                if db.get(YoutubeCheckAttempt, (account, saved_id)) is None:
+                    raise
+                raise HTTPException(409, "Lần kiểm tra này đã được gửi.") from None
+
+        result = _assess(audio, reference_text)
+        if attempt_id is not None and result.score is not None:
+            db.execute(
+                update(YoutubeCheckAttempt)
+                .where(
+                    YoutubeCheckAttempt.account == account,
+                    YoutubeCheckAttempt.attempt_id == saved_id,
+                )
+                .values(score=result.score)
+            )
+            db.commit()
+        return result
 
 
 def _assess(audio: UploadFile, reference_text: str) -> YoutubeCheckScore:

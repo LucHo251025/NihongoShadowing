@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from .database import Base, engine
+from .models.ai_usage import AiUsage
 from .models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
 from .models.youtube_notebook import YoutubeNotebookEntry
 from .routers import dictionary, youtube_check_history, youtube_check_score
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
         YoutubeCheckAttempt.__table__,
         YoutubeTranscriptSnapshot.__table__,
         YoutubeNotebookEntry.__table__,
+        AiUsage.__table__,
     ])
     yield
 

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../../../core/config/api_config.dart';
+import '../../../core/network/ai_limit_message.dart';
 import 'youtube_check_marks.dart';
 import 'youtube_practice_range.dart';
 
@@ -82,6 +83,6 @@ Future<YoutubeCheckResult> scoreYoutubeCheck(
         ? 'Hãy đăng nhập lại để chấm và lưu lịch sử.'
         : message is String
             ? message
-            : 'Chưa chấm được. Hãy thử lại.',
+            : aiLimitMessage(response) ?? 'Chưa chấm được. Hãy thử lại.',
   );
 }
