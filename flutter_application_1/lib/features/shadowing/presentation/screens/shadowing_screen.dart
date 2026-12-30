@@ -210,6 +210,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           }
           setState(() {
             _sentences = parsed;
+            _segmentIds = [for (final seg in segmentsData) seg['id'] as int];
             _isLoading = false;
           });
         } else {
@@ -410,6 +411,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         if (sentence.romaji.isNotEmpty) {
            request.fields['romaji'] = sentence.romaji;
         }
+        final segmentId = widget.segmentId ??
+            (_segmentIds.isEmpty ? null : _segmentIds[_currentIndex]);
+        if (segmentId != null) request.fields['segment_id'] = '$segmentId';
 
         if (_recordedFilePath != null) {
            if (kIsWeb) {

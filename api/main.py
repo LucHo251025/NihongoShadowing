@@ -24,6 +24,7 @@ from .routers import (
     lesson as router_lesson,
     vocabulary as router_vocabulary,
     evaluation as router_evaluation,
+    pronunciation as router_pronunciation,
     tts as router_tts,
     user_progress as router_progress,
     dictionary as router_dictionary,
@@ -74,6 +75,7 @@ app.include_router(router_result.router)
 app.include_router(router_lesson.router)
 app.include_router(router_vocabulary.router)
 app.include_router(router_evaluation.router)
+app.include_router(router_pronunciation.router)
 app.include_router(router_tts.router)
 app.include_router(router_progress.router)
 app.include_router(router_dictionary.router)
