@@ -194,6 +194,9 @@ class _YoutubeCheckDialogState extends State<YoutubeCheckDialog> {
             sampleRate: YoutubeCheckTake.sampleRate,
             numChannels: 1,
             echoCancel: true,
+            // The clip plays while the learner speaks; by default Android
+            // pauses the recording as soon as other audio starts.
+            audioInterruption: AudioInterruptionMode.none,
           ));
           return input.map(_showLevel);
         },
