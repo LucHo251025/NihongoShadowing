@@ -61,6 +61,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(messages, isEmpty);
 
+      // A browser lists no Japanese locale, so the chat has to name it itself.
+      speech.listedLocales = [];
+
       await tester.tap(find.byTooltip('Nói bằng tiếng Nhật'));
       await tester.pumpAndSettle();
       speech.result('コーヒーを', complete: false);
@@ -100,6 +103,7 @@ void main() {
 
 class _TestSpeech extends SpeechToTextPlatform {
   bool allowed = false;
+  List<String> listedLocales = ['en_US:English', 'ja-JP:Japanese'];
 
   @override
   Future<bool> initialize(
@@ -107,7 +111,7 @@ class _TestSpeech extends SpeechToTextPlatform {
       allowed;
 
   @override
-  Future<List<dynamic>> locales() async => ['en_US:English', 'ja-JP:Japanese'];
+  Future<List<dynamic>> locales() async => listedLocales;
 
   @override
   Future<bool> listen(
