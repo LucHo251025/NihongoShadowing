@@ -12,6 +12,7 @@ from enum import Enum
 from dataclasses import dataclass, field
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, UploadFile, Form, HTTPException
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from ..database import get_db
@@ -20,7 +21,8 @@ from ..services.japanese_reading import _jp_mora_split, _kanji_to_hira
 from ..services.shadowing_marks import marks_from_assessment, wrong_words
 from ..services.youtube_check_marks import TextMark, compare_reading
 from ..services.ai_limits import ai_turn
-from ..services.firebase_auth import require_learner
+from ..services.firebase_auth import require_firebase_owner, require_learner
+from ..services.pronunciation import save_attempt
 from difflib import SequenceMatcher
 
 
@@ -788,13 +790,21 @@ async def evaluate_shadowing(
     audio: UploadFile = File(None),
     expected_text: str = Form(...),
     romaji: str = Form(None),
+    segment_id: int | None = Form(None),
     learner: str = Depends(require_learner),
+    owner: str = Depends(require_firebase_owner),
     db: Session = Depends(get_db),
 ):
     """Chấm điểm chế độ Shadowing, kèm các phần đọc sai và gợi ý luyện tiếp."""
     with ai_turn(db, learner, "speech"):
         score = await _score_sentence(audio, expected_text)
     words = wrong_words(score.marks)
+    try:
+        save_attempt(db, owner, segment_id, expected_text,
+                     score.accuracy, score.fluency, score.prosody, words)
+    except SQLAlchemyError as error:  # the learner still gets the score
+        db.rollback()
+        logger.warning("Pronunciation attempt not saved: %s", type(error).__name__)
     error_word = words[0] if words else ""
     error_types = {"pronunciation": words, "prosody": [], "pitch_accent": [], "rhythm": []}
     tip = _build_tip(score.accuracy, score.fluency, score.prosody, error_word, mode="shadowing")

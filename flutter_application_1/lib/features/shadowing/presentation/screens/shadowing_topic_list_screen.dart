@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/topic_cover.dart';
+import 'package:flutter_application_1/features/shadowing/presentation/screens/pronunciation_profile_screen.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_screen.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
@@ -289,6 +290,8 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
             fontWeight: FontWeight.w500,
           ),
         ),
+        const SizedBox(height: 16),
+        _buildProfileLink(),
         const SizedBox(height: 20),
         SizedBox(
           height: 42,
@@ -354,6 +357,34 @@ class _ShadowingTopicListScreenState extends State<ShadowingTopicListScreen> {
         else
           ..._buildTopicResults(),
       ],
+    );
+  }
+
+  Widget _buildProfileLink() {
+    return Material(
+      color: _kSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.insights_rounded, color: _kPrimary),
+        title: const Text(
+          'Hồ sơ phát âm',
+          style: TextStyle(fontWeight: FontWeight.w700, color: _kOnSurface),
+        ),
+        subtitle: const Text(
+          'Từ bạn hay đọc sai và điểm theo tuần',
+          style: TextStyle(color: AppColors.slate500),
+        ),
+        trailing:
+            const Icon(Icons.chevron_right_rounded, color: AppColors.slate500),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PronunciationProfileScreen()),
+        ),
+      ),
     );
   }
 

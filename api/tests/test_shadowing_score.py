@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.routers import evaluation
-from api.services.firebase_auth import require_learner
+from api.services.firebase_auth import require_firebase_owner, require_learner
 from api.services.shadowing_marks import marks_from_assessment, wrong_words
 from api.tests.memory_db import use_memory_db
 
@@ -54,6 +54,7 @@ class ShadowingScoreTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(evaluation.router)
         app.dependency_overrides[require_learner] = lambda: "learner"
+        app.dependency_overrides[require_firebase_owner] = lambda: "owner"
         use_memory_db(app, self)
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
