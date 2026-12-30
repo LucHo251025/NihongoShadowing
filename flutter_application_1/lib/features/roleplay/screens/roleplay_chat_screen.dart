@@ -473,7 +473,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       if (!mounted || attempt != _micAttempt) return;
       final japanese = locales.where((locale) =>
           locale.localeId.toLowerCase().split(RegExp('[-_]')).first == 'ja');
-      final localeId = japanese.isEmpty ? 'ja_JP' : japanese.first.localeId;
+      final localeId = japanese.isEmpty ? 'ja-JP' : japanese.first.localeId;
       // Reading a chosen suggestion aloud replaces it instead of repeating it.
       _textBeforeCurrentSegment =
           _chosenSuggestion == null ? _textController.text.trimRight() : '';
