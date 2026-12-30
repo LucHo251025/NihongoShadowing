@@ -1,0 +1,65 @@
+name: Kiểm tra
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Máy chủ (FastAPI)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DATABASE_BACKEND: sqlite
+      # Placeholders: with these set, the server does not ask Azure Key Vault.
+      OPENAI_API_KEY: unused
+      AZURE_SPEECH_KEY: unused
+      AZURE_SPEECH_REGION: unused
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+      - name: Cài thư viện
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libasound2t64
+          pip install -q -r api/requirements.txt
+      # The test folder is not a package, so the modules are listed by name.
+      - name: Chạy kiểm tra
+        run: python -m unittest $(ls api/tests/test_*.py | sed 's#/#.#g; s#\.py$##')
+
+  flutter:
+    name: Ứng dụng (Flutter)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      FLUTTER_VERSION: "3.47.5"
+    defaults:
+      run:
+        working-directory: flutter_application_1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Cài Flutter
+        run: |
+          git clone -q --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      # Only errors fail the check for now; older warnings are still listed.
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
