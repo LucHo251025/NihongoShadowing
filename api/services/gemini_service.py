@@ -144,75 +144,78 @@ You MUST completely adhere to the following JSON structure. Output only valid JS
             response_mime_type="application/json",
             temperature=0.4,
         )
-        model_name = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
-        fallback = os.getenv("GEMINI_ROLEPLAY_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
-        models = list(dict.fromkeys(name.removeprefix('models/') for name in (model_name, fallback) if name))
-
-
         contents = []
         for msg in chat_history:
             role = "user" if msg["role"] == "user" else "model"
             contents.append(types.Content(role=role, parts=[types.Part(text=msg["content"])]))
         contents.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
 
-        if not _GEMINI_KEY_POOL:
-            raise RoleplayAIUnavailable(15)
+        def parse(text: str) -> ChatResponseResp:
+            parsed = json.loads(text)
+            reply = parsed["ai_reply"]
+            if not isinstance(reply, str) or not reply.strip():
+                raise ValueError("Empty roleplay reply")
+            reply = _fix_keigo_slips(reply)
 
-        async def ask(key: str, model: str) -> ChatResponseResp:
-            try:
-                async with genai.Client(api_key=key, http_options=types.HttpOptions(
-                    retry_options=types.HttpRetryOptions(attempts=1),
-                )).aio as client:
-                    response = await asyncio.wait_for(
-                        client.models.generate_content(
-                            model=model,
-                            contents=contents,
-                            config=_config,
-                        ),
-                        timeout=_REQUEST_TIMEOUT_SECONDS,
-                    )
-                parsed = json.loads(response.text)
-                reply = parsed["ai_reply"]
-                if not isinstance(reply, str) or not reply.strip():
-                    raise ValueError("Empty roleplay reply")
-                reply = _fix_keigo_slips(reply)
+            grammar = None
+            suggestions = []
+            if conversation_style == "learning":
+                suggestions = [_fix_keigo_slips(text) for text in parsed.get("suggestions") or []
+                               if isinstance(text, str)]
+                if parsed.get("grammar_correction"):
+                    grammar = GrammarCorrectionSchema(**parsed["grammar_correction"])
 
-                grammar = None
-                suggestions = []
-                if conversation_style == "learning":
-                    suggestions = [_fix_keigo_slips(text) for text in parsed.get("suggestions") or []
-                                   if isinstance(text, str)]
-                    if parsed.get("grammar_correction"):
-                        grammar = GrammarCorrectionSchema(**parsed["grammar_correction"])
+            reading = "".join(part["hira"] for part in _reading_converter.convert(reply))
+            return ChatResponseResp(
+                ai_reply=reply,
+                reading=reading if reading != reply else None,
+                reply_translation=parsed.get("reply_translation"),
+                suggestion_translations=parsed.get("suggestion_translations") or [] if suggestions else [],
+                suggestions=suggestions,
+                grammar_correction=grammar,
+            )
 
-                reading = "".join(part["hira"] for part in _reading_converter.convert(reply))
-                return ChatResponseResp(
-                    ai_reply=reply,
-                    reading=reading if reading != reply else None,
-                    reply_translation=parsed.get("reply_translation"),
-                    suggestion_translations=parsed.get("suggestion_translations") or [] if suggestions else [],
-                    suggestions=suggestions,
-                    grammar_correction=grammar,
+        return await ask_gemini(contents, _config, parse)
+
+
+async def ask_gemini(contents, config, parse, hedge_delay: float | None = None):
+    """Return parse(answer) from the first model and key that work."""
+    if not _GEMINI_KEY_POOL:
+        raise RoleplayAIUnavailable(15)
+    model_name = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
+    fallback = os.getenv("GEMINI_ROLEPLAY_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
+    models = list(dict.fromkeys(name.removeprefix('models/') for name in (model_name, fallback) if name))
+
+    async def ask(key: str, model: str):
+        try:
+            async with genai.Client(api_key=key, http_options=types.HttpOptions(
+                retry_options=types.HttpRetryOptions(attempts=1),
+            )).aio as client:
+                response = await asyncio.wait_for(
+                    client.models.generate_content(model=model, contents=contents, config=config),
+                    timeout=_REQUEST_TIMEOUT_SECONDS,
                 )
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                code = getattr(exc, "code", None)
-                print(f"[roleplay] Gemini failure: {type(exc).__name__} ({code}) model={model}")
-                raise
+            return parse(response.text)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            print(f"[roleplay] Gemini failure: {type(exc).__name__} ({code}) model={model}")
+            raise
 
-        for key_index, key in enumerate(_GEMINI_KEY_POOL):
-            try:
-                # Another key keeps the better model; on the last key use the fallback.
-                last_key = key_index + 1 == len(_GEMINI_KEY_POOL)
-                return await _first_reply(
-                    lambda model: ask(key, model), models, fallback_on_quota=last_key)
-            except Exception as exc:
-                code = getattr(exc, "code", None)
-                # Rotate keys only on quota; other failures already tried every model.
-                if code == 429 and not last_key:
-                    continue
-                raise RoleplayAIUnavailable(60 if code == 429 else 10) from exc
+    for key_index, key in enumerate(_GEMINI_KEY_POOL):
+        try:
+            # Another key keeps the better model; on the last key use the fallback.
+            last_key = key_index + 1 == len(_GEMINI_KEY_POOL)
+            return await _first_reply(
+                lambda model: ask(key, model), models,
+                fallback_on_quota=last_key, hedge_delay=hedge_delay)
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            # Rotate keys only on quota; other failures already tried every model.
+            if code == 429 and not last_key:
+                continue
+            raise RoleplayAIUnavailable(60 if code == 429 else 10) from exc
 
 
 def _is_transient(error: BaseException) -> bool:
@@ -220,11 +223,13 @@ def _is_transient(error: BaseException) -> bool:
             or isinstance(error, asyncio.TimeoutError))
 
 
-async def _first_reply(ask, models: List[str], fallback_on_quota: bool = False):
+async def _first_reply(
+    ask, models: List[str], fallback_on_quota: bool = False, hedge_delay: float | None = None,
+):
     """Return the first successful reply, hedging slow models.
 
     The primary model sometimes hangs until the timeout. Rather than wait for
-    it, the next model starts after _HEDGE_DELAY_SECONDS (or as soon as the
+    it, the next model starts after hedge_delay seconds (or as soon as the
     current one fails transiently) and whichever answers first wins. Other
     errors, such as a bad key, stop at once: another model with the same key
     would fail the same way. Quota (429) is counted per model, so with
@@ -250,7 +255,8 @@ async def _first_reply(ask, models: List[str], fallback_on_quota: bool = False):
             if index + 1 == len(models):
                 break
             done, pending = await asyncio.wait(
-                pending, timeout=_HEDGE_DELAY_SECONDS, return_when=asyncio.FIRST_COMPLETED)
+                pending, timeout=_HEDGE_DELAY_SECONDS if hedge_delay is None else hedge_delay,
+                return_when=asyncio.FIRST_COMPLETED)
             winner = settle(done)
             if winner is not None:
                 return winner.result()

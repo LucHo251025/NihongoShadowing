@@ -36,6 +36,16 @@ class RoleplaySessionOwner(Base):
     firebase_owner = Column(String(64), nullable=False, index=True)
 
 
+class RoleplaySessionReview(Base):
+    __tablename__ = "roleplay_session_review"
+    session_id = Column(
+        Integer, ForeignKey("roleplay_session.id", ondelete="CASCADE"), primary_key=True
+    )
+    # The review is out of date once the conversation has more messages.
+    message_count = Column(Integer, nullable=False)
+    content = Column(JSON, nullable=False)
+
+
 class RoleplayMessage(Base):
     __tablename__ = "roleplay_message"
     id = Column(Integer, primary_key=True, index=True)

@@ -1,6 +1,13 @@
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..models.roleplay import RoleplayMessage, RoleplayScenario, RoleplaySession, RoleplaySessionOwner
+from ..models.roleplay import (
+    RoleplayMessage,
+    RoleplayScenario,
+    RoleplaySession,
+    RoleplaySessionOwner,
+    RoleplaySessionReview,
+)
 from ..schemas.roleplay import RoleplayScenarioBase, SessionCreateReq
 
 
@@ -127,3 +134,18 @@ def create_message(
         suggestions=suggestions,
     )
     db.add(db_msg)
+
+
+def get_session_review(db: Session, session_id: int, message_count: int) -> dict | None:
+    """The saved review, unless the conversation went on after it was written."""
+    review = db.get(RoleplaySessionReview, session_id)
+    return review.content if review and review.message_count == message_count else None
+
+
+def save_session_review(db: Session, session_id: int, message_count: int, content: dict):
+    db.merge(RoleplaySessionReview(
+        session_id=session_id, message_count=message_count, content=content))
+    try:
+        db.commit()
+    except IntegrityError:  # another request saved its review first
+        db.rollback()

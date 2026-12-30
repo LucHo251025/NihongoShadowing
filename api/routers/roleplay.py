@@ -9,6 +9,7 @@ from ..schemas import roleplay as schemas_roleplay
 from ..services.ai_limits import ai_turn
 from ..services.firebase_auth import require_admin, require_firebase_owner
 from ..services.gemini_service import RoleplayAIService, RoleplayAIUnavailable
+from ..services.roleplay_review import review_conversation
 
 
 router = APIRouter(prefix="/roleplay", tags=["Roleplay Contextual"])
@@ -120,7 +121,45 @@ def get_chat_history_detail(
         "scenario_description": scenario.description if scenario else None,
         "created_at": session.created_at,
         "messages": messages,
+        "review": crud_roleplay.get_session_review(db, session_id, len(messages)),
     }
+
+
+@router.post("/session/{session_id}/review", response_model=schemas_roleplay.SessionReviewResp)
+async def review_session(
+    session_id: int,
+    db: Session = Depends(get_db),
+    owner: str = Depends(require_firebase_owner),
+):
+    """Nhận xét cả buổi chat; đã nhận xét rồi thì trả lại kết quả cũ, không gọi AI."""
+    session = crud_roleplay.get_session(db, session_id, owner)
+    if not session or not session.scenario:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    messages = [
+        {"role": msg.role, "content": msg.content, "grammar_correction": msg.grammar_correction}
+        for msg in crud_roleplay.get_session_messages(db, session_id)
+    ]
+    if not any(message["role"] == "user" for message in messages):
+        raise HTTPException(status_code=409, detail="Bạn chưa nói câu nào để nhận xét.")
+    saved = crud_roleplay.get_session_review(db, session_id, len(messages))
+    if saved:
+        return saved
+
+    title, description, mode = (
+        session.scenario.title, session.scenario.description or "", session.mode.value)
+    db.rollback()
+    try:
+        with ai_turn(db, owner, "chat"):
+            review = await review_conversation(title, description, mode, messages)
+    except RoleplayAIUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Roleplay AI is temporarily unavailable.",
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        ) from exc
+    crud_roleplay.save_session_review(db, session_id, len(messages), review.model_dump())
+    return review
 
 
 @router.patch("/session/{session_id}/mode", response_model=schemas_roleplay.SessionResp)

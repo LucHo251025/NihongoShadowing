@@ -7,6 +7,7 @@ import '../roleplay_theme.dart';
 import '../widgets/roleplay_listen_button.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/grammar_feedback_box.dart';
+import '../widgets/session_review.dart';
 
 class RoleplayHistoryScreen extends StatefulWidget {
   const RoleplayHistoryScreen({super.key});
@@ -201,7 +202,13 @@ class _RoleplayHistoryDetailScreenState
     return items;
   }
 
-  Widget _buildSummary(BuildContext context, List<dynamic> messages) {
+  Widget _buildReview(Map<String, dynamic>? saved) => SessionReview(
+        saved: saved,
+        load: () => _apiService.reviewSession(widget.sessionId),
+      );
+
+  Widget _buildSummary(BuildContext context, List<dynamic> messages,
+      Map<String, dynamic>? review) {
     final turns = messages.whereType<Map<String, dynamic>>().toList();
     final completed = turns.where((item) => item['role'] == 'assistant').length;
     final feedback = [
@@ -244,14 +251,20 @@ class _RoleplayHistoryDetailScreenState
                   children: [
                     Text('Đối đáp: $completed lượt'),
                     if (elapsed != null) Text('Thời lượng: $elapsed'),
-                    Text('Góp ý: ${feedback.length}'),
+                    Text('Góp ý lúc chat: ${feedback.length}'),
                   ],
                 ),
               ),
             ),
+            if (completed > 0) ...[
+              const SizedBox(height: 20),
+              Text('Nhận xét buổi chat', style: headings.titleLarge),
+              const SizedBox(height: 8),
+              _buildReview(review),
+            ],
             if (feedback.isNotEmpty) ...[
               const SizedBox(height: 20),
-              Text('Có thể nói tự nhiên hơn', style: headings.titleLarge),
+              Text('Đã góp ý trong lúc chat', style: headings.titleLarge),
               for (final item in feedback)
                 GrammarFeedbackBox(
                   error: item['error']?.toString() ?? '',
@@ -361,8 +374,14 @@ class _RoleplayHistoryDetailScreenState
 
           final detail = snapshot.data!;
           final messages = detail['messages'] as List<dynamic>? ?? [];
-          if (widget.showSummary) return _buildSummary(context, messages);
-          final items = _buildHistoryItems(messages);
+          final review = detail['review'] as Map<String, dynamic>?;
+          if (widget.showSummary) {
+            return _buildSummary(context, messages, review);
+          }
+          final items = [
+            ..._buildHistoryItems(messages),
+            if (review != null) _buildReview(review),
+          ];
 
           return Column(
             children: [

@@ -134,6 +134,20 @@ class RoleplayService {
     }
   }
 
+  /// Feedback on the whole conversation; the server keeps it for later visits.
+  Future<Map<String, dynamic>> reviewSession(int sessionId) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/session/$sessionId/review'),
+      headers: await _sessionHeaders(),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(utf8.decode(response.bodyBytes));
+    } else {
+      throw RoleplayRequestException.fromResponse(response);
+    }
+  }
+
   Future<List<Map<String, dynamic>>> getChatHistory() async {
     final response = await http.get(
       Uri.parse('$baseUrl/history'),
