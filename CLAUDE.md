@@ -74,5 +74,4 @@ API docs: http://127.0.0.1:8000/docs. Backend cần `GEMINI_API_KEY` trong `api/
 
 - Roleplay và `shadowing_results` dùng `user_id` số, còn progress/profile dùng Firebase UID — chưa thống nhất.
 - API admin chưa kiểm tra quyền phía backend.
-- Có cả `api/models.py` và thư mục `api/models/`; Python ưu tiên thư mục.
 - Schema tạo bằng `Base.metadata.create_all()`, chưa có Alembic; thay đổi schema đi kèm file `migration_*.sql`.
