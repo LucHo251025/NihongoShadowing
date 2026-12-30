@@ -72,7 +72,7 @@ class LearnerIdentityTests(unittest.TestCase):
                             response = self.client.request(method, path, headers=headers)
                             self.assertEqual(response.status_code, 401)
                     checked += 1
-        self.assertEqual(checked, 25)
+        self.assertEqual(checked, 26)
 
     def test_the_signed_token_decides_the_learner(self):
         def level(uid):

@@ -555,6 +555,61 @@ class CurriculumTests(unittest.TestCase):
                 row.due_at = now() - timedelta(seconds=1)
             db.commit()
 
+    def daily(self, limit=20, uid='learner-a'):
+        response = self.client.get(f'/curriculum/reviews/due?limit={limit}', headers={'X-Firebase-UID': uid})
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()
+
+    def test_daily_review_lists_each_due_question_once_and_shrinks_as_it_is_answered(self):
+        self.assertEqual(self.daily(), {'total': 0, 'next_due_at': None, 'questions': []})
+        self.start()
+        questions = self.private_questions('vocab_test')
+        for index, question in enumerate(questions):
+            self.post('/answers', self.answer_body(question, wrong=index < 3))
+        waiting = self.daily()
+        self.assertEqual(waiting['total'], 0)
+        self.assertTrue(waiting['next_due_at'].endswith('Z'))
+        for question in questions[:3]:
+            self.make_review_due(question)
+        due = self.daily()
+        ids = [entry['question']['exercise_id'] for entry in due['questions']]
+        self.assertEqual(due['total'], len(ids))
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertGreater(len(ids), 1)
+        self.assertNotIn('accepted_answers', json.dumps(due))
+        self.assertEqual({entry['unit_id'] for entry in due['questions']}, {'n5-u001'})
+        self.assertTrue(all(entry['unit_title_vi'] and entry['furigana'] for entry in due['questions']))
+        self.assertEqual(self.daily(limit=0), {**due, 'questions': []})
+        self.assertEqual(len(self.daily(limit=1)['questions']), 1)
+        self.assertEqual(self.daily(uid='learner-b')['total'], 0)
+        private = {question['exercise_id']: question for question in questions}
+        for left, key in reversed(list(enumerate(reversed(ids)))):
+            self.post('/reviews/answers', self.answer_body(private[key], wrong=left == 0))
+            self.assertLessEqual(self.daily()['total'], left)
+        self.assertEqual(self.daily()['total'], 0)
+
+    def test_daily_review_covers_all_lessons_oldest_first_and_skips_closed_ones(self):
+        from api.scripts.import_curriculum_dataset import import_dataset
+        from api.services.curriculum_service import STAGES
+        with self.sessions() as db:
+            import_dataset(db)
+            done = {stage: {'completed': True} for stage in STAGES}
+            units = ['n5-25-u002', 'n5-25-u003', 'n5-25-u005']
+            for unit_id in ['n5-u001', 'n5-25-u002']:
+                db.add(CurriculumProgress(uid='learner-a', unit_id=unit_id, state=done))
+            for days, unit_id in enumerate(units, 1):
+                question = active_exercises(db, unit_id, 'vocab_test')[0]
+                db.add(CurriculumReview(uid='learner-a', unit_id=unit_id, repetitions=1, weak=False,
+                    item_id=question.content['target_item_ids'][0], due_at=now() - timedelta(days=days)))
+            db.commit()
+        # Lesson 5 is still locked, so its question could not be answered.
+        self.assertEqual([entry['unit_id'] for entry in self.daily()['questions']], ['n5-25-u003', 'n5-25-u002'])
+        with self.sessions() as db:
+            unit = db.get(CurriculumUnit, 'n5-25-u003')
+            unit.content = {**unit.content, 'status': 'archived_test'}
+            db.commit()
+        self.assertEqual([entry['unit_id'] for entry in self.daily()['questions']], ['n5-25-u002'])
+
     def test_correct_due_review_is_not_repeated_in_failed_test_retry(self):
         self.start()
         questions = self.private_questions('vocab_test')
