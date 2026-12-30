@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/ai_limit_message.dart';
 import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
@@ -252,6 +253,14 @@ class _StudyLessonState extends State<_StudyLesson> {
         body:
             jsonEncode({'text': word, 'speed': 0.9, 'voice_gender': 'female'}),
       );
+      final limit = aiLimitMessage(response);
+      if (limit != null) {
+        if (!mounted) return;
+        setState(() => _audioPlaying = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(limit)));
+        return;
+      }
       if (response.statusCode != 200) {
         throw Exception('TTS HTTP ${response.statusCode}');
       }

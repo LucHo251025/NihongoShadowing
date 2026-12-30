@@ -12,11 +12,14 @@ from enum import Enum
 from dataclasses import dataclass, field
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, UploadFile, Form, HTTPException
+from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
+from ..database import get_db
 from ..services import flashcard_speech
 from ..services.japanese_reading import _jp_mora_split, _kanji_to_hira
 from ..services.shadowing_marks import marks_from_assessment, wrong_words
 from ..services.youtube_check_marks import TextMark, compare_reading
+from ..services.ai_limits import ai_turn
 from ..services.firebase_auth import require_learner
 from difflib import SequenceMatcher
 
@@ -615,6 +618,8 @@ async def evaluate_flashcard(
     audio: UploadFile = File(...),
     word: str = Form(..., min_length=1, max_length=100),
     reading: str = Form('', max_length=100),
+    learner: str = Depends(require_learner),
+    db: Session = Depends(get_db),
 ):
     word = word.strip()
     if not word:
@@ -636,6 +641,11 @@ async def evaluate_flashcard(
         raise HTTPException(422, 'Cần bản thu WAV mono 16 kHz.') from None
     if not 3200 <= frames <= 160000:
         raise HTTPException(422, 'Hãy thu một từ trong khoảng 0,2 đến 10 giây.')
+    with ai_turn(db, learner, 'speech'):
+        return await _assess_flashcard(raw, word, reference)
+
+
+async def _assess_flashcard(raw: bytes, word: str, reference: str) -> dict:
     if AZURE_SPEECH_KEY:
         try:
             result = await run_in_threadpool(_assess_flashcard_with_azure, raw, reference)
@@ -755,9 +765,12 @@ async def evaluate_voice(
     audio: UploadFile = File(None),
     expected_text: str = Form(...),
     romaji: str = Form(None),
+    learner: str = Depends(require_learner),
+    db: Session = Depends(get_db),
 ):
     """Chấm điểm phát âm chế độ thường (Normal mode)."""
-    score = await _score_sentence(audio, expected_text)
+    with ai_turn(db, learner, "speech"):
+        score = await _score_sentence(audio, expected_text)
     error_word = next(iter(wrong_words(score.marks)), "")
     return {
         "success": True,
@@ -775,9 +788,12 @@ async def evaluate_shadowing(
     audio: UploadFile = File(None),
     expected_text: str = Form(...),
     romaji: str = Form(None),
+    learner: str = Depends(require_learner),
+    db: Session = Depends(get_db),
 ):
     """Chấm điểm chế độ Shadowing, kèm các phần đọc sai và gợi ý luyện tiếp."""
-    score = await _score_sentence(audio, expected_text)
+    with ai_turn(db, learner, "speech"):
+        score = await _score_sentence(audio, expected_text)
     words = wrong_words(score.marks)
     error_word = words[0] if words else ""
     error_types = {"pronunciation": words, "prosody": [], "pitch_accent": [], "rhythm": []}

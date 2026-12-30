@@ -25,7 +25,10 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+from ..database import get_db
 from ..media_paths import UPLOAD_DIR
+from ..services.ai_limits import ai_turn
 from ..services.firebase_auth import require_admin, require_learner
 
 # Speech is billed per use, so only signed-in learners may ask for it.
@@ -235,7 +238,11 @@ def _gtts_tts(text: str, speed: float) -> bytes:
         "Kết quả được cache theo `(text, speed, gender)` để tránh gọi API lặp lại."
     ),
 )
-async def get_shadowing_sample(req: TTSRequest):
+async def get_shadowing_sample(
+    req: TTSRequest,
+    learner: str = Depends(require_learner),
+    db: Session = Depends(get_db),
+):
     if len(req.text.strip()) == 0:
         raise HTTPException(status_code=400, detail="text không được để trống.")
     if len(req.text) > 500:
@@ -251,6 +258,21 @@ async def get_shadowing_sample(req: TTSRequest):
             headers={"X-TTS-Source": "cache"},
         )
 
+    with ai_turn(db, learner, "voice"):
+        audio_bytes, source = await _synthesize_sample(req)
+
+    # A backup voice is for this request only: the next one tries the better voice again.
+    if source == _preferred_source():
+        _write_cached_audio(cache_path, audio_bytes)
+
+    return Response(
+        content=audio_bytes,
+        media_type="audio/mpeg",
+        headers={"X-TTS-Source": source},
+    )
+
+
+async def _synthesize_sample(req: TTSRequest) -> tuple[bytes, str]:
     audio_bytes: bytes | None = None
     source = "unknown"
     errors = []
@@ -288,16 +310,7 @@ async def get_shadowing_sample(req: TTSRequest):
             status_code=503,
             detail=f"Không thể tạo audio mẫu. Lỗi: {'; '.join(errors)}",
         )
-
-    # A backup voice is for this request only: the next one tries the better voice again.
-    if source == _preferred_source():
-        _write_cached_audio(cache_path, audio_bytes)
-
-    return Response(
-        content=audio_bytes,
-        media_type="audio/mpeg",
-        headers={"X-TTS-Source": source},
-    )
+    return audio_bytes, source
 
 
 class GenerateShadowingAudioRequest(BaseModel):

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from api.routers import evaluation
 from api.services.firebase_auth import require_learner
 from api.services.shadowing_marks import marks_from_assessment, wrong_words
+from api.tests.memory_db import use_memory_db
 
 
 SENTENCE = "明日は早く起きて、学校へ行きます。"
@@ -53,6 +54,7 @@ class ShadowingScoreTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(evaluation.router)
         app.dependency_overrides[require_learner] = lambda: "learner"
+        use_memory_db(app, self)
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
         for name, value in (("AZURE_SPEECH_KEY", "test"), ("GOOGLE_API_KEY", ""), ("GEMINI_API_KEY", "test")):

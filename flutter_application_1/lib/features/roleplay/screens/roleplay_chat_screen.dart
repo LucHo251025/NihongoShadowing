@@ -187,9 +187,11 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
         if (!playback.isCompleted) playback.complete();
       }).timeout(const Duration(seconds: 8));
       await playback.future.timeout(const Duration(seconds: 35));
-    } catch (_) {
+    } catch (error) {
       if (!mounted || _aiPlayback != playback) return;
-      setState(() => _playbackError =
+      final limit =
+          error is RoleplayRequestException ? error.limitMessage : null;
+      setState(() => _playbackError = limit ??
           'Không phát được giọng của ${widget.title}. Bạn có thể bấm Nghe lại.');
       await _stopAiAudio();
     } finally {
@@ -423,6 +425,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen> {
       setState(() {
         _isLoading = false;
         _requestError = switch (status) {
+          429 => (e as RoleplayRequestException).limitMessage,
           401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
           503 => 'AI tạm thời không khả dụng. Câu trả lời vẫn ở ô nhập.',
           _ => 'Gửi thất bại. Câu trả lời vẫn ở ô nhập để bạn gửi lại.',

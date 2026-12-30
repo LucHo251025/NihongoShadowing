@@ -17,6 +17,7 @@ from sqlalchemy.pool import StaticPool
 
 from api.database import get_db
 from api.render_api import app as render_app
+from api.models.ai_usage import AiUsage
 from api.models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
 from api.models.youtube_notebook import YoutubeNotebookEntry
 from api.routers import youtube_check_history, youtube_check_score, youtube_notebook, youtube_subtitles
@@ -47,6 +48,7 @@ class YoutubeCheckHistoryTests(unittest.TestCase):
         YoutubeCheckAttempt.__table__.create(engine)
         YoutubeTranscriptSnapshot.__table__.create(engine)
         YoutubeNotebookEntry.__table__.create(engine)
+        AiUsage.__table__.create(engine)
         self.engine = engine
 
         def open_db():

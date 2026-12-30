@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/ai_limit_message.dart';
 import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/core/network/app_http_client.dart'
     as http;
@@ -8,13 +9,16 @@ import 'package:flutter_application_1/core/network/app_http_client.dart'
 class RoleplayRequestException implements Exception {
   final int statusCode;
   final int? retryAfterSeconds;
+  final String? limitMessage;
 
-  RoleplayRequestException(this.statusCode, {this.retryAfterSeconds});
+  RoleplayRequestException(this.statusCode,
+      {this.retryAfterSeconds, this.limitMessage});
 
   factory RoleplayRequestException.fromResponse(http.Response response) {
     return RoleplayRequestException(
       response.statusCode,
       retryAfterSeconds: int.tryParse(response.headers['retry-after'] ?? ''),
+      limitMessage: aiLimitMessage(response),
     );
   }
 }

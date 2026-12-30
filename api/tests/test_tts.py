@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from api.routers import tts
 from api.services.firebase_auth import require_learner
+from api.tests.memory_db import use_memory_db
 
 
 class TTSCacheTests(unittest.TestCase):
@@ -20,6 +21,7 @@ class TTSCacheTests(unittest.TestCase):
         app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:8081'])
         app.include_router(tts.router)
         app.dependency_overrides[require_learner] = lambda: "learner"
+        use_memory_db(app, self)
         payload = {'text': 'こんにちは', 'speed': 0.9}
         headers = {'Origin': 'http://localhost:8081'}
         with tempfile.TemporaryDirectory() as folder, io.TextIOWrapper(
@@ -45,6 +47,7 @@ class TTSCacheTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(tts.router)
         app.dependency_overrides[require_learner] = lambda: "learner"
+        use_memory_db(app, self)
         payload = {'text': 'こんにちは', 'speed': 0.9}
         azure = AsyncMock(side_effect=[RuntimeError('offline'), b'azure-audio'])
         with tempfile.TemporaryDirectory() as folder, redirect_stdout(

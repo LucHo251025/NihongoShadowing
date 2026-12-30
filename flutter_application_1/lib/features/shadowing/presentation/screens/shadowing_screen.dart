@@ -15,6 +15,7 @@ import 'package:flutter_application_1/features/shadowing/presentation/components
 import 'package:flutter_application_1/features/shadowing/presentation/components/shadowing_header.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/waveform_visualizer.dart';
 import 'package:flutter_application_1/core/config/api_config.dart';
+import 'package:flutter_application_1/core/network/ai_limit_message.dart';
 import 'package:flutter_application_1/core/network/auth_headers.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/recommendation_bottom_sheet.dart';
 import 'package:flutter_application_1/features/roadmap/presentation/screens/lesson_summary_screen.dart';
@@ -316,7 +317,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           },
         );
       } else {
-        throw Exception('TTS API');
+        throw _NotScored(
+            aiLimitMessage(response) ?? 'Không phát được audio mẫu. Hãy thử lại.');
       }
     } catch (e) {
       debugPrint('[PlaySample] Error: $e');
@@ -324,7 +326,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         setState(() => _isPlayingSample = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể phát audio mẫu: $e'),
+            content: Text(e is _NotScored
+                ? e.message
+                : 'Không thể phát audio mẫu: $e'),
             backgroundColor: AppColors.learningAction,
           ),
         );

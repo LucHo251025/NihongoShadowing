@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from api.routers import youtube_check_score
 from api.services.youtube_check_speech import recognize_japanese
+from api.tests.memory_db import use_memory_db
 
 
 def wav(sample):
@@ -24,6 +25,10 @@ class YoutubeCheckScoreTests(unittest.TestCase):
     def setUp(self):
         app = FastAPI()
         app.include_router(youtube_check_score.router)
+        use_memory_db(app, self)
+        self.enterContext(patch.object(
+            youtube_check_score, "require_youtube_account", return_value="learner"
+        ))
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
 

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from ..crud import roleplay as crud_roleplay
 from ..database import get_db
 from ..schemas import roleplay as schemas_roleplay
+from ..services.ai_limits import ai_turn
 from ..services.firebase_auth import require_admin, require_firebase_owner
 from ..services.gemini_service import RoleplayAIService, RoleplayAIUnavailable
 
@@ -155,14 +156,15 @@ async def chat_with_ai(
     scenario_title, scenario_desc, mode = scenario.title, scenario.description, session.mode.value
     db.rollback()
     try:
-        ai_response = await RoleplayAIService.generate_reply(
-            scenario_title=scenario_title,
-            scenario_desc=scenario_desc or "",
-            mode=mode,
-            conversation_style=chat_req.conversation_style.value,
-            chat_history=chat_history,
-            user_message=chat_req.message,
-        )
+        with ai_turn(db, owner, "chat"):
+            ai_response = await RoleplayAIService.generate_reply(
+                scenario_title=scenario_title,
+                scenario_desc=scenario_desc or "",
+                mode=mode,
+                conversation_style=chat_req.conversation_style.value,
+                chat_history=chat_history,
+                user_message=chat_req.message,
+            )
     except RoleplayAIUnavailable as exc:
         raise HTTPException(
             status_code=503,
