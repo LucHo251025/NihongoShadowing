@@ -7,7 +7,9 @@ from sqlalchemy import text
 
 from .database import Base, engine
 from .models.ai_usage import AiUsage
-from .models.youtube_check_history import YoutubeCheckAttempt, YoutubeTranscriptSnapshot
+from .models.youtube_check_history import (
+    YoutubeCheckAttempt, YoutubeCheckReading, YoutubeTranscriptSnapshot,
+)
 from .models.youtube_notebook import YoutubeNotebookEntry
 from .routers import dictionary, youtube_check_history, youtube_check_score
 from .routers import youtube_notebook, youtube_subtitles
@@ -25,6 +27,7 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("Set DATABASE_URL to the cloud MySQL URL with TLS verification.")
     Base.metadata.create_all(bind=engine, tables=[
         YoutubeCheckAttempt.__table__,
+        YoutubeCheckReading.__table__,
         YoutubeTranscriptSnapshot.__table__,
         YoutubeNotebookEntry.__table__,
         AiUsage.__table__,

@@ -5,9 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 PronunciationProfile profile({
   Map<int, int> scores = const {5: 60, 7: 86},
+  Map<int, int>? videos,
   List<Map<String, dynamic>> words = const [],
 }) =>
     PronunciationProfile.fromJson({
+      ..._series(scores),
+      if (videos != null) 'youtube': _series(videos),
+      'words': words,
+    });
+
+Map<String, dynamic> _series(Map<int, int> scores) => {
       'attempts': scores.length * 3,
       'weeks': [
         for (var week = 0; week < 8; week++)
@@ -19,8 +26,7 @@ PronunciationProfile profile({
             'attempts': scores.containsKey(week) ? 3 : 0,
           },
       ],
-      'words': words,
-    });
+    };
 
 const school = {
   'word': '学校',
@@ -29,6 +35,24 @@ const school = {
   'sentence': '学校へ行きます。',
   'translation': 'Tôi đến trường.',
   'segment_id': 7,
+};
+
+const station = {
+  'word': '駅',
+  'reading': 'えき',
+  'times': 1,
+  'sentence': '駅まで歩きます。',
+  'translation': null,
+  'segment_id': null,
+  'video': {
+    'attempt_id': 'a1',
+    'video_id': '9FTKDAXKpKY',
+    'title': 'Một video có cái tên rất dài để xem nó có bị tràn ra ngoài không',
+    'start_ms': 24000,
+    'end_ms': 36000,
+    'transcript_id': 't1',
+    'transcript_revision': 2,
+  },
 };
 
 void main() {
@@ -45,6 +69,11 @@ void main() {
       theme: ThemeData(brightness: brightness),
       home: PronunciationProfileScreen(
         loader: loader,
+        videoBuilder: (video) => Scaffold(
+          appBar: AppBar(),
+          body: Text('Video ${video.videoId} ${video.attemptId} '
+              '${video.range.start}-${video.range.end}'),
+        ),
         practiceBuilder: (id) => Scaffold(
           appBar: AppBar(),
           body: Text('Luyện câu $id'),
@@ -86,6 +115,32 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 2));
   });
 
+  testWidgets('A word from a video opens that part of the video',
+      (tester) async {
+    await open(tester, () async => profile(words: [station]));
+    expect(find.textContaining('00:24–00:36'), findsOneWidget);
+    await tester.ensureVisible(find.text('Mở lại đoạn video'));
+    await tester.tap(find.text('Mở lại đoạn video'));
+    await tester.pumpAndSettle();
+    expect(find.text('Video 9FTKDAXKpKY a1 24.0-36.0'), findsOneWidget);
+  });
+
+  testWidgets('Shadowing and YouTube scores are shown one at a time',
+      (tester) async {
+    await open(tester,
+        () async => profile(scores: {5: 60, 7: 86}, videos: {6: 90, 7: 70}));
+    expect(find.textContaining('Bài Shadowing: 6 lần đọc'), findsOneWidget);
+    await tester.tap(find.text('YouTube'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Luyện YouTube: 6 lần đọc'), findsOneWidget);
+    expect(find.textContaining('Giảm 20 điểm'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, () async => profile(scores: {}, videos: {7: 70}));
+    expect(find.textContaining('Luyện YouTube: 3 lần đọc'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
+  });
+
   testWidgets('A word whose sentence is gone has no practice button',
       (tester) async {
     await open(
@@ -125,7 +180,12 @@ void main() {
           tester,
           () async => profile(scores: {
             for (var week = 0; week < 8; week++) week: 100
-          }, words: [school, school]),
+          }, videos: {
+            7: 100
+          }, words: [
+            school,
+            station
+          ]),
           size: size,
           brightness: brightness,
         );
