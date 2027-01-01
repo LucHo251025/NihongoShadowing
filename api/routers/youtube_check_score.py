@@ -1,3 +1,4 @@
+import logging
 import os
 from typing import Annotated, Literal
 from uuid import UUID
@@ -13,11 +14,13 @@ from ..services.youtube_check_marks import TextMark, compare_reading
 from ..database import get_db
 from ..models.youtube_check_history import YoutubeCheckAttempt
 from ..services.ai_limits import ai_turn
+from ..services.pronunciation import save_youtube_reading
 from ..services.youtube_check_speech import MAX_AUDIO_BYTES, read_recording, recognize_japanese
 from ..services.youtube_identity import require_youtube_account, youtube_bearer
 from ..services.youtube_subtitles import MAX_PRACTICE_MS
 
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/youtube", tags=["YouTube Shadowing"])
 
 
@@ -85,6 +88,11 @@ def score_check(
                 .values(score=result.score)
             )
             db.commit()
+            try:
+                save_youtube_reading(db, account, saved_id, result.score, result.reference_marks)
+            except Exception as error:  # the learner still gets the score
+                db.rollback()
+                logger.warning("YouTube reading not saved: %s", type(error).__name__)
         return result
 
 

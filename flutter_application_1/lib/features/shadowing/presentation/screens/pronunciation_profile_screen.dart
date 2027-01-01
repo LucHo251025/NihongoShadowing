@@ -1,23 +1,32 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/core/widgets/content_width.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/components/weekly_accuracy_chart.dart';
 import 'package:flutter_application_1/features/shadowing/presentation/screens/shadowing_screen.dart';
 import 'package:flutter_application_1/features/shadowing/services/pronunciation_api.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_demo_lesson.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_range.dart';
+import 'package:flutter_application_1/features/shadowing/youtube/youtube_practice_screen.dart';
 
 /// The words a learner still misreads, and how their accuracy changes by week.
 class PronunciationProfileScreen extends StatefulWidget {
   final Future<PronunciationProfile> Function() loader;
   final Widget Function(int segmentId) practiceBuilder;
+  final Widget Function(YoutubePracticeHistoryEntry video) videoBuilder;
 
   const PronunciationProfileScreen({
     super.key,
     this.loader = loadPronunciationProfile,
     this.practiceBuilder = _practice,
+    this.videoBuilder = _openVideo,
   });
 
   static Widget _practice(int segmentId) =>
       ShadowingScreen(segmentId: segmentId);
+
+  static Widget _openVideo(YoutubePracticeHistoryEntry video) =>
+      _VideoPractice(video);
 
   @override
   State<PronunciationProfileScreen> createState() =>
@@ -28,6 +37,8 @@ class _PronunciationProfileScreenState
     extends State<PronunciationProfileScreen> {
   late Future<PronunciationProfile> _profile = widget.loader();
 
+  bool _showYoutube = false;
+
   void _reload() {
     final profile = widget.loader();
     setState(() {
@@ -35,10 +46,10 @@ class _PronunciationProfileScreenState
     });
   }
 
-  Future<void> _practise(int segmentId) async {
+  Future<void> _practise(Widget page) async {
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => widget.practiceBuilder(segmentId)),
+      MaterialPageRoute(builder: (_) => page),
     );
     if (mounted) _reload();
   }
@@ -76,11 +87,11 @@ class _PronunciationProfileScreenState
               );
             }
             final profile = snapshot.data!;
-            if (profile.attempts == 0) {
+            if (profile.shadowing.attempts + profile.youtube.attempts == 0) {
               return _Message(
                 title: 'Chưa có lần đọc nào',
-                body: 'Hãy đọc vài câu Shadowing. Từ bạn đọc sai sẽ hiện ở đây '
-                    'để luyện lại.',
+                body: 'Hãy đọc vài câu Shadowing hoặc kiểm tra một đoạn YouTube. '
+                    'Từ bạn đọc sai sẽ hiện ở đây để luyện lại.',
                 action: 'Chọn bài Shadowing',
                 onPressed: () => Navigator.maybePop(context),
               );
@@ -93,6 +104,10 @@ class _PronunciationProfileScreenState
   }
 
   Widget _content(PronunciationProfile profile) {
+    final both =
+        profile.shadowing.attempts > 0 && profile.youtube.attempts > 0;
+    final youtube = both ? _showYoutube : profile.youtube.attempts > 0;
+    final scores = youtube ? profile.youtube : profile.shadowing;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       child: ContentWidth(
@@ -104,10 +119,36 @@ class _PronunciationProfileScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const _Heading('Độ chính xác theo tuần'),
-                  const SizedBox(height: 4),
-                  _Note(_trend(profile)),
+                  if (both) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final (label, value) in const [
+                          ('Shadowing', false),
+                          ('YouTube', true),
+                        ])
+                          ChoiceChip(
+                            label: Text(label),
+                            selected: youtube == value,
+                            selectedColor: AppColors.learningAction,
+                            checkmarkColor: Colors.white,
+                            labelStyle: TextStyle(
+                              color: youtube == value
+                                  ? Colors.white
+                                  : AppColors.primaryText(context),
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _showYoutube = value),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  _Note('${youtube ? 'Luyện YouTube' : 'Bài Shadowing'}: '
+                      '${_trend(scores)}'),
                   const SizedBox(height: 12),
-                  WeeklyAccuracyChart(weeks: profile.weeks),
+                  WeeklyAccuracyChart(weeks: scores.weeks),
                 ],
               ),
             ),
@@ -123,9 +164,13 @@ class _PronunciationProfileScreenState
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _WordCard(
                   word: word,
-                  onPractise: word.segmentId == null
-                      ? null
-                      : () => _practise(word.segmentId!),
+                  onPractise: switch (word) {
+                    HardWord(:final video?) => () =>
+                        _practise(widget.videoBuilder(video)),
+                    HardWord(:final segmentId?) => () =>
+                        _practise(widget.practiceBuilder(segmentId)),
+                    _ => null,
+                  },
                 ),
               ),
           ],
@@ -135,10 +180,10 @@ class _PronunciationProfileScreenState
   }
 
   /// Compares the two most recent weeks with practice.
-  String _trend(PronunciationProfile profile) {
+  String _trend(PracticeScores scores) {
     final practiced =
-        profile.weeks.where((week) => week.accuracy != null).toList();
-    final total = '${profile.attempts} lần đọc trong 8 tuần';
+        scores.weeks.where((week) => week.accuracy != null).toList();
+    final total = '${scores.attempts} lần đọc trong 8 tuần';
     if (practiced.length < 2) return '$total.';
     final change = practiced.last.accuracy! -
         practiced[practiced.length - 2].accuracy!;
@@ -146,6 +191,31 @@ class _PronunciationProfileScreenState
     return '$total. ${change > 0 ? 'Tăng' : 'Giảm'} ${change.abs()} điểm so với '
         'tuần luyện trước.';
   }
+}
+
+class _VideoPractice extends StatefulWidget {
+  final YoutubePracticeHistoryEntry video;
+  const _VideoPractice(this.video);
+
+  @override
+  State<_VideoPractice> createState() => _VideoPracticeState();
+}
+
+class _VideoPracticeState extends State<_VideoPractice> {
+  final _demo = YoutubeDemoLesson.load();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: YoutubePracticeScreen(
+          videoId: widget.video.videoId,
+          demoLesson: _demo,
+          initialHistory: widget.video,
+          historyUser: FirebaseAuth.instance.currentUser,
+          onBack: () => Navigator.of(context).pop(),
+          onRangeConfirmed: (_, __, ___) {},
+        ),
+      );
 }
 
 class _WordCard extends StatelessWidget {
@@ -214,6 +284,15 @@ class _WordCard extends StatelessWidget {
           if (word.translation.isNotEmpty)
             Text(word.translation,
                 style: TextStyle(fontSize: 14, height: 1.5, color: secondary)),
+          if (word.video case final video?) ...[
+            const SizedBox(height: 4),
+            Text(
+              'YouTube: ${video.title} · ${formatPracticeRange(video.range)}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, height: 1.5, color: secondary),
+            ),
+          ],
           if (onPractise != null) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -222,8 +301,14 @@ class _WordCard extends StatelessWidget {
                 foregroundColor: Colors.white,
               ),
               onPressed: onPractise,
-              icon: const Icon(Icons.mic_rounded, size: 18),
-              label: const Text('Luyện lại câu này'),
+              icon: Icon(
+                  word.video == null
+                      ? Icons.mic_rounded
+                      : Icons.play_arrow_rounded,
+                  size: 18),
+              label: Text(word.video == null
+                  ? 'Luyện lại câu này'
+                  : 'Mở lại đoạn video'),
             ),
           ],
         ],

@@ -1,4 +1,5 @@
-"""What a learner misreads in Shadowing, and how the scores change by week."""
+"""What a learner misreads, and how the scores change by week."""
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -6,7 +7,10 @@ from sqlalchemy.orm import Session
 
 from ..models.pronunciation import PronunciationAttempt
 from ..models.shadowing_segment import ShadowingSegment
+from ..models.youtube_check_history import YoutubeCheckAttempt, YoutubeCheckReading
 from .japanese_reading import _reading_parts
+from .youtube_check_marks import TextMark
+from .youtube_readings import sentence_readings
 
 
 VIETNAM = timedelta(hours=7)
@@ -29,6 +33,26 @@ def save_attempt(
         fluency=fluency, prosody=prosody, wrong_words=wrong_words, created_at=_now(),
     ))
     db.commit()
+
+
+def save_youtube_reading(
+    db: Session, account: str, attempt_id: str, accuracy: int, marks: list[TextMark]
+) -> None:
+    db.add(YoutubeCheckReading(
+        account=account, attempt_id=attempt_id, accuracy=accuracy,
+        sentences=sentence_readings(marks), created_at=_now(),
+    ))
+    db.commit()
+
+
+@dataclass(frozen=True)
+class _SentenceReading:
+    """One sentence as it was read once, in Shadowing or in a video."""
+    sentence: str
+    created_at: datetime
+    wrong: dict[str, str | None]  # the word and its reading, when already known
+    segment_id: int | None = None
+    video: YoutubeCheckAttempt | None = None
 
 
 def _monday(moment: datetime):
@@ -66,67 +90,111 @@ def _reading_in(sentence: str, word: str) -> str:
     return reading if {start, end} <= edges else ""
 
 
-def _hard_words(attempts: list[PronunciationAttempt]) -> list[dict]:
-    """Words still misread the last time their sentence was read."""
-    latest = {attempt.sentence: attempt for attempt in attempts}
-    words: dict[str, dict] = {}
-    for attempt in attempts:
-        for word in set(attempt.wrong_words):
-            entry = words.setdefault(word, {"times": 0, "attempt": None})
-            entry["times"] += 1
-            if latest[attempt.sentence] is attempt:
-                entry["attempt"] = attempt
-    unsolved = [(word, entry) for word, entry in words.items() if entry["attempt"]]
-    unsolved.sort(key=lambda item: item[1]["attempt"].created_at, reverse=True)
-    unsolved.sort(key=lambda item: item[1]["times"], reverse=True)
+def _hard_words(readings: list[_SentenceReading]) -> list[tuple[str, int, _SentenceReading]]:
+    """Words still misread the last time their sentence was read, with how often."""
+    latest = {reading.sentence: reading for reading in readings}
+    times: dict[str, int] = {}
+    unsolved: dict[str, _SentenceReading] = {}
+    for reading in readings:
+        for word in reading.wrong:
+            times[word] = times.get(word, 0) + 1
+            if latest[reading.sentence] is reading:
+                unsolved[word] = reading
+    words = sorted(unsolved.items(), key=lambda item: item[1].created_at, reverse=True)
+    words.sort(key=lambda item: times[item[0]], reverse=True)
+    return [(word, times[word], reading) for word, reading in words[:MAX_WORDS]]
+
+
+def _weeks(first, scores: list[tuple[datetime, int]]) -> list[dict]:
+    weeks: dict = {first + timedelta(weeks=week): [] for week in range(WEEKS)}
+    for created_at, accuracy in scores:
+        weeks.setdefault(_monday(created_at), []).append(accuracy)
     return [
-        {"word": word, "times": entry["times"], "attempt": entry["attempt"]}
-        for word, entry in unsolved[:MAX_WORDS]
+        {
+            "start": start.isoformat(),
+            "accuracy": round(sum(week) / len(week)) if week else None,
+            "attempts": len(week),
+        }
+        for start, week in sorted(weeks.items())
     ]
 
 
-def pronunciation_profile(db: Session, owner: str) -> dict:
+def _video(attempt: YoutubeCheckAttempt | None) -> dict | None:
+    """What the app needs to open the same part of the video again."""
+    return attempt and {
+        key: getattr(attempt, key) for key in (
+            "attempt_id", "video_id", "title", "start_ms", "end_ms",
+            "transcript_id", "transcript_revision",
+        )
+    }
+
+
+def pronunciation_profile(db: Session, owner: str, youtube_owner: str) -> dict:
     first = _monday(_now()) - timedelta(weeks=WEEKS - 1)
+    since = datetime.combine(first, datetime.min.time()) - VIETNAM
     attempts = list(db.scalars(
         select(PronunciationAttempt)
-        .where(
-            PronunciationAttempt.owner == owner,
-            PronunciationAttempt.created_at >= datetime.combine(first, datetime.min.time()) - VIETNAM,
-        )
+        .where(PronunciationAttempt.owner == owner, PronunciationAttempt.created_at >= since)
         .order_by(PronunciationAttempt.created_at, PronunciationAttempt.id)
     ))
-    scores: dict = {first + timedelta(weeks=week): [] for week in range(WEEKS)}
-    for attempt in attempts:
-        scores.setdefault(_monday(attempt.created_at), []).append(attempt.accuracy)
+    checks = list(db.scalars(
+        select(YoutubeCheckReading)
+        .where(YoutubeCheckReading.account == youtube_owner, YoutubeCheckReading.created_at >= since)
+        .order_by(YoutubeCheckReading.created_at, YoutubeCheckReading.attempt_id)
+    ))
+    # Not a join: MySQL refuses one when the two tables compare text differently.
+    videos = {
+        video.attempt_id: video for video in db.scalars(
+            select(YoutubeCheckAttempt).where(
+                YoutubeCheckAttempt.account == youtube_owner,
+                YoutubeCheckAttempt.attempt_id.in_([check.attempt_id for check in checks]),
+            )
+        )
+    } if checks else {}
 
-    words = _hard_words([a for a in attempts if _shows_hard_words(a)])
-    segment_ids = {word["attempt"].segment_id for word in words} - {None}
+    readings = [
+        _SentenceReading(
+            attempt.sentence, attempt.created_at, dict.fromkeys(attempt.wrong_words),
+            segment_id=attempt.segment_id,
+        )
+        for attempt in attempts if _shows_hard_words(attempt)
+    ] + [
+        _SentenceReading(
+            part["sentence"], check.created_at,
+            {wrong["word"]: wrong["reading"] for wrong in part["wrong"]},
+            video=videos.get(check.attempt_id),
+        )
+        for check in checks for part in check.sentences
+    ]
+    readings.sort(key=lambda reading: reading.created_at)
+    words = _hard_words(readings)
+    segment_ids = {reading.segment_id for _, _, reading in words} - {None}
     translations = dict(db.execute(
         select(ShadowingSegment.id, ShadowingSegment.translation_vi)
         .where(ShadowingSegment.id.in_(segment_ids))
     ).all()) if segment_ids else {}
+    # The two kinds of practice are scored differently (pronunciation in
+    # Shadowing, recognized words in videos), so their weeks stay apart.
     return {
         "attempts": len(attempts),
-        "weeks": [
-            {
-                "start": start.isoformat(),
-                "accuracy": round(sum(week) / len(week)) if week else None,
-                "attempts": len(week),
-            }
-            for start, week in sorted(scores.items())
-        ],
+        "weeks": _weeks(first, [(attempt.created_at, attempt.accuracy) for attempt in attempts]),
+        "youtube": {
+            "attempts": len(checks),
+            "weeks": _weeks(first, [(check.created_at, check.accuracy) for check in checks]),
+        },
         "words": [
             {
-                "word": word["word"],
-                "reading": _reading_in(word["attempt"].sentence, word["word"]),
-                "times": word["times"],
-                "sentence": word["attempt"].sentence,
-                "translation": translations.get(word["attempt"].segment_id),
-                "segment_id": (
-                    word["attempt"].segment_id
-                    if word["attempt"].segment_id in translations else None
+                "word": word,
+                "reading": (
+                    _reading_in(reading.sentence, word)
+                    if reading.wrong[word] is None else reading.wrong[word]
                 ),
+                "times": times,
+                "sentence": reading.sentence,
+                "translation": translations.get(reading.segment_id),
+                "segment_id": reading.segment_id if reading.segment_id in translations else None,
+                "video": _video(reading.video),
             }
-            for word in words
+            for word, times, reading in words
         ],
     }

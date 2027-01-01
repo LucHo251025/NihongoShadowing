@@ -39,6 +39,12 @@ def _firebase_cert_request(url, method="GET", **kwargs):
         return response
 
 
+def youtube_account(project: str, uid: str) -> str:
+    """The name YouTube practice is stored under."""
+    # The hash also preserves case-sensitive Firebase UIDs on MySQL.
+    return sha256(f"{project}\0{uid}".encode()).hexdigest()
+
+
 def require_youtube_account(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(youtube_bearer)],
 ) -> str:
@@ -80,5 +86,4 @@ def require_youtube_account(
         or email.casefold() not in team_emails
     ):
         raise HTTPException(403, "Tài khoản này chưa có quyền dùng YouTube trên máy chủ nhóm.")
-    # The hash also preserves case-sensitive Firebase UIDs on MySQL.
-    return sha256(f"{project}\0{uid}".encode()).hexdigest()
+    return youtube_account(project, uid)

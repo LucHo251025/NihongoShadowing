@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.auth import exceptions
 from google.oauth2 import id_token
 
-from .youtube_identity import _firebase_cert_request
+from .youtube_identity import _firebase_cert_request, youtube_account
 
 
 _bearer = HTTPBearer(auto_error=False)
@@ -58,6 +58,11 @@ def require_learner(claims: dict = Depends(_verified_claims)) -> str:
 
 def require_firebase_owner(claims: dict = Depends(_verified_claims)) -> str:
     return hashlib.sha256(f"{claims['aud']}:{claims['sub']}".encode()).hexdigest()
+
+
+def require_youtube_owner(claims: dict = Depends(_verified_claims)) -> str:
+    """The same learner, under the name their YouTube practice is stored."""
+    return youtube_account(claims["aud"], claims["sub"])
 
 
 def require_admin(claims: dict = Depends(_verified_claims)) -> str:

@@ -20,6 +20,19 @@ class YoutubeCheckAttempt(Base):
     __table_args__ = (Index("ix_youtube_checks_account_created", "account", "created_at"),)
 
 
+class YoutubeCheckReading(Base):
+    """The sentences of a scored check and the words misread in them."""
+    __tablename__ = "youtube_check_readings"
+
+    account = Column(String(64), primary_key=True)
+    attempt_id = Column(String(36), primary_key=True)
+    accuracy = Column(Integer, nullable=False)
+    sentences = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False)  # UTC
+
+    __table_args__ = (Index("ix_youtube_readings_account_created", "account", "created_at"),)
+
+
 class YoutubeTranscriptSnapshot(Base):
     __tablename__ = "youtube_transcript_snapshots"
 
